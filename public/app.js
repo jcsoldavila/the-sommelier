@@ -3,11 +3,14 @@ import { compare, snapshot } from './changes.js';
 import { h } from './dom.js';
 import { pathsOf, steps } from './bench.js';
 import { iconsFor, typeName } from './icons.js';
+import { ask, start } from './engine.js';
+import { stored } from './stored.js';
 
 const $ = (id) => document.getElementById(id);
 const num = (n, d = 1) => n.toLocaleString('es-AR', { maximumFractionDigits: d });
 const signed = (n, d = 1) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), d);
 const rub = (n) => `${num(n, 0)} ₽`;
+const photo = (id, size) => `https://assets.tarkov.dev/${id}-${size}.webp`;
 
 const CATEGORY = {
   'Assault rifle': 'Fusil de asalto', 'Assault carbine': 'Carabina', SMG: 'Subfusil', Handgun: 'Pistola', Shotgun: 'Escopeta', 'Marksman rifle': 'Fusil de tirador',
@@ -58,7 +61,9 @@ let meta, last = null, sequence = 0, timer;
 const db = () => meta.modes[state.gameMode];
 const current = () => db().weapons.find((w) => w.id === state.weapon);
 
-let always = []; // vetos para siempre: los guarda el servidor en settings.json
+// Vetos para siempre e historial: cada uno en su lugar, así dos pestañas no se pisan.
+const forever = stored('armero:always', []), past = stored('armero:history', []);
+let always = []; // vetos para siempre
 const here = () => state.vetoes[state.weapon] ?? [];
 /** La pieza y sus otros colores: se vetan juntos. */
 const colors = (id) => meta.variants[id] ?? [id];
@@ -87,16 +92,8 @@ addEventListener('unhandledrejection', (e) => note(log.errors, { text: String(e.
 
 async function api(kind, opts, extra) {
   const start = performance.now(), entry = { kind, options: opts };
-  try { return await ask(kind, opts, extra); } catch (e) { entry.error = { code: e.code, message: e.message }; throw e; } finally { note(log.requests, { ...entry, ms: Math.round(performance.now() - start) }); }
+  try { return await ask(kind, { weapon: state.weapon, gameMode: state.gameMode, options: opts, ...extra }); } catch (e) { entry.error = { code: e.code, message: e.message }; throw e; } finally { note(log.requests, { ...entry, ms: Math.round(performance.now() - start) }); }
 }
-async function ask(kind, opts, extra = {}) {
-  const offline = () => { throw Object.assign(new Error('No hay conexión con el servidor local. Fijate que siga abierto "npm start".'), { code: 'offline' }); };
-  const res = await fetch(`/api/${kind}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ weapon: state.weapon, gameMode: state.gameMode, options: opts, ...extra }) }).catch(offline);
-  const body = await res.json();
-  if (!res.ok) throw Object.assign(new Error(body.error?.message ?? 'Algo falló al calcular la build.'), { code: body.error?.code ?? 'server' });
-  return body;
-}
-
 function message(text, error = false) {
   $('message').hidden = !text;
   $('message').textContent = text ?? '';
@@ -114,6 +111,7 @@ function changed(delay = 0) {
 
 async function solve() {
   const mine = ++sequence;
+  clearTimeout(remembering);
   const w = current();
   $('result').setAttribute('aria-busy', 'true');
   const slow = setTimeout(() => { if (mine === sequence) $('busy').hidden = false; }, 700);
@@ -129,7 +127,7 @@ async function solve() {
     message(warnings.join(' ') || null, warnings.length > 0);
     $('build').hidden = false; // antes de dibujar: el gráfico mide su contenedor
     render();
-    if (build.fallback?.kind !== 'factory') last.locks = findLocks(last, near ? least : opts);
+    if (build.fallback?.kind !== 'factory') { last.locks = findLocks(last, near ? least : opts); remembering = setTimeout(remember, SEEN_AFTER, last); }
   } catch (e) {
     if (mine !== sequence) return;
     last = null;
@@ -161,7 +159,7 @@ function render() {
   $('weaponName').textContent = w.name;
   $('weaponMeta').textContent = [CATEGORY[w.category] ?? w.category, `${build.weapon.fireRate} disparos por minuto`].join(', ');
   const img = $('weaponImage');
-  if (img.dataset.id !== w.image) { img.dataset.id = w.image; img.style.visibility = ''; img.src = `/img/${w.image}-512.webp`; }
+  if (img.dataset.id !== w.image) { img.dataset.id = w.image; img.style.visibility = ''; img.src = photo(w.image, '512'); }
 
   const s = build.stats, f = w.preset;
   const stock = build.fallback?.kind === 'factory';
@@ -303,20 +301,47 @@ function pageState() {
   };
 }
 
-async function sendReport() {
+/** Sin servidor no hay a dónde mandarlo: queda en un archivo para que lo pase quien lo escribió. */
+function saveReport() {
   const text = $('reportText').value.trim(), say = (t, error = false) => { $('reportStatus').textContent = t; $('reportStatus').classList.toggle('error', error); };
   if (!text) { say('Escribí qué viste mal.', true); $('reportText').focus(); return; }
-  $('reportSave').disabled = true;
-  try {
-    const res = await fetch('/api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, page: pageState() }) });
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.error?.message);
-    say(`Guardado como ${body.file}. Si Claude no contesta solo, escribile "mirá el reporte" en el chat.`);
-    $('reportText').value = '';
-    $('reportClose').textContent = 'Cerrar';
-  } catch (e) {
-    say(`No se pudo guardar${e.message && !/fetch/i.test(e.message) ? `: ${e.message}` : '. Fijate que el servidor siga abierto; tu mensaje sigue acá.'}`, true);
-  } finally { $('reportSave').disabled = false; }
+  const at = new Date().toISOString(), name = `sommelier-${at.slice(0, 19).replace(/[:T]/g, '-')}.json`;
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ at, message: text, page: pageState() }, null, 2)], { type: 'application/json' }));
+  h('a', { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  say(`Se descargó como ${name}.`);
+  $('reportText').value = '';
+  $('reportClose').textContent = 'Cerrar';
+}
+
+// Historial: entra la build que quedó a la vista un rato, no cada paso intermedio al mover el control.
+const SEEN_AFTER = 4000, HISTORY = 100;
+let remembering;
+const ASKED = ['gameMode', 'weapon', 'mode', 'weight', 'minErgo', 'maxRecoil', 'maxMoa', 'optic', 'sightType', 'suppressor', 'capacity', 'magazine', 'tactical', 'fleaPrice', 'budget', 'pricedOnly', 'limited', 'flea', 'quests', 'barters', 'ergoCap', 'mountsNeedScope', 'opticOnTop', 'secondSight', 'pinned'];
+function remember(mine) {
+  if (mine !== last) return;
+  const { build, weapon: w } = mine, { stats: s } = build, key = JSON.stringify([w.id, state.gameMode, build.parts.map((p) => p.id).sort()]);
+  const entry = { key, at: Date.now(), ergo: s.ergo, recoilV: s.recoilV, moa: s.moa, price: build.price.total, parts: build.parts.length, asked: structuredClone({ ...Object.fromEntries(ASKED.map((k) => [k, state[k]])), vetoes: here() }) };
+  past.change((list) => [entry, ...list.filter((x) => x.key !== key)].slice(0, HISTORY)); // si no entra en el navegador, se pierde sólo el historial
+  if ($('historyDialog').open) drawHistory();
+}
+function drawHistory() {
+  const known = past.get().map((x) => ({ x, w: meta.modes[x.asked.gameMode]?.weapons.find((w) => w.id === x.asked.weapon) })).filter(({ w }) => w);
+  $('historyEmpty').hidden = known.length > 0;
+  $('historyClear').hidden = !known.length;
+  $('historyList').replaceChildren(...known.map(({ x, w }) => h('li', {}, partImage({ id: w.image, short: w.short }, '512'),
+    h('div', {}, h('strong', {}, w.name), h('span', {}, [`${num(Math.max(0, x.ergo))} ergo`, `${num(x.recoilV, 0)} recoil`, `${num(x.moa, 2)} MOA`, rub(x.price)].join(', ')), h('small', {}, `${x.asked.gameMode === 'pve' ? 'PvE' : 'PvP'}, ${x.parts} piezas, ${ago(x.at)}`)),
+    h('button', { type: 'button', className: 'main', 'aria-label': `Abrir la ${w.short}`, onclick: () => reopen(x) }, 'Abrir'),
+    h('button', { type: 'button', 'aria-label': `Quitar la ${w.short} del historial`, onclick: () => { past.change((l) => l.filter((y) => y.key !== x.key)); drawHistory(); } }, 'Quitar'))));
+}
+/** Vuelve a pedir lo mismo. Con precios nuevos puede salir otra build. */
+function reopen({ asked: { vetoes, ...asked } }) {
+  base = null;
+  Object.assign(state, structuredClone(asked));
+  state.vetoes[state.weapon] = [...vetoes];
+  $('historyDialog').close();
+  changed();
+  scrollTo({ top: 0 });
 }
 
 /** "hace 3 h", "hace 6 días". */
@@ -543,27 +568,12 @@ async function veto(id, list) {
   if (!mine.locked?.[id]) toggle(list, id);
 }
 
-let saving = 0, settingsNote = null;
-/** Suma o saca vetos para siempre. La app no espera: si no se pudo guardar, vuelve atrás y avisa. */
-async function saveAlways(change) {
-  const before = always;
-  always = [...new Set([...always, ...change.add ?? []])].filter((id) => !change.remove?.includes(id));
-  saving++;
-  let now, problem = null;
-  try {
-    const res = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(change) });
-    const body = await res.json();
-    if (!res.ok) throw new Error(body.error?.message);
-    now = body.banned;
-  } catch (e) {
-    problem = `No se pudo guardar el cambio en los vetos. ${/fetch/i.test(e.message ?? '') ? 'Fijate que siga abierto "npm start".' : e.message ?? ''}`.trim();
-    now = before;
-  }
-  settingsNote = problem;
-  if (--saving) return; // hay otro cambio en camino: vale la respuesta del último
-  const same = now.length === always.length && now.every((id) => always.includes(id));
-  always = now;
-  if (same) sync(); else changed();
+let settingsNote = null;
+/** Suma o saca vetos para siempre. Parte de lo guardado, por si otra pestaña cambió algo. */
+function saveAlways({ add = [], remove = [] }) {
+  const saved = forever.change((list) => [...new Set([...list, ...add])].filter((id) => !remove.includes(id)));
+  settingsNote = saved ? null : 'El navegador no dejó guardar el veto: vale hasta que cierres la página.';
+  always = forever.get();
 }
 
 function toggle(list, id) {
@@ -734,7 +744,7 @@ function drawFinder() {
   const rows = finder.all ? found : found.slice(0, FEW);
   finder.rows = rows;
   $('weapons').replaceChildren(...(rows.length ? rows.map((w, i) => {
-    const img = h('img', { src: `/img/${w.image}-512.webp`, alt: '', loading: 'lazy' });
+    const img = h('img', { src: photo(w.image, '512'), alt: '', loading: 'lazy' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
     return h('li', { id: `weapon-${i}`, role: 'option', title: w.name, onclick: () => choose(w) }, img, w.short, h('small', {}, kind(w)));
   }) : [h('li', { className: 'none' }, 'Ningún arma coincide con esa búsqueda.')]));
@@ -870,14 +880,14 @@ function syncTactical() {
 }
 
 function partImage(s, size = 'icon') {
-  const img = h('img', { src: `/img/${s.id}-${size}.webp`, alt: '', loading: 'lazy' });
+  const img = h('img', { src: photo(s.id, size), alt: '', loading: 'lazy' });
   // Si no está la imagen grande sirve la chica.
-  img.addEventListener('error', () => { if (size === 'icon') img.remove(); else { size = 'icon'; img.src = `/img/${s.id}-icon.webp`; } });
+  img.addEventListener('error', () => { if (size === 'icon') img.remove(); else { size = 'icon'; img.src = photo(s.id, 'icon'); } });
   // El nombre corto va encima, como en el inventario del juego.
   return h('span', { className: 'thumb' }, img, h('b', { 'aria-hidden': 'true', title: s.short }, s.short));
 }
 
-/** Oferta más barata de una pieza con los comerciantes marcados (igual que en el servidor). */
+/** Oferta más barata de una pieza con los comerciantes marcados (igual que en el motor). */
 function partOffer(s) {
   const a = options().availability;
   const open = (o) => !a || ((a.traders[o.trader] ?? 0) >= o.level && (a.quests || !o.quest));
@@ -970,7 +980,10 @@ function listen() {
   $('noSight').addEventListener('change', () => setSight($('noSight').checked ? 'none' : 'any'));
   $('reportOpen').addEventListener('click', () => { $('reportStatus').textContent = ''; $('reportClose').textContent = 'Cancelar'; $('reportDialog').showModal(); $('reportText').focus(); });
   $('reportClose').addEventListener('click', () => $('reportDialog').close());
-  $('reportSave').addEventListener('click', sendReport);
+  $('historyOpen').addEventListener('click', () => { drawHistory(); $('historyDialog').showModal(); });
+  $('historyClose').addEventListener('click', () => $('historyDialog').close());
+  $('historyClear').addEventListener('click', () => { past.change(() => []); drawHistory(); $('historyClose').focus(); });
+  $('reportSave').addEventListener('click', saveReport);
   $('pickClose').addEventListener('click', () => $('pickDialog').close());
   $('pickDialog').addEventListener('click', (e) => { if (e.target === $('pickDialog')) $('pickDialog').close(); }); // clic afuera
   $('pickSearch').addEventListener('input', drawPicker);
@@ -1026,19 +1039,26 @@ function priceNote() {
   $('priceNote').replaceChildren(
     state.fleaPrice === 'last' ? 'La oferta más baja que vio tarkov.dev la última vez que miró cada pieza.' : 'Promedio de las ofertas de las últimas 24 horas.',
     h('span', {}, `Último chequeo: ${moment(checkedAt)} (${ago(checkedAt)})`),
-    h('span', {}, `Bajados a tu PC: ${moment(fetched)} (${ago(fetched)})`));
+    h('span', {}, `Precios actualizados: ${moment(fetched)} (${ago(fetched)})`));
 }
 
 function footer() {
-  const date = new Date(db().fetchedAt).toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' });
-  $('footer').replaceChildren(`Datos de `, h('a', { href: 'https://tarkov.dev', target: '_blank', rel: 'noreferrer' }, 'tarkov.dev'), `, bajados el ${date}. Para actualizarlos: npm run update-data.`);
+  const date = new Date(db().fetchedAt).toLocaleString('es-AR', { dateStyle: 'long' });
+  $('footer').replaceChildren(`Datos de `, h('a', { href: 'https://tarkov.dev', target: '_blank', rel: 'noreferrer' }, 'tarkov.dev'), `, del ${date}. The Sommelier es un proyecto de fans: no es oficial ni tiene relación con Battlestate Games.`);
 }
 
 try {
-  const [game, saved] = await Promise.all([fetch('/api/meta').then((r) => r.json()), fetch('/api/settings').then((r) => r.json())]);
-  meta = game;
-  always = saved.banned ?? [];
-  settingsNote = saved.error?.message ?? null;
+  const res = await fetch('./meta.json');
+  if (!res.ok) throw new Error(`meta.json: ${res.status}`);
+  meta = await res.json();
+  start(meta.version);
+  // La versión para PC guardaba estos vetos en un archivo: se traen una sola vez.
+  if (!forever.exists() && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    const old = await fetch('./settings.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (old) forever.change(() => old.banned.filter((id) => meta.names[id]));
+  }
+  always = forever.get();
+  forever.onOther(() => { always = forever.get(); changed(); });
   if (!meta.modes[state.gameMode]) state.gameMode = 'regular';
   if (!current()) { state.weapon = db().weapons.find((w) => w.name.startsWith('Colt M4A1')).id; state.pinned = []; }
   if (state.traders) {
@@ -1049,6 +1069,7 @@ try {
   listen();
   footer();
   changed();
-} catch {
-  message('No se pudieron cargar las armas. Fijate que siga abierto "npm start" y recargá la página.', true);
+} catch (e) {
+  console.error(e);
+  message('No se pudieron cargar las armas. Fijate tu conexión y recargá la página.', true);
 }

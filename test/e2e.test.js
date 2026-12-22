@@ -3,7 +3,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { createApp } from '../src/server.js';
 
@@ -16,10 +16,11 @@ before(async () => {
   if (!browser) { missing = true; return; }
   dir = await mkdtemp(path.join(os.tmpdir(), 'armero-e2e-'));
   // Sin red: las imágenes no son parte de lo que se prueba.
-  server = await createApp({ cacheDir: dir, fetchImage: async () => new Response('', { status: 404 }), reportDir: path.join(dir, 'reportes'), settingsFile: path.join(dir, 'settings.json') });
+  server = await createApp({ settingsFile: path.join(dir, 'settings.json') });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   url = `http://localhost:${server.address().port}`;
   page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  await page.context().route('https://assets.tarkov.dev/**', (r) => r.fulfill({ status: 404 }));
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { // 404 = imágenes simuladas.
     if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text()); });
@@ -247,7 +248,7 @@ it('láser y linterna: por función, modelo puntual y ninguno', async () => {
   assert.match(await partsText(), /, linterna \+ láser rojo/);
   // Un arma sin el DBAL-PL no puede tener las cuatro: la que falta se desactiva y dice por qué.
   const { w, own } = await page.evaluate(async () => {
-    const m = (await (await fetch('/api/meta')).json()).modes.regular;
+    const m = (await (await fetch('/meta.json')).json()).modes.regular;
     const own = (x) => x.tacticals.map((i) => m.tacticals[i].functions);
     const w = m.weapons.find((x) => own(x).some((f) => f.includes('light') && f.includes('laser')) && !own(x).some((f) => f.length === 4));
     return { w: w?.name, own: w && own(w) };
@@ -280,7 +281,7 @@ it('precio del mercado: promedio o último, con sus fechas', async () => {
   const flea = (k) => page.locator(`[data-flea="${k}"]`), total = () => stat(3), note = () => page.locator('#priceNote').textContent();
   await need('[data-flea="24h"]');
   assert.equal(await flea('24h').getAttribute('aria-pressed'), 'true');
-  assert.match(await note(), /24 horas.*Último chequeo: .*hace.*Bajados a tu PC: .*(hace|recién)/);
+  assert.match(await note(), /24 horas.*Último chequeo: .*hace.*Precios actualizados: .*(hace|recién)/);
   assert.match(await partsText(), /Mercado, (hace \d+ (min|h|días)|recién)/);
   await pickWeapon('Colt M4A1'); // la AK-74N puede llevar sólo piezas que valen lo mismo de las dos formas
   const before = await total();
@@ -344,21 +345,20 @@ it('el cargador muestra cuánto tarda y cuánto falla', async () => {
 });
 
 it('cada miniatura lleva el nombre corto del juego', async () => {
-  const short = await page.evaluate(async () => (await (await fetch('/api/meta')).json()).names);
-  const shown = await page.locator('#parts .thumb').evaluateAll((l) => l.map((t) => [t.querySelector('img')?.getAttribute('src').slice(5, 29), t.querySelector('b').textContent]));
+  const short = await page.evaluate(async () => (await (await fetch('/meta.json')).json()).names);
+  const shown = await page.locator('#parts .thumb').evaluateAll((l) => l.map((t) => [t.querySelector('img')?.getAttribute('src').match(/[0-9a-f]{24}/)?.[0], t.querySelector('b').textContent]));
   assert.ok(shown.length > 3 && shown.every(([id, text]) => text && (!id || short[id] === text)), JSON.stringify(shown));
   assert.ok(await page.locator('#parts .thumb b').evaluateAll((l) => l.every((b) => b.scrollHeight <= b.clientHeight + 1)), 'ningún nombre queda cortado');
 });
 
-it('avisar un problema guarda el mensaje con los filtros y la build que se ve', async () => {
+it('avisar un problema descarga el mensaje con los filtros y la build que se ve', async () => {
   const status = () => page.locator('#reportStatus').textContent();
   await page.locator('#reportOpen').click();
   await page.locator('#reportSave').click();
   assert.match(await status(), /Escribí qué viste mal/);
   await page.locator('#reportText').fill('Esto está mal');
-  await page.locator('#reportSave').click();
-  await page.locator('#reportStatus', { hasText: 'Guardado como' }).waitFor();
-  const file = (await status()).match(/como (\S+\.json)/)[1], r = JSON.parse(await readFile(path.join(dir, 'reportes', file), 'utf8'));
+  const [file] = await Promise.all([page.waitForEvent('download'), page.locator('#reportSave').click()]), r = JSON.parse(await readFile(await file.path(), 'utf8'));
+  assert.ok((await status()).includes(file.suggestedFilename()));
   assert.equal(r.message, 'Esto está mal');
   const state = await page.evaluate(() => JSON.parse(localStorage.getItem('armero:v1')));
   assert.equal(r.page.state.weapon, state.weapon);
@@ -563,7 +563,7 @@ it('la única opción no se puede vetar, y el botón explica qué filtro la deja
   const saved = await page.evaluate(() => localStorage.getItem('armero:v1'));
   const load = async (change) => {
     await page.evaluate(async ([json, change]) => {
-      const m = (await (await fetch('/api/meta')).json()).modes.regular, s = JSON.parse(json);
+      const m = (await (await fetch('/meta.json')).json()).modes.regular, s = JSON.parse(json);
       Object.assign(s, { gameMode: 'regular', weapon: m.weapons.find((w) => w.name.startsWith('Colt M4A1')).id, mode: 'recoil', minErgo: null, vetoes: {}, pinned: [], owned: {}, optic: 'zoom:1-6', sightType: 'any', limited: true, flea: false, quests: true, traders: Object.fromEntries(m.traders.map((t) => [t.id, t.maxLevel])) }, change);
       localStorage.setItem('armero:v1', JSON.stringify(s));
     }, [saved, change]);
@@ -592,9 +592,9 @@ it('la única opción no se puede vetar, y el botón explica qué filtro la deja
   await page.reload(); await settled();
 });
 
-it('vetar siempre vale en todas las armas y queda en el archivo; vetar en la build, no', async () => {
+it('vetar siempre vale en todas las armas y queda guardado aparte; vetar en la build, no', async () => {
   const saved = await page.evaluate(() => localStorage.getItem('armero:v1'));
-  const file = async () => JSON.parse(await readFile(path.join(dir, 'settings.json'), 'utf8')).banned.map((p) => p.name);
+  const kept = () => page.evaluate(async () => { const { fullNames } = await (await fetch('/meta.json')).json(); return JSON.parse(localStorage.getItem('armero:always')).map((id) => fullNames[id]); });
   const names = () => page.locator('#parts .what a').allTextContents(), first = (i) => page.locator('#parts li:not(:has([aria-disabled=true]))').nth(i);
   await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('armero:v1')); Object.assign(s, { gameMode: 'regular', mode: 'ergo', maxRecoil: null, vetoes: {}, pinned: [], owned: {}, optic: 'any', sightType: 'any', limited: false }); localStorage.setItem('armero:v1', JSON.stringify(s)); });
   await page.reload(); await settled();
@@ -610,7 +610,7 @@ it('vetar siempre vale en todas las armas y queda en el archivo; vetar en la bui
   await veto(page.locator('#parts li', { hasText: two }).first(), 'always');
   await page.waitForFunction(() => document.querySelector('#picks [data-list=always] li'));
   await page.waitForTimeout(200);
-  assert.deepEqual(await file(), [two]);
+  assert.deepEqual(await kept(), [two]);
   assert.ok(!(await names()).some((n) => n === one || n === two));
   // Cada vetada se reconoce por su miniatura y dice qué tipo de pieza es.
   const rows = await page.locator('#picks li').evaluateAll((l) => l.map((x) => [x.querySelectorAll('.thumb').length, x.querySelector(':scope > span:not(.thumb)').firstChild.textContent, x.querySelector('small').textContent]));
@@ -624,12 +624,63 @@ it('vetar siempre vale en todas las armas y queda en el archivo; vetar en la bui
   await page.reload(); await settled();
   assert.deepEqual(await page.locator('#picks h4').allTextContents(), ['Vetadas sólo en esta build (1)', 'Vetadas siempre, en todas las armas (1)']);
   assert.ok(!(await names()).some((n) => n === one || n === two));
-  // Quitar los dos los devuelve, también en el archivo.
+  // Quitar los dos los devuelve, también de lo guardado.
   await undo();
   await undo();
   await page.waitForTimeout(200);
-  assert.deepEqual(await file(), []);
+  assert.deepEqual(await kept(), []);
   assert.deepEqual((await names()).slice(0, 2), [one, two]);
+  await page.evaluate((json) => localStorage.setItem('armero:v1', json), saved);
+  await page.reload(); await settled();
+});
+
+it('trae una sola vez los vetos del archivo viejo, y otra pestaña se entera de los cambios', async () => {
+  const mods = await page.evaluate(async () => Object.keys((await (await fetch('/meta.json')).json()).names)), [a, b] = [mods[0], mods[40]];
+  await writeFile(path.join(dir, 'settings.json'), JSON.stringify({ banned: [{ id: a }, { id: 'f'.repeat(24) }] }));
+  const context = await browser.newContext(), one = await context.newPage(), kept = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('armero:always')));
+  await context.route('https://assets.tarkov.dev/**', (r) => r.fulfill({ status: 404 }));
+  try {
+    const open = async (p) => { await p.goto(url); await p.locator('#parts li').first().waitFor({ state: 'attached', timeout: 20_000 }); };
+    await open(one);
+    assert.deepEqual(await kept(one), [a], 'sólo las piezas que existen');
+    const two = await context.newPage();
+    await open(two);
+    await one.evaluate((ids) => localStorage.setItem('armero:always', JSON.stringify(ids)), [a, b]);
+    await two.waitForFunction(() => document.querySelectorAll('#picks [data-list=always] li').length === 2);
+    await one.evaluate(() => localStorage.setItem('armero:always', '[]'));
+    await one.reload(); await one.locator('#parts li').first().waitFor({ state: 'attached', timeout: 20_000 });
+    assert.deepEqual(await kept(one), [], 'no los vuelve a traer');
+  } finally { await context.close(); }
+});
+
+it('historial: guarda la build que se quedó mirando, la vuelve a abrir y se puede borrar', async () => {
+  const saved = await page.evaluate(() => localStorage.getItem('armero:v1')), rows = page.locator('#historyList li');
+  const wait = (n) => page.waitForFunction((n) => JSON.parse(localStorage.getItem('armero:history') ?? '[]').length === n, n, { timeout: 9000 });
+  await page.evaluate(() => { localStorage.setItem('armero:history', '[]'); const s = JSON.parse(localStorage.getItem('armero:v1')); Object.assign(s, { gameMode: 'regular', mode: 'balanced', weight: 50, minErgo: null, maxRecoil: null, vetoes: {}, pinned: [], owned: {}, optic: 'any' }); localStorage.setItem('armero:v1', JSON.stringify(s)); });
+  await page.reload(); await settled();
+  await page.locator('#historyOpen').click();
+  assert.ok(await page.locator('#historyEmpty').isVisible());
+  await page.locator('#historyClose').click();
+  await pickWeapon('M4A1'); await type('#minErgo', '60');
+  await wait(1);
+  const name = await page.locator('#weaponName').textContent(), shown = [await stat(0), await stat(1), await page.locator('#parts li').count()];
+  await pickMode('ergo'); await pickMode('recoil'); // de paso: no llegan a quedar a la vista
+  await pickWeapon('AK-74N'); await type('#minErgo', '');
+  await wait(2);
+  await page.locator('#historyOpen').click();
+  assert.equal(await rows.count(), 2, 'la última arriba');
+  assert.match(await rows.nth(0).textContent(), /AK-74N/);
+  assert.match(await rows.nth(1).textContent(), /M4A1.*\d ergo, \d+ recoil, .* MOA, .*₽.*PvP, \d+ piezas, /);
+  await rows.nth(1).locator('button', { hasText: 'Abrir' }).click(); await settled();
+  assert.equal(await page.locator('#weaponName').textContent(), name);
+  assert.equal(await page.locator('#minErgo').inputValue(), '60');
+  assert.deepEqual([await stat(0), await stat(1), await page.locator('#parts li').count()], shown);
+  await page.locator('#historyOpen').click();
+  await rows.nth(0).locator('button', { hasText: 'Quitar' }).click();
+  assert.equal(await rows.count(), 1);
+  await page.locator('#historyClear').click();
+  assert.ok(await page.locator('#historyEmpty').isVisible());
+  await page.locator('#historyClose').click();
   await page.evaluate((json) => localStorage.setItem('armero:v1', json), saved);
   await page.reload(); await settled();
 });
@@ -641,7 +692,7 @@ it('el arma va entera en la lista, y si no se consigue avisa pero arma la build 
   await pickWeapon('NL545 DI');
   assert.match(await gun.textContent(), /El arma de fábrica, completa: trae \d+ piezas y esta build usa (\d+|ninguna)/);
   assert.ok(await page.locator('#message').isHidden());
-  const levels = await page.evaluate(async () => Object.fromEntries((await (await fetch('/api/meta')).json()).modes.regular.traders.map((t) => [t.id, 2])));
+  const levels = await page.evaluate(async () => Object.fromEntries((await (await fetch('/meta.json')).json()).modes.regular.traders.map((t) => [t.id, 2])));
   await load({ limited: true, flea: false, quests: true, loyalty: { regular: levels, pve: levels } });
   assert.match(await page.locator('#message').textContent(), /la NL545 DI no se consigue\. La build te la armamos igual\. (La vende|Está en|Sale por) .+ a [\d.]+/);
   assert.match(await gun.textContent(), /fuera de tus filtros/);

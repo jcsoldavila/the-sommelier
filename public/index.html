@@ -15,7 +15,7 @@
     <div id="gameMode" class="seg" role="group" aria-label="Modo de juego">
       <button type="button" data-game="regular">PvP</button><button type="button" data-game="pve">PvE</button>
     </div>
-    <button type="button" id="reportOpen">Avisar un problema</button>
+    <div class="menu"><button type="button" id="historyOpen">Historial</button><button type="button" id="reportOpen">Avisar un problema</button></div>
   </div></header>
 
   <main id="result" class="wrap" aria-busy="false">
@@ -226,9 +226,16 @@
     <h2 id="reportTitle">Avisar un problema</h2>
     <label for="reportText">¿Qué está mal, y qué esperabas ver?</label>
     <textarea id="reportText" rows="6" maxlength="4000"></textarea>
-    <p class="hint">Con tu mensaje se guardan los filtros, la build que estás viendo y los errores de la página. Queda en un archivo en tu PC para que lo lea Claude; no se manda a internet.</p>
+    <p class="hint">Se descarga un archivo con tu mensaje, los filtros, la build que estás viendo y los errores de la página. No se manda a ningún lado: pasáselo a quien te compartió la app.</p>
     <p id="reportStatus" role="status"></p>
-    <div class="tools"><button type="button" id="reportSave" class="main">Guardar</button><button type="button" id="reportClose">Cancelar</button></div>
+    <div class="tools"><button type="button" id="reportSave" class="main">Descargar aviso</button><button type="button" id="reportClose">Cancelar</button></div>
+  </dialog>
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="pickTop"><h2 id="historyTitle">Historial de builds</h2><button type="button" id="historyClose">Cerrar</button></div>
+    <p class="hint">Las últimas builds que armaste, guardadas en este navegador. Al abrir una se vuelve a calcular con los precios de ahora.</p>
+    <p id="historyEmpty">Todavía no hay ninguna. Las builds aparecen acá solas a los pocos segundos de armarlas.</p>
+    <ul id="historyList"></ul>
+    <button type="button" id="historyClear">Borrar todo el historial</button>
   </dialog>
   <script type="module" src="/app.js"></script>
 </body>

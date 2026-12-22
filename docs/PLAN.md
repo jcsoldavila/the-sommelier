@@ -108,8 +108,7 @@ busca un grupo mínimo; si ni así, en el juego no hay otra.
 ### Vetos
 
 - De una build: en el navegador, por arma.
-- Siempre: en `settings.json` (`src/settings.js`), con id, nombre y fecha. Es un archivo por instalación:
-  si algún día la app se publica para varias personas, hay que guardarlo por usuario.
+- Siempre: en el navegador, en `armero:always` (`public/stored.js`). Otra pestaña abierta se entera del cambio.
 
 Vetar una pieza veta también sus otros colores (`src/core/variants.js`): mismo nombre sin lo que va entre
 paréntesis, aunque algún atributo cambie un poco entre colores.

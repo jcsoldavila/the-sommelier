@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Optimizador local de builds de armas para Escape from Tarkov",
+  "description": "Optimizador de builds de armas para Escape from Tarkov",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "start": "node src/server.js",
+    "build": "node scripts/build.js",
     "update-data": "node scripts/update-data.js",
     "simulate": "node scripts/simulate.js",
     "test": "node --test --test-reporter=spec \"test/*.test.js\"",

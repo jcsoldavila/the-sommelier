@@ -37,7 +37,8 @@ h1 { font-size: 24px; color: var(--brass); }
 .seg { display: flex; gap: 4px; }
 .seg button { padding: 7px 16px; border-color: transparent; color: var(--soft); }
 .seg [aria-pressed=true] { background: var(--lift); color: var(--ink); }
-#reportOpen { margin-left: auto; padding: 7px 14px; border-color: transparent; color: var(--soft); font-size: 15px; }
+.menu { display: flex; gap: 4px; margin-left: auto; }
+.menu button { padding: 7px 14px; border-color: transparent; color: var(--soft); font-size: 15px; }
 #mini { position: fixed; inset: 0 0 auto; z-index: 8; background: var(--card); border-bottom: 1px solid var(--line2); transform: translateY(-100%); visibility: hidden; transition: transform .18s, visibility .18s; }
 #mini.on { transform: none; visibility: visible; }
 #mini .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
@@ -278,6 +279,14 @@ dialog h2 { font-size: 24px; }
 #reportDialog { width: min(600px, calc(100vw - 32px)); padding: 28px; }
 #reportDialog h2 { margin-bottom: 16px; }
 #reportDialog textarea { width: 100%; margin: 8px 0 12px; resize: vertical; }
+#historyDialog { width: min(760px, calc(100vw - 32px)); max-height: min(860px, calc(100dvh - 32px)); padding: 28px; overflow-y: auto; }
+#historyList { margin: 20px 0; padding: 0; list-style: none; }
+#historyList li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+#historyList li > div { flex: 1; min-width: 0; }
+#historyList :is(strong, small) { display: block; }
+#historyList small { color: var(--soft); font-size: 14px; }
+#historyList button { padding: 7px 14px; }
+@media (max-width: 600px) { #historyDialog { padding: 20px; } #historyList li { flex-wrap: wrap; justify-content: flex-end; } #historyList li > div { flex-basis: calc(100% - 100px); } }
 #reportStatus { min-height: 24px; margin: 12px 0; overflow-wrap: anywhere; }
 
 footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--soft); font-size: 14px; }

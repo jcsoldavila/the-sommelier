@@ -1,10 +1,10 @@
-// Valida lo que llega por HTTP antes de pasárselo al optimizador.
+// Valida lo que pide la página antes de pasárselo al optimizador.
 import { FLEA_PRICES } from './core/prices.js';
-import { GAME_MODES } from './core/load.js';
+import { GAME_MODES } from './core/modes.js';
 const ID = /^[0-9a-f]{24}$/;
 const OPTIC = /^(none|any|magnified|zoom:\d+(\.\d+)?(-\d+(\.\d+)?){0,5}|[0-9a-f]{24})$/;
 const TACTICAL = /^(none|any|has:|(with|has):(light|laser|irLight|irLaser)(-(laser|irLight|irLaser)){0,3}|[0-9a-f]{24})$/;
-export class InputError extends Error {}
+export class InputError extends Error { code = 'input'; }
 
 const oneOf = (v, list, name) => { if (!list.includes(v)) throw new InputError(`Valor inválido para ${name}.`); return v; };
 const matching = (v, pattern, name) => { if (typeof v !== 'string' || !pattern.test(v)) throw new InputError(`Valor inválido para ${name}.`); return v; };
@@ -59,12 +59,6 @@ export function parseRequest(body) {
     out.availability = { flea: flag(a.flea ?? true, 'mercado'), level: a.level == null ? null : number(a.level, 1, 79, 'nivel de personaje'), quests: flag(a.quests ?? true, 'misiones'), traders };
   }
   return { weapon, gameMode: oneOf(gameMode, GAME_MODES, 'modo de juego'), options: out };
-}
-
-/** Vetos para siempre que se suman y se sacan. */
-export function parseVetoes(body) {
-  const { add = [], remove = [] } = body ?? {};
-  return { add: ids(add, 3000, 'vetos'), remove: ids(remove, 3000, 'vetos') };
 }
 
 /** Qué piezas de una build no se pueden vetar: el pedido de siempre más las piezas. */

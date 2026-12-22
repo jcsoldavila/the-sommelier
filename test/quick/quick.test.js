@@ -39,11 +39,12 @@ test('la app: carga, cambia de arma y de modo, muestra las dos vistas y veta', a
   for (const channel of ['msedge', 'chrome']) { try { browser = await chromium.launch({ channel }); break; } catch { /* probar el otro */ } }
   if (!browser) return t.skip('no hay Edge ni Chrome instalado');
   const dir = await mkdtemp(path.join(os.tmpdir(), 'armero-quick-')), errors = [];
-  const server = await createApp({ cacheDir: dir, fetchImage: async () => new Response('', { status: 404 }), reportDir: dir, settingsFile: path.join(dir, 'settings.json') });
+  const server = await createApp({ settingsFile: path.join(dir, 'settings.json') });
   try {
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const page = await browser.newPage({ viewport: { width: 1360, height: 900 } });
     page.setDefaultTimeout(8000);
+    await page.route('https://assets.tarkov.dev/**', (r) => r.fulfill({ status: 404 }));
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errors.push(m.text()); });
     const settled = async () => { await page.waitForTimeout(60); await page.waitForFunction(() => document.querySelector('#result').getAttribute('aria-busy') === 'false' && document.querySelector('#parts li')); };

@@ -1,0 +1,6 @@
+// Publicación en Cloudflare: sólo archivos, sin código en el servidor.
+{
+  "name": "the-sommelier",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
+}
