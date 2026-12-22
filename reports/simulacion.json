@@ -1,0 +1,7626 @@
+{
+ "summary": {
+  "fecha": "2026-12-22T02:07:07.337Z",
+  "datos": "2026-12-21T23:39:26.676Z",
+  "armas": 163,
+  "simulaciones": 489,
+  "ilegales": 0,
+  "discrepancias": 0,
+  "errores": 0,
+  "incoherentes": 0,
+  "tiempo_ms": {
+   "mediana": 67,
+   "p90": 416,
+   "maximo": 1999
+  },
+  "duracion_s": 31
+ },
+ "results": [
+  {
+   "name": "20x1mm toy gun",
+   "base": {
+    "ergo": 100,
+    "recoilV": 380
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 1175,
+     "parts": 1,
+     "ms": 1,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 100,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 1175,
+     "parts": 1,
+     "ms": 1,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 100,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 1175,
+     "parts": 1,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 100,
+    "recoilV": 380
+   }
+  },
+  {
+   "name": "Accuracy International AXMC .338 LM bolt-action sniper rifle",
+   "base": {
+    "ergo": 21,
+    "recoilV": 468
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 15.5,
+     "recoilV": 225.11,
+     "recoilH": 467.53,
+     "price": 592949,
+     "parts": 17,
+     "ms": 46,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -15.5,
+     "recoilV": 181.58,
+     "recoilH": 377.14,
+     "price": 646602,
+     "parts": 14,
+     "ms": 803,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 13.5,
+     "recoilV": 187.67,
+     "recoilH": 389.77,
+     "price": 574067,
+     "parts": 16,
+     "ms": 29,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 11.5,
+    "recoilV": 240
+   }
+  },
+  {
+   "name": "ADAR 2-15 5.56x45 carbine",
+   "base": {
+    "ergo": 48,
+    "recoilV": 120
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 60.6,
+     "recoilH": 173.72,
+     "price": 565947,
+     "parts": 17,
+     "ms": 934,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -13,
+     "recoilV": 39.36,
+     "recoilH": 112.83,
+     "price": 642543,
+     "parts": 14,
+     "ms": 1750,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 54,
+     "recoilV": 48.96,
+     "recoilH": 140.35,
+     "price": 631832,
+     "parts": 17,
+     "ms": 604,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 62.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "Aklys Defense Velociraptor .300 Blackout assault rifle",
+   "base": {
+    "ergo": 35,
+    "recoilV": 101
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 81.1,
+     "recoilV": 81.61,
+     "recoilH": 219.78,
+     "price": 169336,
+     "parts": 9,
+     "ms": 103,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 50.6,
+     "recoilV": 68.18,
+     "recoilH": 183.6,
+     "price": 169867,
+     "parts": 10,
+     "ms": 104,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 65.1,
+     "recoilV": 73.53,
+     "recoilH": 198.02,
+     "price": 160519,
+     "parts": 11,
+     "ms": 105,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 67.5,
+    "recoilV": 76
+   }
+  },
+  {
+   "name": "AS VAL 9x39 special assault rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 80
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 87,
+     "recoilV": 52.4,
+     "recoilH": 176.85,
+     "price": 324703,
+     "parts": 14,
+     "ms": 126,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 42,
+     "recoilV": 41.6,
+     "recoilH": 140.4,
+     "price": 356723,
+     "parts": 12,
+     "ms": 120,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67,
+     "recoilV": 46.8,
+     "recoilH": 157.95,
+     "price": 369642,
+     "parts": 14,
+     "ms": 128,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 59.5,
+    "recoilV": 54
+   }
+  },
+  {
+   "name": "AS VAL MOD.4 9x39 special assault rifle",
+   "base": {
+    "ergo": 46,
+    "recoilV": 70
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 97.5,
+     "recoilV": 46.55,
+     "recoilH": 172.9,
+     "price": 164300,
+     "parts": 14,
+     "ms": 155,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 33.5,
+     "recoilV": 31.5,
+     "recoilH": 117,
+     "price": 253866,
+     "parts": 14,
+     "ms": 128,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 68.5,
+     "recoilV": 38.15,
+     "recoilH": 141.7,
+     "price": 229077,
+     "parts": 15,
+     "ms": 159,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 46.5,
+    "recoilV": 40
+   }
+  },
+  {
+   "name": "ASh-12 12.7x55 assault rifle",
+   "base": {
+    "ergo": 55,
+    "recoilV": 128
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 73,
+     "recoilV": 128,
+     "recoilH": 425,
+     "price": 136303,
+     "parts": 7,
+     "ms": 527,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 54,
+     "recoilV": 97.92,
+     "recoilH": 325.13,
+     "price": 147272,
+     "parts": 8,
+     "ms": 148,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 68,
+     "recoilV": 102.4,
+     "recoilH": 340,
+     "price": 144599,
+     "parts": 8,
+     "ms": 185,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 53,
+    "recoilV": 100
+   }
+  },
+  {
+   "name": "B&T MP9 9x19 submachine gun",
+   "base": {
+    "ergo": 75,
+    "recoilV": 54
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 102.9,
+     "recoilV": 46.98,
+     "recoilH": 220.98,
+     "price": 113758,
+     "parts": 8,
+     "ms": 153,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 79.4,
+     "recoilV": 44.01,
+     "recoilH": 207.01,
+     "price": 151150,
+     "parts": 10,
+     "ms": 50,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 89.9,
+     "recoilV": 45.09,
+     "recoilH": 212.09,
+     "price": 106797,
+     "parts": 8,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 84.9,
+    "recoilV": 47
+   }
+  },
+  {
+   "name": "B&T MP9-N 9x19 submachine gun",
+   "base": {
+    "ergo": 75,
+    "recoilV": 51
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 96,
+     "recoilV": 43.86,
+     "recoilH": 218.44,
+     "price": 85555,
+     "parts": 7,
+     "ms": 48,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 85.5,
+     "recoilV": 42.84,
+     "recoilH": 213.36,
+     "price": 129908,
+     "parts": 9,
+     "ms": 41,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 96,
+     "recoilV": 43.86,
+     "recoilH": 218.44,
+     "price": 85555,
+     "parts": 7,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 85.85,
+    "recoilV": 44
+   }
+  },
+  {
+   "name": "Benelli M3 Super 90 12ga dual-mode shotgun",
+   "base": {
+    "ergo": 42,
+    "recoilV": 336
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 59,
+     "recoilV": 225.12,
+     "recoilH": 398.65,
+     "price": 82347,
+     "parts": 10,
+     "ms": 14,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 43,
+     "recoilV": 164.64,
+     "recoilH": 291.55,
+     "price": 93472,
+     "parts": 10,
+     "ms": 13,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 51,
+     "recoilV": 178.08,
+     "recoilH": 315.35,
+     "price": 92154,
+     "parts": 11,
+     "ms": 12,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 58,
+    "recoilV": 242
+   }
+  },
+  {
+   "name": "Beretta M9A3 9x19 pistol",
+   "base": {
+    "ergo": 70,
+    "recoilV": 404
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 70,
+     "recoilV": 391.88,
+     "recoilH": 271.6,
+     "price": 63110,
+     "parts": 8,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 51,
+     "recoilV": 359.56,
+     "recoilH": 249.2,
+     "price": 101191,
+     "parts": 8,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 56,
+     "recoilV": 381.78,
+     "recoilH": 264.6,
+     "price": 81977,
+     "parts": 8,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70.5,
+    "recoilV": 392
+   }
+  },
+  {
+   "name": "Chiappa Rhino 200DS 9x19 revolver",
+   "base": {
+    "ergo": 95,
+    "recoilV": 306
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 97,
+     "recoilV": 306,
+     "recoilH": 200,
+     "price": 10287,
+     "parts": 2,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 97,
+     "recoilV": 306,
+     "recoilH": 200,
+     "price": 10287,
+     "parts": 2,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 97,
+     "recoilV": 306,
+     "recoilH": 200,
+     "price": 10287,
+     "parts": 2,
+     "ms": 1,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 97,
+    "recoilV": 306
+   }
+  },
+  {
+   "name": "Chiappa Rhino 50DS .357 revolver",
+   "base": {
+    "ergo": 80,
+    "recoilV": 383
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 82,
+     "recoilV": 383,
+     "recoilH": 280,
+     "price": 17553,
+     "parts": 2,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 82,
+     "recoilV": 383,
+     "recoilH": 280,
+     "price": 17553,
+     "parts": 2,
+     "ms": 5,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82,
+     "recoilV": 383,
+     "recoilH": 280,
+     "price": 17553,
+     "parts": 2,
+     "ms": 1,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 82,
+    "recoilV": 383
+   }
+  },
+  {
+   "name": "CMMG Mk47 Mutant 7.62x39 assault rifle",
+   "base": {
+    "ergo": 38,
+    "recoilV": 136
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 97.8,
+     "recoilV": 92.07,
+     "recoilH": 228.83,
+     "price": 452236,
+     "parts": 17,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 52.5,
+     "recoilV": 62.7,
+     "recoilH": 155.82,
+     "price": 589259,
+     "parts": 20,
+     "ms": 93,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83,
+     "recoilV": 72.9,
+     "recoilH": 181.17,
+     "price": 535581,
+     "parts": 18,
+     "ms": 100,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 69,
+    "recoilV": 85
+   }
+  },
+  {
+   "name": "Colt M16A1 5.56x45 assault rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 121
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 61.11,
+     "recoilH": 174.73,
+     "price": 612102,
+     "parts": 17,
+     "ms": 858,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -8.5,
+     "recoilV": 40.29,
+     "recoilH": 115.22,
+     "price": 372078,
+     "parts": 14,
+     "ms": 1570,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 55,
+     "recoilV": 49.73,
+     "recoilH": 142.21,
+     "price": 663881,
+     "parts": 17,
+     "ms": 559,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 35.5,
+    "recoilV": 74
+   }
+  },
+  {
+   "name": "Colt M16A2 5.56x45 assault rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 117
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 59.09,
+     "recoilH": 170.69,
+     "price": 597159,
+     "parts": 17,
+     "ms": 861,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -8.5,
+     "recoilV": 38.96,
+     "recoilH": 112.55,
+     "price": 357135,
+     "parts": 14,
+     "ms": 1519,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 55,
+     "recoilV": 48.09,
+     "recoilH": 138.92,
+     "price": 648938,
+     "parts": 17,
+     "ms": 517,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 32.5,
+    "recoilV": 69
+   }
+  },
+  {
+   "name": "Colt M1911A1 .45 ACP pistol",
+   "base": {
+    "ergo": 75,
+    "recoilV": 451
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 92,
+     "recoilV": 444.24,
+     "recoilH": 349.68,
+     "price": 117747,
+     "parts": 10,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 88,
+     "recoilV": 394.63,
+     "recoilH": 310.63,
+     "price": 162615,
+     "parts": 11,
+     "ms": 9,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 90,
+     "recoilV": 399.13,
+     "recoilH": 314.18,
+     "price": 123622,
+     "parts": 11,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 80.5,
+    "recoilV": 444
+   }
+  },
+  {
+   "name": "Colt M45A1 .45 ACP pistol",
+   "base": {
+    "ergo": 78,
+    "recoilV": 438
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 93,
+     "recoilV": 431.43,
+     "recoilH": 320.13,
+     "price": 88778,
+     "parts": 7,
+     "ms": 6,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 91,
+     "recoilV": 387.63,
+     "recoilH": 287.63,
+     "price": 94653,
+     "parts": 8,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 92,
+     "recoilV": 430.99,
+     "recoilH": 319.8,
+     "price": 84779,
+     "parts": 7,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 89,
+    "recoilV": 431
+   }
+  },
+  {
+   "name": "Colt M4A1 5.56x45 assault rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 119
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 60.09,
+     "recoilH": 172.71,
+     "price": 570800,
+     "parts": 17,
+     "ms": 939,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -13,
+     "recoilV": 39.03,
+     "recoilH": 112.18,
+     "price": 647396,
+     "parts": 14,
+     "ms": 1705,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 54,
+     "recoilV": 48.55,
+     "recoilH": 139.54,
+     "price": 636685,
+     "parts": 17,
+     "ms": 655,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 55,
+    "recoilV": 78
+   }
+  },
+  {
+   "name": "Custom Guns NL545 (DI) 5.45x39 assault rifle",
+   "base": {
+    "ergo": 45,
+    "recoilV": 109
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 66.49,
+     "recoilH": 195.2,
+     "price": 412335,
+     "parts": 17,
+     "ms": 262,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 50.5,
+     "recoilV": 51.23,
+     "recoilH": 150.4,
+     "price": 486845,
+     "parts": 16,
+     "ms": 158,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 57.77,
+     "recoilH": 169.6,
+     "price": 449979,
+     "parts": 15,
+     "ms": 170,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 60,
+    "recoilV": 64
+   }
+  },
+  {
+   "name": "Custom Guns NL545 (GP) 5.45x39 assault rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 114
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 69.77,
+     "recoilH": 201.96,
+     "price": 349538,
+     "parts": 16,
+     "ms": 103,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 48.5,
+     "recoilV": 55.18,
+     "recoilH": 159.72,
+     "price": 432270,
+     "parts": 16,
+     "ms": 129,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.5,
+     "recoilV": 62.02,
+     "recoilH": 179.52,
+     "price": 419813,
+     "parts": 16,
+     "ms": 122,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 57,
+    "recoilV": 66
+   }
+  },
+  {
+   "name": "Degtyarev RPD 7.62x39 machine gun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 107
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 72,
+     "recoilV": 79.93,
+     "recoilH": 374.99,
+     "price": 227004,
+     "parts": 10,
+     "ms": 66,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 27.5,
+     "recoilV": 54.25,
+     "recoilH": 254.51,
+     "price": 303938,
+     "parts": 14,
+     "ms": 39,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 58,
+     "recoilV": 62.27,
+     "recoilH": 292.16,
+     "price": 259963,
+     "parts": 12,
+     "ms": 161,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 24,
+    "recoilV": 73
+   }
+  },
+  {
+   "name": "Degtyarev RPDN 7.62x39 machine gun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 107
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 74,
+     "recoilV": 79.93,
+     "recoilH": 374.99,
+     "price": 139344,
+     "parts": 11,
+     "ms": 195,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 12.5,
+     "recoilV": 48.9,
+     "recoilH": 229.41,
+     "price": 205342,
+     "parts": 14,
+     "ms": 79,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 51.5,
+     "recoilV": 60.13,
+     "recoilH": 282.12,
+     "price": 159914,
+     "parts": 11,
+     "ms": 630,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 24,
+    "recoilV": 73
+   }
+  },
+  {
+   "name": "Desert Tech MDR 5.56x45 assault rifle",
+   "base": {
+    "ergo": 67,
+    "recoilV": 79
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 96.8,
+     "recoilV": 65.89,
+     "recoilH": 216.84,
+     "price": 192153,
+     "parts": 12,
+     "ms": 525,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 58,
+     "recoilV": 57.91,
+     "recoilH": 190.58,
+     "price": 204643,
+     "parts": 11,
+     "ms": 159,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 79.5,
+     "recoilV": 61.15,
+     "recoilH": 201.24,
+     "price": 226925,
+     "parts": 12,
+     "ms": 212,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70.5,
+    "recoilV": 68
+   }
+  },
+  {
+   "name": "Desert Tech MDR 7.62x51 assault rifle",
+   "base": {
+    "ergo": 67,
+    "recoilV": 125
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 86.8,
+     "recoilV": 112.25,
+     "recoilH": 278.38,
+     "price": 468107,
+     "parts": 11,
+     "ms": 521,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 55,
+     "recoilV": 89.13,
+     "recoilH": 221.03,
+     "price": 510005,
+     "parts": 12,
+     "ms": 116,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80,
+     "recoilV": 95.38,
+     "recoilH": 236.53,
+     "price": 494908,
+     "parts": 12,
+     "ms": 169,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 61,
+    "recoilV": 104
+   }
+  },
+  {
+   "name": "DS Arms SA58 7.62x51 assault rifle",
+   "base": {
+    "ergo": 30,
+    "recoilV": 210
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 85.8,
+     "recoilV": 151.41,
+     "recoilH": 300.66,
+     "price": 161888,
+     "parts": 12,
+     "ms": 89,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 21.5,
+     "recoilV": 88.2,
+     "recoilH": 175.14,
+     "price": 256048,
+     "parts": 14,
+     "ms": 91,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 62.8,
+     "recoilV": 110.88,
+     "recoilH": 220.18,
+     "price": 214226,
+     "parts": 12,
+     "ms": 91,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 51.5,
+    "recoilV": 135
+   }
+  },
+  {
+   "name": "FN Five-seveN MK2 5.7x28 pistol",
+   "base": {
+    "ergo": 86,
+    "recoilV": 281
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 88,
+     "recoilV": 274.26,
+     "recoilH": 234.24,
+     "price": 63637,
+     "parts": 5,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 78,
+     "recoilV": 270.04,
+     "recoilH": 230.64,
+     "price": 91412,
+     "parts": 6,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 88,
+     "recoilV": 274.26,
+     "recoilH": 234.24,
+     "price": 63637,
+     "parts": 5,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 88,
+    "recoilV": 274
+   }
+  },
+  {
+   "name": "FN Five-seveN MK2 5.7x28 pistol (FDE)",
+   "base": {
+    "ergo": 86,
+    "recoilV": 281
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 88,
+     "recoilV": 274.26,
+     "recoilH": 234.24,
+     "price": 82423,
+     "parts": 5,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 78,
+     "recoilV": 270.04,
+     "recoilH": 230.64,
+     "price": 110198,
+     "parts": 6,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 88,
+     "recoilV": 274.26,
+     "recoilH": 234.24,
+     "price": 82423,
+     "parts": 5,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 78,
+    "recoilV": 270
+   }
+  },
+  {
+   "name": "FN P90 5.7x28 submachine gun",
+   "base": {
+    "ergo": 60,
+    "recoilV": 54
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 95.5,
+     "recoilV": 43.04,
+     "recoilH": 193.67,
+     "price": 118649,
+     "parts": 12,
+     "ms": 41,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 56.5,
+     "recoilV": 38.72,
+     "recoilH": 174.23,
+     "price": 137076,
+     "parts": 12,
+     "ms": 38,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82,
+     "recoilV": 40.18,
+     "recoilH": 180.79,
+     "price": 117674,
+     "parts": 10,
+     "ms": 40,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 78.4,
+    "recoilV": 45
+   }
+  },
+  {
+   "name": "FN P90 5.7x28 submachine gun (Scourge)",
+   "base": {
+    "ergo": 59,
+    "recoilV": 57
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 94.5,
+     "recoilV": 45.43,
+     "recoilH": 203.23,
+     "price": 70860,
+     "parts": 12,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 55.5,
+     "recoilV": 40.87,
+     "recoilH": 182.84,
+     "price": 89287,
+     "parts": 12,
+     "ms": 39,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81,
+     "recoilV": 42.41,
+     "recoilH": 189.72,
+     "price": 69885,
+     "parts": 10,
+     "ms": 37,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 64,
+    "recoilV": 43
+   }
+  },
+  {
+   "name": "FN SCAR-H 7.62x51 assault rifle",
+   "base": {
+    "ergo": 45,
+    "recoilV": 200
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.3,
+     "recoilV": 131.8,
+     "recoilH": 332.8,
+     "price": 553895,
+     "parts": 17,
+     "ms": 195,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28.3,
+     "recoilV": 80.6,
+     "recoilH": 203.52,
+     "price": 628386,
+     "parts": 21,
+     "ms": 126,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69.3,
+     "recoilV": 98.2,
+     "recoilH": 247.95,
+     "price": 615298,
+     "parts": 19,
+     "ms": 153,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 23,
+    "recoilV": 108
+   }
+  },
+  {
+   "name": "FN SCAR-H 7.62x51 assault rifle (FDE)",
+   "base": {
+    "ergo": 45,
+    "recoilV": 200
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.3,
+     "recoilV": 131.8,
+     "recoilH": 332.8,
+     "price": 548687,
+     "parts": 17,
+     "ms": 169,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28.3,
+     "recoilV": 80.6,
+     "recoilH": 203.52,
+     "price": 623178,
+     "parts": 21,
+     "ms": 126,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69.3,
+     "recoilV": 98.2,
+     "recoilH": 247.95,
+     "price": 610090,
+     "parts": 19,
+     "ms": 144,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 36,
+    "recoilV": 112
+   }
+  },
+  {
+   "name": "FN SCAR-H X-17 7.62x51 assault rifle",
+   "base": {
+    "ergo": 47,
+    "recoilV": 200
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 96.3,
+     "recoilV": 131.8,
+     "recoilH": 332.8,
+     "price": 241209,
+     "parts": 16,
+     "ms": 201,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 33.3,
+     "recoilV": 80.6,
+     "recoilH": 203.52,
+     "price": 315700,
+     "parts": 20,
+     "ms": 103,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 74.3,
+     "recoilV": 98.2,
+     "recoilH": 247.95,
+     "price": 302612,
+     "parts": 18,
+     "ms": 137,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 38,
+    "recoilV": 114
+   }
+  },
+  {
+   "name": "FN SCAR-L 5.56x45 assault rifle",
+   "base": {
+    "ergo": 45,
+    "recoilV": 90
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 59.76,
+     "recoilH": 185.92,
+     "price": 266998,
+     "parts": 17,
+     "ms": 183,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 30.3,
+     "recoilV": 42.21,
+     "recoilH": 131.32,
+     "price": 274442,
+     "parts": 20,
+     "ms": 125,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73.5,
+     "recoilV": 48.33,
+     "recoilH": 150.36,
+     "price": 263300,
+     "parts": 17,
+     "ms": 145,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 28,
+    "recoilV": 53
+   }
+  },
+  {
+   "name": "FN SCAR-L 5.56x45 assault rifle (FDE)",
+   "base": {
+    "ergo": 45,
+    "recoilV": 90
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 59.76,
+     "recoilH": 185.92,
+     "price": 228653,
+     "parts": 17,
+     "ms": 204,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 30.3,
+     "recoilV": 42.21,
+     "recoilH": 131.32,
+     "price": 236097,
+     "parts": 20,
+     "ms": 140,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73.5,
+     "recoilV": 48.33,
+     "recoilH": 150.36,
+     "price": 224955,
+     "parts": 17,
+     "ms": 142,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 43,
+    "recoilV": 54
+   }
+  },
+  {
+   "name": "FN40GL Mk2 40mm grenade launcher",
+   "base": {
+    "ergo": 51,
+    "recoilV": 230
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 52,
+     "recoilV": 227.24,
+     "recoilH": 454.48,
+     "price": 69435,
+     "parts": 4,
+     "ms": 5,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 51,
+     "recoilV": 226.55,
+     "recoilH": 453.1,
+     "price": 83541,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 52,
+     "recoilV": 227.24,
+     "recoilH": 454.48,
+     "price": 69435,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54,
+    "recoilV": 228
+   }
+  },
+  {
+   "name": "Glock 17 9x19 pistol",
+   "base": {
+    "ergo": 90,
+    "recoilV": 311
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 102,
+     "recoilV": 162.03,
+     "recoilH": 135.46,
+     "price": 108726,
+     "parts": 7,
+     "ms": 91,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 102,
+     "recoilV": 162.03,
+     "recoilH": 135.46,
+     "price": 108726,
+     "parts": 7,
+     "ms": 94,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 102,
+     "recoilV": 162.03,
+     "recoilH": 135.46,
+     "price": 108726,
+     "parts": 7,
+     "ms": 94,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 91,
+    "recoilV": 302
+   }
+  },
+  {
+   "name": "Glock 18C 9x19 machine pistol",
+   "base": {
+    "ergo": 90,
+    "recoilV": 306
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 97,
+     "recoilV": 226.75,
+     "recoilH": 211.93,
+     "price": 84968,
+     "parts": 8,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 97,
+     "recoilV": 226.75,
+     "recoilH": 211.93,
+     "price": 84968,
+     "parts": 8,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 97,
+     "recoilV": 226.75,
+     "recoilH": 211.93,
+     "price": 84968,
+     "parts": 8,
+     "ms": 12,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 91,
+    "recoilV": 297
+   }
+  },
+  {
+   "name": "Glock 19X 9x19 pistol",
+   "base": {
+    "ergo": 93,
+    "recoilV": 302
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 99,
+     "recoilV": 294.15,
+     "recoilH": 243.5,
+     "price": 54873,
+     "parts": 7,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 99,
+     "recoilV": 294.15,
+     "recoilH": 243.5,
+     "price": 54873,
+     "parts": 7,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 99,
+     "recoilV": 294.15,
+     "recoilH": 243.5,
+     "price": 54873,
+     "parts": 7,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 96.5,
+    "recoilV": 294
+   }
+  },
+  {
+   "name": "HK 416A5 5.56x45 assault rifle",
+   "base": {
+    "ergo": 51,
+    "recoilV": 125
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 72.38,
+     "recoilH": 207.28,
+     "price": 545395,
+     "parts": 14,
+     "ms": 256,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46,
+     "recoilV": 58,
+     "recoilH": 166.11,
+     "price": 581938,
+     "parts": 16,
+     "ms": 159,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.5,
+     "recoilV": 64.25,
+     "recoilH": 184.01,
+     "price": 599887,
+     "parts": 16,
+     "ms": 134,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "HK 416A5 5.56x45 assault rifle (RAL 8000)",
+   "base": {
+    "ergo": 51,
+    "recoilV": 125
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 72.38,
+     "recoilH": 207.28,
+     "price": 611560,
+     "parts": 14,
+     "ms": 271,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46,
+     "recoilV": 58,
+     "recoilH": 166.11,
+     "price": 648103,
+     "parts": 16,
+     "ms": 135,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.5,
+     "recoilV": 64.25,
+     "recoilH": 184.01,
+     "price": 666052,
+     "parts": 16,
+     "ms": 138,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "HK G28 7.62x51 marksman rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 146
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 88.5,
+     "recoilV": 88.33,
+     "recoilH": 242,
+     "price": 275711,
+     "parts": 16,
+     "ms": 54,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 63.5,
+     "recoilV": 67.16,
+     "recoilH": 184,
+     "price": 368960,
+     "parts": 18,
+     "ms": 59,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.5,
+     "recoilV": 73.73,
+     "recoilH": 202,
+     "price": 320451,
+     "parts": 16,
+     "ms": 57,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 37.5,
+    "recoilV": 75
+   }
+  },
+  {
+   "name": "HK G36 5.56x45 assault rifle",
+   "base": {
+    "ergo": 60,
+    "recoilV": 106
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 68.79,
+     "recoilH": 193.4,
+     "price": 190574,
+     "parts": 15,
+     "ms": 143,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 36,
+     "recoilV": 52.36,
+     "recoilH": 147.21,
+     "price": 265501,
+     "parts": 14,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 71.5,
+     "recoilV": 59.47,
+     "recoilH": 167.18,
+     "price": 242010,
+     "parts": 14,
+     "ms": 159,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 52.5,
+    "recoilV": 69
+   }
+  },
+  {
+   "name": "HK MP5 9x19 submachine gun (Navy 3 Round Burst)",
+   "base": {
+    "ergo": 50,
+    "recoilV": 56
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 94,
+     "recoilV": 43.12,
+     "recoilH": 211.75,
+     "price": 173962,
+     "parts": 10,
+     "ms": 57,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 77,
+     "recoilV": 35,
+     "recoilH": 171.88,
+     "price": 185615,
+     "parts": 11,
+     "ms": 50,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 91,
+     "recoilV": 36.96,
+     "recoilH": 181.5,
+     "price": 182942,
+     "parts": 11,
+     "ms": 56,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 72,
+    "recoilV": 43
+   }
+  },
+  {
+   "name": "HK MP5K 9x19 submachine gun",
+   "base": {
+    "ergo": 55,
+    "recoilV": 57
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 78,
+     "recoilV": 55.29,
+     "recoilH": 258.99,
+     "price": 116258,
+     "parts": 8,
+     "ms": 22,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 78,
+     "recoilV": 55.29,
+     "recoilH": 258.99,
+     "price": 116258,
+     "parts": 8,
+     "ms": 21,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 55.29,
+     "recoilH": 258.99,
+     "price": 116258,
+     "parts": 8,
+     "ms": 22,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 77,
+    "recoilV": 55
+   }
+  },
+  {
+   "name": "HK MP7A1 4.6x30 submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 50
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 80,
+     "recoilV": 45,
+     "recoilH": 160.2,
+     "price": 204545,
+     "parts": 7,
+     "ms": 505,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 62.5,
+     "recoilV": 39.25,
+     "recoilH": 139.73,
+     "price": 157119,
+     "parts": 8,
+     "ms": 66,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 74.5,
+     "recoilV": 41,
+     "recoilH": 145.96,
+     "price": 99263,
+     "parts": 7,
+     "ms": 37,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 72.5,
+    "recoilV": 41
+   }
+  },
+  {
+   "name": "HK MP7A2 4.6x30 submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 50
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 92,
+     "recoilV": 45,
+     "recoilH": 160.2,
+     "price": 236436,
+     "parts": 8,
+     "ms": 516,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 60.5,
+     "recoilV": 37.5,
+     "recoilH": 133.5,
+     "price": 191683,
+     "parts": 9,
+     "ms": 52,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80.5,
+     "recoilV": 40,
+     "recoilH": 142.4,
+     "price": 131770,
+     "parts": 8,
+     "ms": 45,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 72.5,
+    "recoilV": 41
+   }
+  },
+  {
+   "name": "HK UMP .45 ACP submachine gun",
+   "base": {
+    "ergo": 62,
+    "recoilV": 72
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.8,
+     "recoilV": 56.59,
+     "recoilH": 188.64,
+     "price": 139914,
+     "parts": 10,
+     "ms": 45,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 37.5,
+     "recoilV": 44.06,
+     "recoilH": 146.88,
+     "price": 176987,
+     "parts": 10,
+     "ms": 48,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 71.8,
+     "recoilV": 48.67,
+     "recoilH": 162.24,
+     "price": 125099,
+     "parts": 9,
+     "ms": 65,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 59,
+    "recoilV": 53
+   }
+  },
+  {
+   "name": "HK USP .45 ACP pistol",
+   "base": {
+    "ergo": 82,
+    "recoilV": 410
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.5,
+     "recoilV": 403.85,
+     "recoilH": 290.57,
+     "price": 52591,
+     "parts": 9,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 77.5,
+     "recoilV": 341.12,
+     "recoilH": 245.44,
+     "price": 63169,
+     "parts": 9,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.5,
+     "recoilV": 361.62,
+     "recoilH": 260.19,
+     "price": 56040,
+     "parts": 9,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 90.5,
+    "recoilV": 405
+   }
+  },
+  {
+   "name": "Howa Type 20 5.56x45 assault rifle",
+   "base": {
+    "ergo": 50,
+    "recoilV": 97
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.3,
+     "recoilV": 54.51,
+     "recoilH": 151.74,
+     "price": 307824,
+     "parts": 16,
+     "ms": 63,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 62.5,
+     "recoilV": 46.95,
+     "recoilH": 130.68,
+     "price": 321088,
+     "parts": 15,
+     "ms": 63,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 79.5,
+     "recoilV": 50.34,
+     "recoilH": 140.13,
+     "price": 323025,
+     "parts": 14,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 67.5,
+    "recoilV": 56
+   }
+  },
+  {
+   "name": "IWI UZI 9x19 submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 54
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 101,
+     "recoilV": 40.5,
+     "recoilH": 190.5,
+     "price": 79391,
+     "parts": 11,
+     "ms": 30,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 71.5,
+     "recoilV": 31.32,
+     "recoilH": 147.32,
+     "price": 146895,
+     "parts": 13,
+     "ms": 26,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 91,
+     "recoilV": 34.29,
+     "recoilH": 161.29,
+     "price": 94551,
+     "parts": 11,
+     "ms": 27,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 77,
+    "recoilV": 39
+   }
+  },
+  {
+   "name": "IWI UZI PRO Pistol 9x19 submachine gun",
+   "base": {
+    "ergo": 73,
+    "recoilV": 59
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 39.59,
+     "recoilH": 136.21,
+     "price": 161328,
+     "parts": 11,
+     "ms": 100,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 76.5,
+     "recoilV": 36.64,
+     "recoilH": 126.06,
+     "price": 194955,
+     "parts": 12,
+     "ms": 54,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 89,
+     "recoilV": 37.52,
+     "recoilH": 129.11,
+     "price": 176078,
+     "parts": 11,
+     "ms": 56,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 80,
+    "recoilV": 57
+   }
+  },
+  {
+   "name": "IWI UZI PRO SMG 9x19 submachine gun",
+   "base": {
+    "ergo": 78,
+    "recoilV": 56
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 42.11,
+     "recoilH": 148.9,
+     "price": 86574,
+     "parts": 8,
+     "ms": 47,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 81.5,
+     "recoilV": 39.48,
+     "recoilH": 139.59,
+     "price": 131057,
+     "parts": 10,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 94,
+     "recoilV": 40.32,
+     "recoilH": 142.56,
+     "price": 112180,
+     "parts": 9,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 83,
+    "recoilV": 54
+   }
+  },
+  {
+   "name": "Kalashnikov AK-101 5.56x45 assault rifle",
+   "base": {
+    "ergo": 35,
+    "recoilV": 98
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 69.78,
+     "recoilH": 176.58,
+     "price": 193463,
+     "parts": 16,
+     "ms": 485,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 13.2,
+     "recoilV": 45.08,
+     "recoilH": 114.08,
+     "price": 163181,
+     "parts": 13,
+     "ms": 438,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 68.2,
+     "recoilV": 53.9,
+     "recoilH": 136.4,
+     "price": 224784,
+     "parts": 12,
+     "ms": 604,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 55.6,
+    "recoilV": 71
+   }
+  },
+  {
+   "name": "Kalashnikov AK-102 5.56x45 assault rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 103
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 66.85,
+     "recoilH": 181.72,
+     "price": 259650,
+     "parts": 14,
+     "ms": 330,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 60.2,
+     "recoilV": 52.53,
+     "recoilH": 142.8,
+     "price": 214150,
+     "parts": 14,
+     "ms": 329,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83.6,
+     "recoilV": 58.61,
+     "recoilH": 159.32,
+     "price": 245275,
+     "parts": 15,
+     "ms": 346,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 63.599999999999994,
+    "recoilV": 74
+   }
+  },
+  {
+   "name": "Kalashnikov AK-103 7.62x39 assault rifle",
+   "base": {
+    "ergo": 35,
+    "recoilV": 118
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.5,
+     "recoilV": 78.94,
+     "recoilH": 197.36,
+     "price": 213759,
+     "parts": 13,
+     "ms": 505,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 17.7,
+     "recoilV": 54.28,
+     "recoilH": 135.7,
+     "price": 167179,
+     "parts": 13,
+     "ms": 416,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69.5,
+     "recoilV": 63.72,
+     "recoilH": 159.3,
+     "price": 235605,
+     "parts": 12,
+     "ms": 364,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54.1,
+    "recoilV": 84
+   }
+  },
+  {
+   "name": "Kalashnikov AK-104 7.62x39 assault rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 120
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 73.08,
+     "recoilH": 191.84,
+     "price": 254921,
+     "parts": 12,
+     "ms": 446,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 64.7,
+     "recoilV": 61.2,
+     "recoilH": 160.65,
+     "price": 200746,
+     "parts": 14,
+     "ms": 300,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82.7,
+     "recoilV": 67.2,
+     "recoilH": 176.4,
+     "price": 195681,
+     "parts": 13,
+     "ms": 312,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 62.099999999999994,
+    "recoilV": 86
+   }
+  },
+  {
+   "name": "Kalashnikov AK-105 5.45x39 assault rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 100
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 60.7,
+     "recoilH": 168.14,
+     "price": 267888,
+     "parts": 12,
+     "ms": 326,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 65.7,
+     "recoilV": 51,
+     "recoilH": 141.27,
+     "price": 217725,
+     "parts": 14,
+     "ms": 335,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83.7,
+     "recoilV": 56,
+     "recoilH": 155.12,
+     "price": 212660,
+     "parts": 13,
+     "ms": 355,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 63.599999999999994,
+    "recoilV": 73
+   }
+  },
+  {
+   "name": "Kalashnikov AK-12 5.45x39 assault rifle",
+   "base": {
+    "ergo": 36,
+    "recoilV": 100
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 66.5,
+     "recoilH": 200.83,
+     "price": 235146,
+     "parts": 15,
+     "ms": 100,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 38.6,
+     "recoilV": 50.2,
+     "recoilH": 151.6,
+     "price": 253090,
+     "parts": 16,
+     "ms": 121,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 79.6,
+     "recoilV": 56.2,
+     "recoilH": 169.72,
+     "price": 276534,
+     "parts": 16,
+     "ms": 83,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 65.9,
+    "recoilV": 70
+   }
+  },
+  {
+   "name": "Kalashnikov AK-308 7.62x51 assault rifle",
+   "base": {
+    "ergo": 33,
+    "recoilV": 152
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 92.6,
+     "recoilV": 120.54,
+     "recoilH": 257.73,
+     "price": 232728,
+     "parts": 14,
+     "ms": 146,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 17.6,
+     "recoilV": 77.52,
+     "recoilH": 165.75,
+     "price": 321253,
+     "parts": 16,
+     "ms": 113,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69.6,
+     "recoilV": 91.96,
+     "recoilH": 196.63,
+     "price": 343072,
+     "parts": 15,
+     "ms": 128,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 60.4,
+    "recoilV": 103
+   }
+  },
+  {
+   "name": "Kalashnikov AK-74 5.45x39 assault rifle",
+   "base": {
+    "ergo": 30,
+    "recoilV": 96
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 66.53,
+     "recoilH": 169.09,
+     "price": 232955,
+     "parts": 12,
+     "ms": 278,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 27.1,
+     "recoilV": 48.38,
+     "recoilH": 122.98,
+     "price": 184939,
+     "parts": 13,
+     "ms": 234,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 74.1,
+     "recoilV": 54.62,
+     "recoilH": 138.84,
+     "price": 229557,
+     "parts": 14,
+     "ms": 328,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 47,
+    "recoilV": 71
+   }
+  },
+  {
+   "name": "Kalashnikov AK-74M 5.45x39 assault rifle",
+   "base": {
+    "ergo": 33,
+    "recoilV": 95
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 63.84,
+     "recoilH": 161.95,
+     "price": 191520,
+     "parts": 14,
+     "ms": 902,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 16.7,
+     "recoilV": 43.7,
+     "recoilH": 110.86,
+     "price": 154704,
+     "parts": 13,
+     "ms": 480,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 68.5,
+     "recoilV": 51.3,
+     "recoilH": 130.14,
+     "price": 223130,
+     "parts": 12,
+     "ms": 367,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54.1,
+    "recoilV": 69
+   }
+  },
+  {
+   "name": "Kalashnikov AK-74N 5.45x39 assault rifle",
+   "base": {
+    "ergo": 31,
+    "recoilV": 96
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 64.7,
+     "recoilH": 164.46,
+     "price": 228558,
+     "parts": 12,
+     "ms": 1959,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 14.7,
+     "recoilV": 44.16,
+     "recoilH": 112.24,
+     "price": 151597,
+     "parts": 13,
+     "ms": 553,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67.7,
+     "recoilV": 52.32,
+     "recoilH": 132.98,
+     "price": 195599,
+     "parts": 14,
+     "ms": 513,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 48,
+    "recoilV": 71
+   }
+  },
+  {
+   "name": "Kalashnikov AKM 7.62x39 assault rifle",
+   "base": {
+    "ergo": 28,
+    "recoilV": 121
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 97.04,
+     "recoilH": 239,
+     "price": 208252,
+     "parts": 12,
+     "ms": 290,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 22.6,
+     "recoilV": 60.38,
+     "recoilH": 148.7,
+     "price": 206067,
+     "parts": 16,
+     "ms": 262,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 77.4,
+     "recoilV": 71.27,
+     "recoilH": 175.52,
+     "price": 241006,
+     "parts": 16,
+     "ms": 263,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 42,
+    "recoilV": 90
+   }
+  },
+  {
+   "name": "Kalashnikov AKMN 7.62x39 assault rifle",
+   "base": {
+    "ergo": 28,
+    "recoilV": 121
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 88.57,
+     "recoilH": 218.14,
+     "price": 231501,
+     "parts": 14,
+     "ms": 1999,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 9.1,
+     "recoilV": 55.05,
+     "recoilH": 135.59,
+     "price": 214940,
+     "parts": 16,
+     "ms": 517,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 66.6,
+     "recoilV": 66.91,
+     "recoilH": 164.79,
+     "price": 240082,
+     "parts": 17,
+     "ms": 447,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 44,
+    "recoilV": 90
+   }
+  },
+  {
+   "name": "Kalashnikov AKMS 7.62x39 assault rifle",
+   "base": {
+    "ergo": 26,
+    "recoilV": 121
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 93.1,
+     "recoilV": 98.37,
+     "recoilH": 242.27,
+     "price": 195414,
+     "parts": 14,
+     "ms": 211,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 11.1,
+     "recoilV": 62.19,
+     "recoilH": 153.17,
+     "price": 231821,
+     "parts": 15,
+     "ms": 209,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67.9,
+     "recoilV": 73.08,
+     "recoilH": 179.99,
+     "price": 265546,
+     "parts": 15,
+     "ms": 270,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 52,
+    "recoilV": 93
+   }
+  },
+  {
+   "name": "Kalashnikov AKMSN 7.62x39 assault rifle",
+   "base": {
+    "ergo": 26,
+    "recoilV": 121
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 95.1,
+     "recoilV": 98.37,
+     "recoilH": 242.27,
+     "price": 201911,
+     "parts": 15,
+     "ms": 398,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -11.5,
+     "recoilV": 56.87,
+     "recoilH": 140.06,
+     "price": 234915,
+     "parts": 12,
+     "ms": 406,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 64.1,
+     "recoilV": 70.78,
+     "recoilH": 174.33,
+     "price": 241926,
+     "parts": 15,
+     "ms": 365,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 52,
+    "recoilV": 93
+   }
+  },
+  {
+   "name": "Kalashnikov AKS-74 5.45x39 assault rifle",
+   "base": {
+    "ergo": 31,
+    "recoilV": 90
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 65.07,
+     "recoilH": 176.41,
+     "price": 199511,
+     "parts": 14,
+     "ms": 214,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28.1,
+     "recoilV": 45.36,
+     "recoilH": 122.98,
+     "price": 182846,
+     "parts": 13,
+     "ms": 235,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.7,
+     "recoilV": 51.75,
+     "recoilH": 140.3,
+     "price": 205218,
+     "parts": 14,
+     "ms": 246,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 55,
+    "recoilV": 67
+   }
+  },
+  {
+   "name": "Kalashnikov AKS-74N 5.45x39 assault rifle",
+   "base": {
+    "ergo": 32,
+    "recoilV": 90
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 62.1,
+     "recoilH": 168.36,
+     "price": 245992,
+     "parts": 13,
+     "ms": 472,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 15.7,
+     "recoilV": 41.4,
+     "recoilH": 112.24,
+     "price": 170277,
+     "parts": 13,
+     "ms": 442,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 68.7,
+     "recoilV": 49.05,
+     "recoilH": 132.98,
+     "price": 214279,
+     "parts": 14,
+     "ms": 426,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 56,
+    "recoilV": 67
+   }
+  },
+  {
+   "name": "Kalashnikov AKS-74U 5.45x39 assault rifle",
+   "base": {
+    "ergo": 44,
+    "recoilV": 108
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 67.82,
+     "recoilH": 170.82,
+     "price": 159481,
+     "parts": 13,
+     "ms": 129,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 79.5,
+     "recoilV": 60.48,
+     "recoilH": 152.32,
+     "price": 184437,
+     "parts": 13,
+     "ms": 110,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 91.5,
+     "recoilV": 63.72,
+     "recoilH": 160.48,
+     "price": 179988,
+     "parts": 12,
+     "ms": 109,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 66.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "Kalashnikov AKS-74UB 5.45x39 assault rifle",
+   "base": {
+    "ergo": 44,
+    "recoilV": 108
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 70.2,
+     "recoilH": 176.8,
+     "price": 225218,
+     "parts": 14,
+     "ms": 323,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 61.5,
+     "recoilV": 55.08,
+     "recoilH": 138.72,
+     "price": 221172,
+     "parts": 13,
+     "ms": 213,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 87.5,
+     "recoilV": 62.1,
+     "recoilH": 156.4,
+     "price": 231510,
+     "parts": 13,
+     "ms": 193,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 49.5,
+    "recoilV": 83
+   }
+  },
+  {
+   "name": "Kalashnikov AKS-74UN 5.45x39 assault rifle",
+   "base": {
+    "ergo": 44,
+    "recoilV": 108
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 67.82,
+     "recoilH": 170.82,
+     "price": 186745,
+     "parts": 13,
+     "ms": 181,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 61.5,
+     "recoilV": 55.08,
+     "recoilH": 138.72,
+     "price": 199306,
+     "parts": 13,
+     "ms": 217,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81,
+     "recoilV": 61.34,
+     "recoilH": 154.5,
+     "price": 195147,
+     "parts": 14,
+     "ms": 214,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 66.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "Kalashnikov PKM 7.62x54R machine gun",
+   "base": {
+    "ergo": 55,
+    "recoilV": 138
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 49,
+     "recoilV": 87.35,
+     "recoilH": 326,
+     "price": 614880,
+     "parts": 11,
+     "ms": 62,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 21.5,
+     "recoilV": 54.51,
+     "recoilH": 203.42,
+     "price": 680781,
+     "parts": 12,
+     "ms": 65,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 42,
+     "recoilV": 63.2,
+     "recoilH": 235.87,
+     "price": 627898,
+     "parts": 13,
+     "ms": 61,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 13,
+    "recoilV": 81
+   }
+  },
+  {
+   "name": "Kalashnikov PKP 7.62x54R infantry machine gun",
+   "base": {
+    "ergo": 55,
+    "recoilV": 138
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 50,
+     "recoilV": 87.35,
+     "recoilH": 326,
+     "price": 148395,
+     "parts": 10,
+     "ms": 209,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 6.5,
+     "recoilV": 47.61,
+     "recoilH": 177.67,
+     "price": 223778,
+     "parts": 11,
+     "ms": 152,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 36,
+     "recoilV": 61.41,
+     "recoilH": 229.17,
+     "price": 194185,
+     "parts": 12,
+     "ms": 373,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 17.5,
+    "recoilV": 88
+   }
+  },
+  {
+   "name": "KBP 9A-91 9x39 compact assault rifle",
+   "base": {
+    "ergo": 50,
+    "recoilV": 110
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 90,
+     "recoilV": 84.7,
+     "recoilH": 215.6,
+     "price": 114528,
+     "parts": 11,
+     "ms": 76,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 52,
+     "recoilV": 59.95,
+     "recoilH": 152.6,
+     "price": 129368,
+     "parts": 9,
+     "ms": 67,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 77,
+     "recoilV": 67.1,
+     "recoilH": 170.8,
+     "price": 142287,
+     "parts": 11,
+     "ms": 67,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 75.5,
+    "recoilV": 85
+   }
+  },
+  {
+   "name": "KBP VSK-94 9x39 rifle",
+   "base": {
+    "ergo": 50,
+    "recoilV": 110
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 76,
+     "recoilV": 75.9,
+     "recoilH": 193.2,
+     "price": 130744,
+     "parts": 10,
+     "ms": 69,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 38,
+     "recoilV": 51.15,
+     "recoilH": 130.2,
+     "price": 145584,
+     "parts": 8,
+     "ms": 67,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 63,
+     "recoilV": 58.3,
+     "recoilH": 148.4,
+     "price": 158503,
+     "parts": 10,
+     "ms": 84,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54.5,
+    "recoilV": 60
+   }
+  },
+  {
+   "name": "Kel-Tec RFB 7.62x51 rifle",
+   "base": {
+    "ergo": 80,
+    "recoilV": 148
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 114.11,
+     "recoilH": 236.7,
+     "price": 159937,
+     "parts": 11,
+     "ms": 94,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 85.8,
+     "recoilV": 107.45,
+     "recoilH": 222.88,
+     "price": 172665,
+     "parts": 14,
+     "ms": 49,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 93.8,
+     "recoilV": 109.67,
+     "recoilH": 227.49,
+     "price": 170608,
+     "parts": 14,
+     "ms": 49,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 87.8,
+    "recoilV": 131
+   }
+  },
+  {
+   "name": "Knight's Armament Company SR-25 7.62x51 marksman rifle",
+   "base": {
+    "ergo": 47,
+    "recoilV": 155
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 98.5,
+     "recoilV": 97.03,
+     "recoilH": 222.86,
+     "price": 279961,
+     "parts": 19,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 40,
+     "recoilV": 64.01,
+     "recoilH": 147.03,
+     "price": 369438,
+     "parts": 17,
+     "ms": 101,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 75.33,
+     "recoilH": 173.02,
+     "price": 359501,
+     "parts": 16,
+     "ms": 115,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 59.5,
+    "recoilV": 94
+   }
+  },
+  {
+   "name": "Knight's Armament Company SR-25 7.62x51 marksman rifle (Taupe)",
+   "base": {
+    "ergo": 47,
+    "recoilV": 155
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 98.5,
+     "recoilV": 97.03,
+     "recoilH": 222.86,
+     "price": 262688,
+     "parts": 19,
+     "ms": 164,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 39,
+     "recoilV": 63.24,
+     "recoilH": 145.25,
+     "price": 345921,
+     "parts": 17,
+     "ms": 98,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 75.33,
+     "recoilH": 173.02,
+     "price": 342228,
+     "parts": 16,
+     "ms": 97,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 35.5,
+    "recoilV": 80
+   }
+  },
+  {
+   "name": "Lebedev PL-15 9x19 pistol",
+   "base": {
+    "ergo": 93,
+    "recoilV": 289
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 93,
+     "recoilV": 280.91,
+     "recoilH": 228.42,
+     "price": 56255,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 76,
+     "recoilV": 257.79,
+     "recoilH": 209.62,
+     "price": 107580,
+     "parts": 7,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 85,
+     "recoilV": 272.24,
+     "recoilH": 221.37,
+     "price": 74671,
+     "parts": 7,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 94,
+    "recoilV": 281
+   }
+  },
+  {
+   "name": "Lobaev Arms DVL-10 7.62x51 bolt-action sniper rifle",
+   "base": {
+    "ergo": 55,
+    "recoilV": 111
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 55.5,
+     "recoilV": 59.16,
+     "recoilH": 311.8,
+     "price": 192870,
+     "parts": 7,
+     "ms": 52,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 50.5,
+     "recoilV": 54.39,
+     "recoilH": 286.65,
+     "price": 194575,
+     "parts": 8,
+     "ms": 57,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 51.5,
+     "recoilV": 54.72,
+     "recoilH": 288.4,
+     "price": 180469,
+     "parts": 8,
+     "ms": 59,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 49.5,
+    "recoilV": 55
+   }
+  },
+  {
+   "name": "Lone Star TX-15 DML 5.56x45 carbine",
+   "base": {
+    "ergo": 50,
+    "recoilV": 101
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 50.3,
+     "recoilH": 143.92,
+     "price": 653251,
+     "parts": 19,
+     "ms": 596,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -11,
+     "recoilV": 33.13,
+     "recoilH": 94.79,
+     "price": 697902,
+     "parts": 14,
+     "ms": 1447,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 53.5,
+     "recoilV": 41.01,
+     "recoilH": 117.33,
+     "price": 654987,
+     "parts": 17,
+     "ms": 489,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 43.2,
+    "recoilV": 54
+   }
+  },
+  {
+   "name": "Magnum Research Desert Eagle L5 .357 pistol",
+   "base": {
+    "ergo": 68,
+    "recoilV": 455
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 73,
+     "recoilV": 441.35,
+     "recoilH": 310.4,
+     "price": 65866,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 73,
+     "recoilV": 441.35,
+     "recoilH": 310.4,
+     "price": 65866,
+     "parts": 6,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73,
+     "recoilV": 441.35,
+     "recoilH": 310.4,
+     "price": 65866,
+     "parts": 6,
+     "ms": 6,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 73,
+    "recoilV": 446
+   }
+  },
+  {
+   "name": "Magnum Research Desert Eagle L5 .50 AE pistol",
+   "base": {
+    "ergo": 68,
+    "recoilV": 465
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 73,
+     "recoilV": 455.7,
+     "recoilH": 323.4,
+     "price": 58411,
+     "parts": 6,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 73,
+     "recoilV": 455.7,
+     "recoilH": 323.4,
+     "price": 58411,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73,
+     "recoilV": 455.7,
+     "recoilH": 323.4,
+     "price": 58411,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 73,
+    "recoilV": 460
+   }
+  },
+  {
+   "name": "Magnum Research Desert Eagle L6 .50 AE pistol",
+   "base": {
+    "ergo": 64,
+    "recoilV": 465
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 74278,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 74278,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 74278,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 69,
+    "recoilV": 449
+   }
+  },
+  {
+   "name": "Magnum Research Desert Eagle L6 .50 AE pistol (WTS)",
+   "base": {
+    "ergo": 64,
+    "recoilV": 465
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 105892,
+     "parts": 6,
+     "ms": 9,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 105892,
+     "parts": 6,
+     "ms": 13,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 105892,
+     "parts": 6,
+     "ms": 12,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 69,
+    "recoilV": 449
+   }
+  },
+  {
+   "name": "Magnum Research Desert Eagle Mk XIX .50 AE pistol",
+   "base": {
+    "ergo": 64,
+    "recoilV": 465
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 85937,
+     "parts": 6,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 85937,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 444.07,
+     "recoilH": 315.15,
+     "price": 85937,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 68,
+    "recoilV": 446
+   }
+  },
+  {
+   "name": "Makarov PM (t) 9x18PM pistol",
+   "base": {
+    "ergo": 84,
+    "recoilV": 380
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 90,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 143929,
+     "parts": 6,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 73,
+     "recoilV": 349.6,
+     "recoilH": 243.8,
+     "price": 192010,
+     "parts": 7,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 370.5,
+     "recoilH": 258.38,
+     "price": 172796,
+     "parts": 7,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 87,
+    "recoilV": 380
+   }
+  },
+  {
+   "name": "Makarov PM 9x18PM pistol",
+   "base": {
+    "ergo": 85,
+    "recoilV": 380
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 148904,
+     "parts": 6,
+     "ms": 6,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 91,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 148904,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 91,
+     "recoilV": 380,
+     "recoilH": 265,
+     "price": 148904,
+     "parts": 6,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 88,
+    "recoilV": 380
+   }
+  },
+  {
+   "name": "Marlin MXLR .308 ME lever-action rifle",
+   "base": {
+    "ergo": 34,
+    "recoilV": 182
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 59.3,
+     "recoilV": 132.86,
+     "recoilH": 274.48,
+     "price": 175083,
+     "parts": 13,
+     "ms": 54,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 43.5,
+     "recoilV": 111.93,
+     "recoilH": 231.24,
+     "price": 175721,
+     "parts": 12,
+     "ms": 59,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 57.3,
+     "recoilV": 118.3,
+     "recoilH": 244.4,
+     "price": 172620,
+     "parts": 13,
+     "ms": 54,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 32.8,
+    "recoilV": 122
+   }
+  },
+  {
+   "name": "Milkor M32A1 MSGL 40mm grenade launcher",
+   "base": {
+    "ergo": 30,
+    "recoilV": 238
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 47,
+     "recoilV": 187.54,
+     "recoilH": 441.28,
+     "price": 220316,
+     "parts": 5,
+     "ms": 16,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 18,
+     "recoilV": 166.6,
+     "recoilH": 392,
+     "price": 278823,
+     "parts": 5,
+     "ms": 27,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 35,
+     "recoilV": 175.64,
+     "recoilH": 413.28,
+     "price": 263425,
+     "parts": 5,
+     "ms": 15,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 23,
+    "recoilV": 184
+   }
+  },
+  {
+   "name": "Molot Arms Simonov OP-SKS 7.62x39 carbine",
+   "base": {
+    "ergo": 40,
+    "recoilV": 155
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 71,
+     "recoilV": 75.33,
+     "recoilH": 174.96,
+     "price": 152866,
+     "parts": 16,
+     "ms": 88,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 12.5,
+     "recoilV": 44.33,
+     "recoilH": 102.96,
+     "price": 211896,
+     "parts": 17,
+     "ms": 89,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 49.5,
+     "recoilV": 57.51,
+     "recoilH": 133.56,
+     "price": 209203,
+     "parts": 16,
+     "ms": 104,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 37,
+    "recoilV": 97
+   }
+  },
+  {
+   "name": "Molot Arms VPO-101 Vepr-Hunter 7.62x51 carbine",
+   "base": {
+    "ergo": 29,
+    "recoilV": 150
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 56,
+     "recoilV": 112.5,
+     "recoilH": 438.75,
+     "price": 104700,
+     "parts": 8,
+     "ms": 97,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 19,
+     "recoilV": 97.5,
+     "recoilH": 380.25,
+     "price": 134569,
+     "parts": 7,
+     "ms": 93,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 39,
+     "recoilV": 105,
+     "recoilH": 409.5,
+     "price": 89724,
+     "parts": 6,
+     "ms": 95,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 50,
+    "recoilV": 117
+   }
+  },
+  {
+   "name": "Molot Arms VPO-136 Vepr-KM 7.62x39 carbine",
+   "base": {
+    "ergo": 30,
+    "recoilV": 149
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 109.07,
+     "recoilH": 276.7,
+     "price": 214237,
+     "parts": 13,
+     "ms": 334,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 24.5,
+     "recoilV": 74.35,
+     "recoilH": 188.62,
+     "price": 189024,
+     "parts": 15,
+     "ms": 252,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 75.5,
+     "recoilV": 85.53,
+     "recoilH": 216.97,
+     "price": 224546,
+     "parts": 15,
+     "ms": 271,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 52,
+    "recoilV": 112
+   }
+  },
+  {
+   "name": "Molot Arms VPO-209 .366 TKM carbine",
+   "base": {
+    "ergo": 30,
+    "recoilV": 154
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 122.43,
+     "recoilH": 306.87,
+     "price": 192219,
+     "parts": 12,
+     "ms": 250,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 8.5,
+     "recoilV": 86.86,
+     "recoilH": 217.7,
+     "price": 162573,
+     "parts": 12,
+     "ms": 229,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 63,
+     "recoilV": 100.87,
+     "recoilH": 252.83,
+     "price": 223913,
+     "parts": 13,
+     "ms": 244,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54,
+    "recoilV": 122
+   }
+  },
+  {
+   "name": "Molot Arms VPO-215 Gornostay .366 TKM bolt-action rifle",
+   "base": {
+    "ergo": 41,
+    "recoilV": 200
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 79.5,
+     "recoilV": 125.6,
+     "recoilH": 305.21,
+     "price": 109401,
+     "parts": 10,
+     "ms": 58,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 4.5,
+     "recoilV": 89,
+     "recoilH": 216.27,
+     "price": 218522,
+     "parts": 10,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 46.5,
+     "recoilV": 104.6,
+     "recoilH": 254.18,
+     "price": 132817,
+     "parts": 10,
+     "ms": 58,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 28.5,
+    "recoilV": 130
+   }
+  },
+  {
+   "name": "Mosin 7.62x54R bolt-action rifle (Infantry)",
+   "base": {
+    "ergo": 30,
+    "recoilV": 288
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 48,
+     "recoilV": 263.52,
+     "recoilH": 802.46,
+     "price": 80229,
+     "parts": 7,
+     "ms": 38,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28,
+     "recoilV": 99.94,
+     "recoilH": 304.32,
+     "price": 115144,
+     "parts": 7,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 33,
+     "recoilV": 137.38,
+     "recoilH": 418.33,
+     "price": 126006,
+     "parts": 9,
+     "ms": 56,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 3,
+    "recoilV": 178
+   }
+  },
+  {
+   "name": "Mosin 7.62x54R bolt-action rifle (Sniper)",
+   "base": {
+    "ergo": 30,
+    "recoilV": 288
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 50,
+     "recoilV": 152.93,
+     "recoilH": 465.69,
+     "price": 138025,
+     "parts": 10,
+     "ms": 73,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28,
+     "recoilV": 99.94,
+     "recoilH": 304.32,
+     "price": 125464,
+     "parts": 7,
+     "ms": 66,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 45,
+     "recoilV": 115.49,
+     "recoilH": 351.68,
+     "price": 127163,
+     "parts": 8,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 4,
+    "recoilV": 178
+   }
+  },
+  {
+   "name": "Mossberg 590A1 12ga pump-action shotgun",
+   "base": {
+    "ergo": 48,
+    "recoilV": 421
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 91.3,
+     "recoilV": 314.91,
+     "recoilH": 369.51,
+     "price": 129691,
+     "parts": 11,
+     "ms": 67,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 62,
+     "recoilV": 250.49,
+     "recoilH": 293.93,
+     "price": 120615,
+     "parts": 10,
+     "ms": 64,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.3,
+     "recoilV": 273.65,
+     "recoilH": 321.1,
+     "price": 105457,
+     "parts": 9,
+     "ms": 59,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 56,
+    "recoilV": 299
+   }
+  },
+  {
+   "name": "MP-133 12ga pump-action shotgun",
+   "base": {
+    "ergo": 40,
+    "recoilV": 397
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 81,
+     "recoilV": 295.76,
+     "recoilH": 388.89,
+     "price": 101085,
+     "parts": 12,
+     "ms": 24,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 26,
+     "recoilV": 170.71,
+     "recoilH": 224.46,
+     "price": 164661,
+     "parts": 13,
+     "ms": 24,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 64,
+     "recoilV": 216.36,
+     "recoilH": 284.49,
+     "price": 113625,
+     "parts": 13,
+     "ms": 24,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 48,
+    "recoilV": 290
+   }
+  },
+  {
+   "name": "MP-153 12ga semi-automatic shotgun",
+   "base": {
+    "ergo": 43,
+    "recoilV": 348
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 68,
+     "recoilV": 255.78,
+     "recoilH": 348.39,
+     "price": 149599,
+     "parts": 11,
+     "ms": 18,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28,
+     "recoilV": 161.82,
+     "recoilH": 220.41,
+     "price": 207363,
+     "parts": 12,
+     "ms": 19,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 52.5,
+     "recoilV": 194.88,
+     "recoilH": 265.44,
+     "price": 159406,
+     "parts": 12,
+     "ms": 18,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 40,
+    "recoilV": 230
+   }
+  },
+  {
+   "name": "MP-155 12ga semi-automatic shotgun",
+   "base": {
+    "ergo": 48,
+    "recoilV": 341
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 77,
+     "recoilV": 214.83,
+     "recoilH": 287.91,
+     "price": 108582,
+     "parts": 13,
+     "ms": 40,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 52.9,
+     "recoilV": 143.22,
+     "recoilH": 191.94,
+     "price": 113527,
+     "parts": 11,
+     "ms": 43,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 167.09,
+     "recoilH": 223.93,
+     "price": 118389,
+     "parts": 14,
+     "ms": 34,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 51,
+    "recoilV": 235
+   }
+  },
+  {
+   "name": "MP-18 7.62x54R single-shot rifle",
+   "base": {
+    "ergo": 44,
+    "recoilV": 295
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 28,
+     "recoilV": 185.85,
+     "recoilH": 474.39,
+     "price": 47864,
+     "parts": 6,
+     "ms": 20,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 28,
+     "recoilV": 185.85,
+     "recoilH": 474.39,
+     "price": 47864,
+     "parts": 6,
+     "ms": 18,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 28,
+     "recoilV": 185.85,
+     "recoilH": 474.39,
+     "price": 47864,
+     "parts": 6,
+     "ms": 18,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 25,
+    "recoilV": 186
+   }
+  },
+  {
+   "name": "MP-43 12ga sawed-off double-barrel shotgun",
+   "base": {
+    "ergo": 50,
+    "recoilV": 279
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 53,
+     "recoilV": 279,
+     "recoilH": 413,
+     "price": 12673,
+     "parts": 1,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 53,
+     "recoilV": 279,
+     "recoilH": 413,
+     "price": 12673,
+     "parts": 1,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 53,
+     "recoilV": 279,
+     "recoilH": 413,
+     "price": 12673,
+     "parts": 1,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 53,
+    "recoilV": 279
+   }
+  },
+  {
+   "name": "MP-43-1C 12ga double-barrel shotgun",
+   "base": {
+    "ergo": 44,
+    "recoilV": 279
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 43,
+     "recoilV": 259.47,
+     "recoilH": 384.09,
+     "price": 16243,
+     "parts": 2,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 37,
+     "recoilV": 234.36,
+     "recoilH": 346.92,
+     "price": 17946,
+     "parts": 2,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 39,
+     "recoilV": 239.94,
+     "recoilH": 355.18,
+     "price": 17160,
+     "parts": 2,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite cargador; se ignora esa exigencia.",
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 39,
+    "recoilV": 240
+   }
+  },
+  {
+   "name": "MPS Auto Assault-12 Gen 1 12ga automatic shotgun",
+   "base": {
+    "ergo": 43,
+    "recoilV": 175
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 43,
+     "recoilV": 169.75,
+     "recoilH": 227.95,
+     "price": 85730,
+     "parts": 4,
+     "ms": 10,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 38,
+     "recoilV": 161,
+     "recoilH": 216.2,
+     "price": 98783,
+     "parts": 4,
+     "ms": 5,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 43,
+     "recoilV": 169.75,
+     "recoilH": 227.95,
+     "price": 85730,
+     "parts": 4,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 42,
+    "recoilV": 172
+   }
+  },
+  {
+   "name": "MPS Auto Assault-12 Gen 2 12ga automatic shotgun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 173
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 45,
+     "recoilV": 167.81,
+     "recoilH": 225.04,
+     "price": 110425,
+     "parts": 6,
+     "ms": 11,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 40,
+     "recoilV": 159.16,
+     "recoilH": 213.44,
+     "price": 123478,
+     "parts": 6,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 45,
+     "recoilV": 167.81,
+     "recoilH": 225.04,
+     "price": 110425,
+     "parts": 6,
+     "ms": 12,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 45,
+    "recoilV": 168
+   }
+  },
+  {
+   "name": "MTs-255-12 12ga shotgun",
+   "base": {
+    "ergo": 50,
+    "recoilV": 364
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 42.9,
+     "recoilV": 225.68,
+     "recoilH": 301.32,
+     "price": 63661,
+     "parts": 8,
+     "ms": 9,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 42.9,
+     "recoilV": 225.68,
+     "recoilH": 301.32,
+     "price": 63661,
+     "parts": 8,
+     "ms": 8,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 42.9,
+     "recoilV": 225.68,
+     "recoilH": 301.32,
+     "price": 63661,
+     "parts": 8,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 43,
+    "recoilV": 226
+   }
+  },
+  {
+   "name": "Norinco QBZ-191 5.8x42 assault rifle",
+   "base": {
+    "ergo": 48,
+    "recoilV": 114
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 86.8,
+     "recoilV": 77.98,
+     "recoilH": 225.72,
+     "price": 308482,
+     "parts": 14,
+     "ms": 52,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 55.5,
+     "recoilV": 58.94,
+     "recoilH": 170.61,
+     "price": 403550,
+     "parts": 15,
+     "ms": 52,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.3,
+     "recoilV": 65.44,
+     "recoilH": 189.42,
+     "price": 340850,
+     "parts": 16,
+     "ms": 57,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 72,
+    "recoilV": 71
+   }
+  },
+  {
+   "name": "ORSIS T-5000M 7.62x51 bolt-action sniper rifle",
+   "base": {
+    "ergo": 35,
+    "recoilV": 141
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 52.5,
+     "recoilV": 84.6,
+     "recoilH": 340.2,
+     "price": 188004,
+     "parts": 12,
+     "ms": 39,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46.5,
+     "recoilV": 72.61,
+     "recoilH": 292,
+     "price": 203836,
+     "parts": 11,
+     "ms": 37,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 50.5,
+     "recoilV": 76.14,
+     "recoilH": 306.18,
+     "price": 183240,
+     "parts": 11,
+     "ms": 39,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 49.5,
+    "recoilV": 76
+   }
+  },
+  {
+   "name": "PB 9x18PM silenced pistol",
+   "base": {
+    "ergo": 80,
+    "recoilV": 380
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 81,
+     "recoilV": 380,
+     "recoilH": 260,
+     "price": 27446,
+     "parts": 2,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 60,
+     "recoilV": 349.6,
+     "recoilH": 239.2,
+     "price": 40679,
+     "parts": 3,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81,
+     "recoilV": 380,
+     "recoilH": 260,
+     "price": 27446,
+     "parts": 2,
+     "ms": 1,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 60,
+    "recoilV": 350
+   }
+  },
+  {
+   "name": "PP-19-01 Vityaz 9x19 submachine gun",
+   "base": {
+    "ergo": 35,
+    "recoilV": 58
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.5,
+     "recoilV": 42.92,
+     "recoilH": 199.8,
+     "price": 144587,
+     "parts": 12,
+     "ms": 184,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 41,
+     "recoilV": 31.9,
+     "recoilH": 148.5,
+     "price": 194643,
+     "parts": 12,
+     "ms": 139,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 75.5,
+     "recoilV": 36.54,
+     "recoilH": 170.1,
+     "price": 142097,
+     "parts": 11,
+     "ms": 171,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 57.5,
+    "recoilV": 41
+   }
+  },
+  {
+   "name": "PP-9 Klin 9x18PMM submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 50
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 65484,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 65484,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 65484,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 67,
+    "recoilV": 50
+   }
+  },
+  {
+   "name": "PP-91 Kedr 9x18PM submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 50
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 61365,
+     "parts": 5,
+     "ms": 4,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 61365,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 50,
+     "recoilH": 211,
+     "price": 61365,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 67,
+    "recoilV": 50
+   }
+  },
+  {
+   "name": "PP-91-01 Kedr-B 9x18PM submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 50
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 54,
+     "recoilV": 42,
+     "recoilH": 177.24,
+     "price": 127780,
+     "parts": 4,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 54,
+     "recoilV": 42,
+     "recoilH": 177.24,
+     "price": 127780,
+     "parts": 4,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 54,
+     "recoilV": 42,
+     "recoilH": 177.24,
+     "price": 127780,
+     "parts": 4,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 51,
+    "recoilV": 42
+   }
+  },
+  {
+   "name": "PPSh-41 7.62x25 submachine gun",
+   "base": {
+    "ergo": 16,
+    "recoilV": 89
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 40,
+     "recoilV": 66.75,
+     "recoilH": 220.5,
+     "price": 41963,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 40,
+     "recoilV": 66.75,
+     "recoilH": 220.5,
+     "price": 41963,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 40,
+     "recoilV": 66.75,
+     "recoilH": 220.5,
+     "price": 41963,
+     "parts": 4,
+     "ms": 5,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 40,
+    "recoilV": 67
+   }
+  },
+  {
+   "name": "Radian Weapons Model 1 FA 5.56x45 assault rifle",
+   "base": {
+    "ergo": 51,
+    "recoilV": 112
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 55.44,
+     "recoilH": 165.82,
+     "price": 1094943,
+     "parts": 19,
+     "ms": 742,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -9.5,
+     "recoilV": 36.74,
+     "recoilH": 109.88,
+     "price": 1128267,
+     "parts": 14,
+     "ms": 1712,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 53.5,
+     "recoilV": 45.14,
+     "recoilH": 135,
+     "price": 1096679,
+     "parts": 17,
+     "ms": 603,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 71.5,
+    "recoilV": 58
+   }
+  },
+  {
+   "name": "Remington Model 700 7.62x51 bolt-action sniper rifle",
+   "base": {
+    "ergo": 49,
+    "recoilV": 199
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 86.5,
+     "recoilV": 111.64,
+     "recoilH": 375.87,
+     "price": 186239,
+     "parts": 14,
+     "ms": 135,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 43,
+     "recoilV": 66.27,
+     "recoilH": 223.11,
+     "price": 291398,
+     "parts": 16,
+     "ms": 101,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 72.3,
+     "recoilV": 81.19,
+     "recoilH": 273.36,
+     "price": 257878,
+     "parts": 16,
+     "ms": 112,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 32,
+    "recoilV": 127
+   }
+  },
+  {
+   "name": "Remington Model 870 12ga pump-action shotgun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 397
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.8,
+     "recoilV": 247.33,
+     "recoilH": 293.43,
+     "price": 286440,
+     "parts": 13,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 55,
+     "recoilV": 168.73,
+     "recoilH": 200.18,
+     "price": 292187,
+     "parts": 10,
+     "ms": 40,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80.5,
+     "recoilV": 202.47,
+     "recoilH": 240.21,
+     "price": 307163,
+     "parts": 12,
+     "ms": 39,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54,
+    "recoilV": 278
+   }
+  },
+  {
+   "name": "Remington R11 RSASS 7.62x51 marksman rifle",
+   "base": {
+    "ergo": 50,
+    "recoilV": 145
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 89.5,
+     "recoilV": 89.03,
+     "recoilH": 198.94,
+     "price": 272642,
+     "parts": 17,
+     "ms": 582,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 32,
+     "recoilV": 57.27,
+     "recoilH": 127.98,
+     "price": 321817,
+     "parts": 15,
+     "ms": 347,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 69,
+     "recoilV": 68.73,
+     "recoilH": 153.58,
+     "price": 352182,
+     "parts": 14,
+     "ms": 206,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 34,
+    "recoilV": 74
+   }
+  },
+  {
+   "name": "Rifle Dynamics RD-704 7.62x39 assault rifle",
+   "base": {
+    "ergo": 50,
+    "recoilV": 135
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 74.79,
+     "recoilH": 173.96,
+     "price": 247210,
+     "parts": 15,
+     "ms": 450,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 67.2,
+     "recoilV": 62.77,
+     "recoilH": 146.01,
+     "price": 228475,
+     "parts": 15,
+     "ms": 308,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 85,
+     "recoilV": 68.85,
+     "recoilH": 160.14,
+     "price": 216278,
+     "parts": 15,
+     "ms": 232,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 68.6,
+    "recoilV": 87
+   }
+  },
+  {
+   "name": "RPK-16 5.45x39 light machine gun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 106
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 85.6,
+     "recoilV": 71.13,
+     "recoilH": 212.04,
+     "price": 262745,
+     "parts": 13,
+     "ms": 49,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46.6,
+     "recoilV": 49.5,
+     "recoilH": 147.57,
+     "price": 299005,
+     "parts": 14,
+     "ms": 59,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 76.1,
+     "recoilV": 54.06,
+     "recoilH": 161.16,
+     "price": 292391,
+     "parts": 14,
+     "ms": 61,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 57.900000000000006,
+    "recoilV": 68
+   }
+  },
+  {
+   "name": "RSh-12 12.7x55 revolver",
+   "base": {
+    "ergo": 40,
+    "recoilV": 493
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 43,
+     "recoilV": 483.14,
+     "recoilH": 333.2,
+     "price": 73095,
+     "parts": 4,
+     "ms": 4,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 43,
+     "recoilV": 483.14,
+     "recoilH": 333.2,
+     "price": 73095,
+     "parts": 4,
+     "ms": 4,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 43,
+     "recoilV": 483.14,
+     "recoilH": 333.2,
+     "price": 73095,
+     "parts": 4,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 42,
+    "recoilV": 483
+   }
+  },
+  {
+   "name": "SAG AK-545 5.45x39 carbine",
+   "base": {
+    "ergo": 50,
+    "recoilV": 91
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.8,
+     "recoilV": 57.33,
+     "recoilH": 165.69,
+     "price": 380201,
+     "parts": 13,
+     "ms": 82,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 80,
+     "recoilV": 52.32,
+     "recoilH": 151.22,
+     "price": 381882,
+     "parts": 12,
+     "ms": 58,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 89.5,
+     "recoilV": 54.42,
+     "recoilH": 157.27,
+     "price": 363147,
+     "parts": 13,
+     "ms": 53,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 80.5,
+    "recoilV": 66
+   }
+  },
+  {
+   "name": "SAG AK-545 Short 5.45x39 carbine",
+   "base": {
+    "ergo": 53,
+    "recoilV": 93
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 57.2,
+     "recoilH": 166.05,
+     "price": 382639,
+     "parts": 12,
+     "ms": 62,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 83,
+     "recoilV": 53.47,
+     "recoilH": 155.25,
+     "price": 406773,
+     "parts": 12,
+     "ms": 55,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 91.5,
+     "recoilV": 55.15,
+     "recoilH": 160.11,
+     "price": 394828,
+     "parts": 13,
+     "ms": 69,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 80.5,
+    "recoilV": 63
+   }
+  },
+  {
+   "name": "Saiga-12K 12ga automatic shotgun",
+   "base": {
+    "ergo": 30,
+    "recoilV": 298
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 196.08,
+     "recoilH": 346.11,
+     "price": 167515,
+     "parts": 15,
+     "ms": 177,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 52,
+     "recoilV": 134.1,
+     "recoilH": 236.7,
+     "price": 190643,
+     "parts": 12,
+     "ms": 165,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.3,
+     "recoilV": 158.83,
+     "recoilH": 280.36,
+     "price": 196980,
+     "parts": 15,
+     "ms": 180,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 30.9,
+    "recoilV": 170
+   }
+  },
+  {
+   "name": "Saiga-12K 12ga automatic shotgun (Redline)",
+   "base": {
+    "ergo": 35,
+    "recoilV": 298
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 181.78,
+     "recoilH": 320.86,
+     "price": 121207,
+     "parts": 13,
+     "ms": 265,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 57,
+     "recoilV": 134.1,
+     "recoilH": 236.7,
+     "price": 118310,
+     "parts": 12,
+     "ms": 177,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.8,
+     "recoilV": 153.47,
+     "recoilH": 270.89,
+     "price": 136803,
+     "parts": 15,
+     "ms": 184,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70,
+    "recoilV": 189
+   }
+  },
+  {
+   "name": "Saiga-12K ver.10 12ga semi-automatic shotgun",
+   "base": {
+    "ergo": 30,
+    "recoilV": 298
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 196.08,
+     "recoilH": 346.11,
+     "price": 127101,
+     "parts": 15,
+     "ms": 183,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 52,
+     "recoilV": 134.1,
+     "recoilH": 236.7,
+     "price": 150229,
+     "parts": 12,
+     "ms": 168,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.3,
+     "recoilV": 158.83,
+     "recoilH": 280.36,
+     "price": 156566,
+     "parts": 15,
+     "ms": 200,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 61,
+    "recoilV": 226
+   }
+  },
+  {
+   "name": "Saiga-9 9x19 carbine",
+   "base": {
+    "ergo": 32,
+    "recoilV": 42
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 31.84,
+     "recoilH": 186.47,
+     "price": 96154,
+     "parts": 13,
+     "ms": 100,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 53,
+     "recoilV": 25.2,
+     "recoilH": 147.6,
+     "price": 181631,
+     "parts": 12,
+     "ms": 85,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 81.5,
+     "recoilV": 27.72,
+     "recoilH": 162.36,
+     "price": 129701,
+     "parts": 11,
+     "ms": 87,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 54.5,
+    "recoilV": 30
+   }
+  },
+  {
+   "name": "Sako TRG M10 .338 LM bolt-action sniper rifle",
+   "base": {
+    "ergo": 25,
+    "recoilV": 428
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 32,
+     "recoilV": 343.68,
+     "recoilH": 741.97,
+     "price": 606377,
+     "parts": 14,
+     "ms": 53,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -10,
+     "recoilV": 243.53,
+     "recoilH": 525.76,
+     "price": 601893,
+     "parts": 13,
+     "ms": 641,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 29,
+     "recoilV": 266.64,
+     "recoilH": 575.65,
+     "price": 616352,
+     "parts": 14,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 18,
+    "recoilV": 304
+   }
+  },
+  {
+   "name": "Serdyukov SR-1MP Gyurza 9x21 pistol",
+   "base": {
+    "ergo": 82,
+    "recoilV": 442
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 80,
+     "recoilV": 442,
+     "recoilH": 325,
+     "price": 62748,
+     "parts": 4,
+     "ms": 6,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 71,
+     "recoilV": 433.16,
+     "recoilH": 318.5,
+     "price": 96278,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80,
+     "recoilV": 442,
+     "recoilH": 325,
+     "price": 62748,
+     "parts": 4,
+     "ms": 6,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 81,
+    "recoilV": 442
+   }
+  },
+  {
+   "name": "SIG MCX .300 Blackout assault rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 127
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 81.15,
+     "recoilH": 224.29,
+     "price": 172361,
+     "parts": 15,
+     "ms": 154,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 47.5,
+     "recoilV": 59.31,
+     "recoilH": 163.92,
+     "price": 252895,
+     "parts": 16,
+     "ms": 91,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 78,
+     "recoilV": 68.58,
+     "recoilH": 189.54,
+     "price": 205937,
+     "parts": 15,
+     "ms": 82,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 71.5,
+    "recoilV": 82
+   }
+  },
+  {
+   "name": "SIG MCX-SPEAR 6.8x51 assault rifle",
+   "base": {
+    "ergo": 46,
+    "recoilV": 143
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 99.8,
+     "recoilV": 95.52,
+     "recoilH": 283.9,
+     "price": 744194,
+     "parts": 16,
+     "ms": 71,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 54.5,
+     "recoilV": 67.92,
+     "recoilH": 201.88,
+     "price": 843790,
+     "parts": 18,
+     "ms": 63,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83.8,
+     "recoilV": 77.65,
+     "recoilH": 230.78,
+     "price": 799284,
+     "parts": 18,
+     "ms": 69,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 46.5,
+    "recoilV": 77
+   }
+  },
+  {
+   "name": "SIG MPX 9x19 submachine gun",
+   "base": {
+    "ergo": 40,
+    "recoilV": 51
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.3,
+     "recoilV": 33.76,
+     "recoilH": 178.08,
+     "price": 205609,
+     "parts": 13,
+     "ms": 126,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 56,
+     "recoilV": 27.08,
+     "recoilH": 142.84,
+     "price": 263097,
+     "parts": 14,
+     "ms": 78,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80,
+     "recoilV": 30.04,
+     "recoilH": 158.44,
+     "price": 210892,
+     "parts": 13,
+     "ms": 74,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 78.25,
+    "recoilV": 37
+   }
+  },
+  {
+   "name": "SIG P226R 9x19 pistol",
+   "base": {
+    "ergo": 80,
+    "recoilV": 383
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 88.5,
+     "recoilV": 356.96,
+     "recoilH": 256.3,
+     "price": 58672,
+     "parts": 7,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 85.5,
+     "recoilV": 326.32,
+     "recoilH": 234.3,
+     "price": 61672,
+     "parts": 7,
+     "ms": 9,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 88.5,
+     "recoilV": 356.96,
+     "recoilH": 256.3,
+     "price": 58672,
+     "parts": 7,
+     "ms": 14,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 83.5,
+    "recoilV": 372
+   }
+  },
+  {
+   "name": "Soyuz-TM STM-9 Gen.2 9x19 carbine",
+   "base": {
+    "ergo": 50,
+    "recoilV": 45
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 27.04,
+     "recoilH": 135.83,
+     "price": 515951,
+     "parts": 17,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 59.25,
+     "recoilV": 23.31,
+     "recoilH": 117.07,
+     "price": 656773,
+     "parts": 16,
+     "ms": 133,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83.75,
+     "recoilV": 24.89,
+     "recoilH": 124.98,
+     "price": 609382,
+     "parts": 16,
+     "ms": 94,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 76,
+    "recoilV": 30
+   }
+  },
+  {
+   "name": "Springfield Armory M1A 7.62x51 rifle",
+   "base": {
+    "ergo": 28,
+    "recoilV": 214
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 86,
+     "recoilV": 107,
+     "recoilH": 202.5,
+     "price": 157168,
+     "parts": 12,
+     "ms": 138,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 23.5,
+     "recoilV": 64.2,
+     "recoilH": 121.5,
+     "price": 253844,
+     "parts": 12,
+     "ms": 121,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67,
+     "recoilV": 78.54,
+     "recoilH": 148.63,
+     "price": 216396,
+     "parts": 12,
+     "ms": 130,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 41,
+    "recoilV": 121
+   }
+  },
+  {
+   "name": "SR-2M Veresk 9x21 submachine gun",
+   "base": {
+    "ergo": 59,
+    "recoilV": 54
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 90,
+     "recoilV": 43.74,
+     "recoilH": 189.54,
+     "price": 109013,
+     "parts": 9,
+     "ms": 13,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 71,
+     "recoilV": 40.5,
+     "recoilH": 175.5,
+     "price": 162217,
+     "parts": 9,
+     "ms": 14,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 90,
+     "recoilV": 43.74,
+     "recoilH": 189.54,
+     "price": 109013,
+     "parts": 9,
+     "ms": 10,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 90,
+    "recoilV": 44
+   }
+  },
+  {
+   "name": "SR-3M 9x39 compact assault rifle",
+   "base": {
+    "ergo": 45,
+    "recoilV": 74
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 96,
+     "recoilV": 58.83,
+     "recoilH": 202.72,
+     "price": 307782,
+     "parts": 12,
+     "ms": 109,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46,
+     "recoilV": 38.48,
+     "recoilH": 132.6,
+     "price": 422211,
+     "parts": 11,
+     "ms": 124,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82,
+     "recoilV": 44.4,
+     "recoilH": 153,
+     "price": 416169,
+     "parts": 14,
+     "ms": 103,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 66,
+    "recoilV": 60
+   }
+  },
+  {
+   "name": "Stechkin APB 9x18PM silenced machine pistol",
+   "base": {
+    "ergo": 80,
+    "recoilV": 328
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 83,
+     "recoilV": 239.44,
+     "recoilH": 189.8,
+     "price": 38144,
+     "parts": 3,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 62,
+     "recoilV": 219.76,
+     "recoilH": 174.2,
+     "price": 41476,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 83,
+     "recoilV": 239.44,
+     "recoilH": 189.8,
+     "price": 38144,
+     "parts": 3,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 62,
+    "recoilV": 220
+   }
+  },
+  {
+   "name": "Stechkin APS 9x18PM machine pistol",
+   "base": {
+    "ergo": 70,
+    "recoilV": 328
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 73,
+     "recoilV": 239.44,
+     "recoilH": 189.8,
+     "price": 28265,
+     "parts": 3,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 73,
+     "recoilV": 239.44,
+     "recoilH": 189.8,
+     "price": 28265,
+     "parts": 3,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73,
+     "recoilV": 239.44,
+     "recoilH": 189.8,
+     "price": 28265,
+     "parts": 3,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 73,
+    "recoilV": 328
+   }
+  },
+  {
+   "name": "Steyr AUG A1 5.56x45 assault rifle",
+   "base": {
+    "ergo": 95,
+    "recoilV": 90
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 99.8,
+     "recoilV": 82.53,
+     "recoilH": 243.01,
+     "price": 181525,
+     "parts": 10,
+     "ms": 67,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 59.8,
+     "recoilV": 65.97,
+     "recoilH": 194.25,
+     "price": 192527,
+     "parts": 13,
+     "ms": 65,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 88.3,
+     "recoilV": 71.28,
+     "recoilH": 209.88,
+     "price": 205192,
+     "parts": 12,
+     "ms": 63,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 72,
+    "recoilV": 75
+   }
+  },
+  {
+   "name": "Steyr AUG A3 5.56x45 assault rifle",
+   "base": {
+    "ergo": 95,
+    "recoilV": 87
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.25,
+     "recoilV": 67.6,
+     "recoilH": 192.7,
+     "price": 245582,
+     "parts": 14,
+     "ms": 89,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 64.3,
+     "recoilV": 60.29,
+     "recoilH": 171.86,
+     "price": 233504,
+     "parts": 15,
+     "ms": 79,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 86.8,
+     "recoilV": 63.68,
+     "recoilH": 181.54,
+     "price": 261595,
+     "parts": 15,
+     "ms": 77,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 73,
+    "recoilV": 73
+   }
+  },
+  {
+   "name": "Steyr AUG A3 5.56x45 assault rifle (Black)",
+   "base": {
+    "ergo": 95,
+    "recoilV": 87
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100.25,
+     "recoilV": 67.6,
+     "recoilH": 192.7,
+     "price": 268169,
+     "parts": 14,
+     "ms": 73,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 64.3,
+     "recoilV": 60.29,
+     "recoilH": 171.86,
+     "price": 256091,
+     "parts": 15,
+     "ms": 75,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 86.8,
+     "recoilV": 63.68,
+     "recoilH": 181.54,
+     "price": 284182,
+     "parts": 15,
+     "ms": 76,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 84,
+    "recoilV": 75
+   }
+  },
+  {
+   "name": "SV-98 7.62x54R bolt-action sniper rifle",
+   "base": {
+    "ergo": 28,
+    "recoilV": 250
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 75.5,
+     "recoilV": 187,
+     "recoilH": 531.83,
+     "price": 137415,
+     "parts": 8,
+     "ms": 83,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 73,
+     "recoilV": 153.75,
+     "recoilH": 437.26,
+     "price": 156929,
+     "parts": 8,
+     "ms": 63,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 73.5,
+     "recoilV": 154.5,
+     "recoilH": 439.4,
+     "price": 147165,
+     "parts": 9,
+     "ms": 62,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 30,
+    "recoilV": 200
+   }
+  },
+  {
+   "name": "SVDS 7.62x54R sniper rifle",
+   "base": {
+    "ergo": 47,
+    "recoilV": 220
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 90.3,
+     "recoilV": 141.24,
+     "recoilH": 415.37,
+     "price": 403689,
+     "parts": 18,
+     "ms": 168,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 12.5,
+     "recoilV": 70.18,
+     "recoilH": 206.39,
+     "price": 523174,
+     "parts": 17,
+     "ms": 200,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 60.3,
+     "recoilV": 97.68,
+     "recoilH": 287.27,
+     "price": 486645,
+     "parts": 19,
+     "ms": 180,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 51,
+    "recoilV": 114
+   }
+  },
+  {
+   "name": "SWORD International Mk-18 .338 LM marksman rifle",
+   "base": {
+    "ergo": 34,
+    "recoilV": 577
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 60.3,
+     "recoilV": 308.69,
+     "recoilH": 663.94,
+     "price": 519216,
+     "parts": 16,
+     "ms": 109,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": -5,
+     "recoilV": 200.22,
+     "recoilH": 430.63,
+     "price": 618617,
+     "parts": 13,
+     "ms": 882,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 42.5,
+     "recoilV": 233.69,
+     "recoilH": 502.61,
+     "price": 528664,
+     "parts": 14,
+     "ms": 76,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 24,
+    "recoilV": 238
+   }
+  },
+  {
+   "name": "TDI KRISS Vector Gen.2 .45 ACP submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 59
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 98,
+     "recoilV": 47.14,
+     "recoilH": 284.44,
+     "price": 131345,
+     "parts": 12,
+     "ms": 62,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 58.5,
+     "recoilV": 38.05,
+     "recoilH": 229.62,
+     "price": 200192,
+     "parts": 12,
+     "ms": 44,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82.5,
+     "recoilV": 41.83,
+     "recoilH": 252.4,
+     "price": 193525,
+     "parts": 12,
+     "ms": 55,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 70,
+    "recoilV": 45
+   }
+  },
+  {
+   "name": "TDI KRISS Vector Gen.2 9x19 submachine gun",
+   "base": {
+    "ergo": 65,
+    "recoilV": 48
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 100,
+     "recoilV": 38.64,
+     "recoilH": 253.57,
+     "price": 124802,
+     "parts": 12,
+     "ms": 53,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 43.5,
+     "recoilV": 29.52,
+     "recoilH": 193.72,
+     "price": 231867,
+     "parts": 12,
+     "ms": 42,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 82,
+     "recoilV": 32.4,
+     "recoilH": 212.63,
+     "price": 164108,
+     "parts": 11,
+     "ms": 52,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 75,
+    "recoilV": 37
+   }
+  },
+  {
+   "name": "TheAKGuy AK-50 .50 BMG anti-materiel rifle",
+   "base": {
+    "ergo": 66,
+    "recoilV": 624
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 35.5,
+     "recoilV": 485.47,
+     "recoilH": 904.81,
+     "price": 67767,
+     "parts": 11,
+     "ms": 161,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 31,
+     "recoilV": 433.68,
+     "recoilH": 808.28,
+     "price": 77531,
+     "parts": 11,
+     "ms": 154,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 31.5,
+     "recoilV": 435.55,
+     "recoilH": 811.77,
+     "price": 67767,
+     "parts": 12,
+     "ms": 158,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 24,
+    "recoilV": 443
+   }
+  },
+  {
+   "name": "TKPD 9.3x64 carbine",
+   "base": {
+    "ergo": 40,
+    "recoilV": 493
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 86.5,
+     "recoilV": 341.65,
+     "recoilH": 796.95,
+     "price": 178520,
+     "parts": 17,
+     "ms": 125,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 18.5,
+     "recoilV": 202.13,
+     "recoilH": 471.5,
+     "price": 205289,
+     "parts": 17,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 60,
+     "recoilV": 258.82,
+     "recoilH": 603.75,
+     "price": 167576,
+     "parts": 16,
+     "ms": 114,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 42,
+    "recoilV": 259
+   }
+  },
+  {
+   "name": "Tokarev AVT-40 7.62x54R automatic rifle",
+   "base": {
+    "ergo": 20,
+    "recoilV": 175
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 30,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 35029,
+     "parts": 5,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 30,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 35029,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 30,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 35029,
+     "parts": 5,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 24,
+    "recoilV": 104
+   }
+  },
+  {
+   "name": "Tokarev SVT-40 7.62x54R rifle",
+   "base": {
+    "ergo": 20,
+    "recoilV": 175
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 29.5,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 140600,
+     "parts": 8,
+     "ms": 58,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 29.5,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 140600,
+     "parts": 8,
+     "ms": 61,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 29.5,
+     "recoilV": 100.45,
+     "recoilH": 387.45,
+     "price": 140600,
+     "parts": 8,
+     "ms": 51,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 26,
+    "recoilV": 104
+   }
+  },
+  {
+   "name": "Tokarev TT-33 7.62x25 TT pistol",
+   "base": {
+    "ergo": 70,
+    "recoilV": 553
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 68,
+     "recoilV": 536.41,
+     "recoilH": 315.25,
+     "price": 64023,
+     "parts": 3,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 66,
+     "recoilV": 490.79,
+     "recoilH": 288.44,
+     "price": 22434,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67,
+     "recoilV": 492.17,
+     "recoilH": 289.25,
+     "price": 67323,
+     "parts": 4,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 67,
+    "recoilV": 536
+   }
+  },
+  {
+   "name": "Tokarev TT-33 7.62x25 TT pistol (Golden)",
+   "base": {
+    "ergo": 70,
+    "recoilV": 553
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 68,
+     "recoilV": 536.41,
+     "recoilH": 315.25,
+     "price": 113898,
+     "parts": 3,
+     "ms": 4,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 66,
+     "recoilV": 490.79,
+     "recoilH": 288.44,
+     "price": 72309,
+     "parts": 4,
+     "ms": 2,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 67,
+     "recoilV": 492.17,
+     "recoilH": 289.25,
+     "price": 117198,
+     "parts": 4,
+     "ms": 3,
+     "warnings": [
+      "Esta arma no admite mira óptica; se ignora esa exigencia."
+     ],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 68,
+    "recoilV": 536
+   }
+  },
+  {
+   "name": "TOZ KS-23M 23x75mm pump-action shotgun",
+   "base": {
+    "ergo": 38,
+    "recoilV": 467
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 58,
+     "recoilV": 364.26,
+     "recoilH": 468.78,
+     "price": 220100,
+     "parts": 6,
+     "ms": 4,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 37,
+     "recoilV": 317.56,
+     "recoilH": 408.68,
+     "price": 266656,
+     "parts": 5,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 52,
+     "recoilV": 345.58,
+     "recoilH": 444.74,
+     "price": 236656,
+     "parts": 6,
+     "ms": 3,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 39,
+    "recoilV": 318
+   }
+  },
+  {
+   "name": "TOZ Simonov SKS 7.62x39 carbine",
+   "base": {
+    "ergo": 40,
+    "recoilV": 155
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 71,
+     "recoilV": 75.33,
+     "recoilH": 174.96,
+     "price": 144379,
+     "parts": 16,
+     "ms": 69,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 33.5,
+     "recoilV": 52.08,
+     "recoilH": 120.96,
+     "price": 204603,
+     "parts": 16,
+     "ms": 70,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 56,
+     "recoilV": 61.07,
+     "recoilH": 141.84,
+     "price": 174498,
+     "parts": 14,
+     "ms": 66,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 37,
+    "recoilV": 97
+   }
+  },
+  {
+   "name": "TOZ-106 20ga bolt-action shotgun",
+   "base": {
+    "ergo": 60,
+    "recoilV": 663
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 80,
+     "recoilV": 457.47,
+     "recoilH": 403.65,
+     "price": 40606,
+     "parts": 7,
+     "ms": 25,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 80,
+     "recoilV": 457.47,
+     "recoilH": 403.65,
+     "price": 40606,
+     "parts": 7,
+     "ms": 22,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 80,
+     "recoilV": 457.47,
+     "recoilH": 403.65,
+     "price": 40606,
+     "parts": 7,
+     "ms": 22,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 73,
+    "recoilV": 504
+   }
+  },
+  {
+   "name": "U.S. Ordnance M60E4 7.62x51 light machine gun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 107
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 46,
+     "recoilV": 90.41,
+     "recoilH": 424.19,
+     "price": 196490,
+     "parts": 12,
+     "ms": 601,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 16,
+     "recoilV": 74.26,
+     "recoilH": 348.39,
+     "price": 264457,
+     "parts": 13,
+     "ms": 137,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 40,
+     "recoilV": 79.39,
+     "recoilH": 372.48,
+     "price": 256268,
+     "parts": 12,
+     "ms": 196,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 20,
+    "recoilV": 88
+   }
+  },
+  {
+   "name": "U.S. Ordnance M60E6 7.62x51 light machine gun",
+   "base": {
+    "ergo": 45,
+    "recoilV": 107
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 46,
+     "recoilV": 90.41,
+     "recoilH": 424.19,
+     "price": 201775,
+     "parts": 12,
+     "ms": 504,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 16,
+     "recoilV": 74.26,
+     "recoilH": 348.39,
+     "price": 269742,
+     "parts": 13,
+     "ms": 133,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 40,
+     "recoilV": 79.39,
+     "recoilH": 372.48,
+     "price": 261553,
+     "parts": 12,
+     "ms": 209,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 21,
+    "recoilV": 87
+   }
+  },
+  {
+   "name": "U.S. Ordnance M60E6 7.62x51 light machine gun (FDE)",
+   "base": {
+    "ergo": 45,
+    "recoilV": 107
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 46,
+     "recoilV": 90.41,
+     "recoilH": 424.19,
+     "price": 205900,
+     "parts": 12,
+     "ms": 501,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 16,
+     "recoilV": 74.26,
+     "recoilH": 348.39,
+     "price": 273867,
+     "parts": 13,
+     "ms": 135,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 40,
+     "recoilV": 79.39,
+     "recoilH": 372.48,
+     "price": 265678,
+     "parts": 12,
+     "ms": 243,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 21,
+    "recoilV": 84
+   }
+  },
+  {
+   "name": "VSS Vintorez 9x39 special sniper rifle",
+   "base": {
+    "ergo": 43,
+    "recoilV": 80
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 77,
+     "recoilV": 51.2,
+     "recoilH": 172.8,
+     "price": 113982,
+     "parts": 12,
+     "ms": 120,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 46,
+     "recoilV": 44.4,
+     "recoilH": 149.85,
+     "price": 101679,
+     "parts": 10,
+     "ms": 102,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 60,
+     "recoilV": 47.2,
+     "recoilH": 159.3,
+     "price": 99006,
+     "parts": 10,
+     "ms": 97,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 60,
+    "recoilV": 51
+   }
+  },
+  {
+   "name": "Yarygin MP-443 Grach 9x19 pistol",
+   "base": {
+    "ergo": 75,
+    "recoilV": 425
+   },
+   "modes": {
+    "ergo": {
+     "ergo": 75,
+     "recoilV": 425,
+     "recoilH": 310,
+     "price": 51880,
+     "parts": 6,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "recoil": {
+     "ergo": 75,
+     "recoilV": 425,
+     "recoilH": 310,
+     "price": 51880,
+     "parts": 6,
+     "ms": 5,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    },
+    "balanced": {
+     "ergo": 75,
+     "recoilV": 425,
+     "recoilH": 310,
+     "price": 51880,
+     "parts": 6,
+     "ms": 7,
+     "warnings": [],
+     "illegal": [],
+     "agrees": true
+    }
+   },
+   "preset": {
+    "ergo": 77,
+    "recoilV": 425
+   }
+  }
+ ]
+}

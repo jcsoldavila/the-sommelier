@@ -1,0 +1,24 @@
+{
+  "name": "tarkov-build-optimizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Optimizador local de builds de armas para Escape from Tarkov",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "update-data": "node scripts/update-data.js",
+    "simulate": "node scripts/simulate.js",
+    "test": "node --test --test-reporter=spec \"test/*.test.js\"",
+    "test:quick": "node --test --test-reporter=spec test/quick/quick.test.js",
+    "test:e2e": "node --test --test-reporter=spec test/e2e.test.js"
+  },
+  "dependencies": {
+    "highs": "^1.16.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}

@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Sommelier · Builds óptimas de Tarkov</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div id="mini" inert aria-hidden="true"><div class="wrap"><strong id="miniName"></strong><span id="miniStats"></span><button type="button" id="toOptions">Cambiar opciones</button></div></div>
+
+  <header class="top"><div class="wrap">
+    <h1>The Sommelier</h1>
+    <div id="gameMode" class="seg" role="group" aria-label="Modo de juego">
+      <button type="button" data-game="regular">PvP</button><button type="button" data-game="pve">PvE</button>
+    </div>
+    <button type="button" id="reportOpen">Avisar un problema</button>
+  </div></header>
+
+  <main id="result" class="wrap" aria-busy="false">
+
+    <div id="setup" hidden>
+      <section class="hero">
+        <div class="weapon">
+          <h2 id="weaponName"></h2>
+          <p id="weaponMeta"></p>
+          <img id="weaponImage" alt="">
+          <p class="hint" id="photoNote">La foto es del arma de fábrica, sin las piezas de la build.</p>
+          <button type="button" id="change" aria-expanded="false" aria-controls="finder">Cambiar arma</button>
+        </div>
+        <div class="goal">
+          <h3 id="goalTitle">¿Qué te importa más?</h3>
+          <input id="weight" type="range" min="0" max="100" step="5" aria-labelledby="goalTitle">
+          <div class="ends">
+            <button type="button" data-mode="recoil">Menos recoil</button><button type="button" data-mode="balanced">Equilibrado</button><button type="button" data-mode="ergo">Más ergonomía</button>
+          </div>
+          <dl id="stats"></dl>
+          <div id="floors" role="group" aria-describedby="floorsNote">
+            <label>Ergonomía mínima<span class="clearable"><input id="minErgo" type="text" inputmode="decimal" placeholder="Sin límite" autocomplete="off"><button type="button" data-clear="minErgo" aria-label="Sacar la ergonomía mínima" title="Sacar" hidden>✕</button></span></label>
+            <label>Recoil vertical máximo<span class="clearable"><input id="maxRecoil" type="text" inputmode="numeric" placeholder="Sin límite" autocomplete="off"><button type="button" data-clear="maxRecoil" aria-label="Sacar el recoil máximo" title="Sacar" hidden>✕</button></span></label>
+            <p id="floorsNote" class="hint">La build cumple lo que pongas acá y mejora todo lo demás.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="finder" class="panel" aria-label="Cambiar arma" hidden>
+        <input id="search" type="search" placeholder="Escribí un arma o un calibre: M4, AK-74, 9x19, escopeta…" aria-label="Buscar arma" role="combobox" aria-expanded="true" aria-controls="weapons" aria-autocomplete="list" autocomplete="off">
+        <ul id="weapons" role="listbox" aria-label="Armas"></ul>
+        <div class="foot"><button type="button" id="allWeapons"></button><button type="button" id="finderClose">Cancelar</button></div>
+      </section>
+
+      <h3 id="stripTitle">Lo que le pedís a la build</h3>
+      <div id="strip" role="group" aria-labelledby="stripTitle"></div>
+
+      <form id="controls" autocomplete="off">
+        <section class="panel" data-panel="shop" hidden>
+          <h3>¿Dónde podés comprar las piezas?</h3>
+          <div class="cards">
+            <button type="button" data-access="any"><b>En cualquier lado</b><small>Todas las piezas del juego, las puedas comprar o no.</small></button>
+            <button type="button" data-access="traders"><b>Sólo comerciantes</b><small>Con el nivel que tengas con cada uno.</small></button>
+            <button type="button" data-access="market"><b>Comerciantes y mercado</b><small>También lo que se vende en el flea.</small></button>
+          </div>
+          <div id="accessMore" hidden>
+            <h4>Tu nivel con cada comerciante</h4>
+            <div id="traders"></div>
+            <div id="levelRow">
+              <h4>Tu nivel de personaje en el mercado (flea)</h4>
+              <div class="inline"><button type="button" id="wholeMarket" class="pill">Todo el mercado</button><label>Hasta mi nivel <input id="level" type="text" inputmode="numeric" maxlength="2" placeholder="1 a 79" aria-describedby="levelNote"></label></div>
+              <p id="levelNote" class="hint"></p>
+            </div>
+          </div>
+          <h4>También contar</h4>
+          <label class="check" id="questsRow"><input id="quests" type="checkbox"><span>Ofertas que piden una misión<small>Sacalo si todavía no hiciste las misiones de los comerciantes.</small></span></label>
+          <label class="check"><input id="barters" type="checkbox"><span>Trueques<small>Te dice qué hay que entregar y cuánto sale aproximadamente.</small></span></label>
+        </section>
+
+        <section class="panel" data-panel="money" hidden>
+          <h3>¿Cuánto querés gastar?</h3>
+          <div class="fields"><label>Presupuesto total, en rublos<input id="budget" type="text" inputmode="numeric" placeholder="Sin límite"><small>Con un tope, el cálculo puede tardar unos segundos.</small></label></div>
+          <div id="budgets" class="pills" role="group" aria-label="Presupuestos rápidos"></div>
+          <label class="check gap"><input id="hasWeapon" type="checkbox"><span>Ya tengo el arma<small>El precio del arma no se cuenta: el presupuesto queda entero para las piezas.</small></span></label>
+          <label class="check"><input id="pricedOnly" type="checkbox"><span>Sólo piezas con precio<small>Deja afuera las que no se compran: las de trueque, misión o raid.</small></span></label>
+          <h4>Qué precio del mercado usar</h4>
+          <div class="cards two">
+            <button type="button" data-flea="24h"><b>Promedio de 24 horas</b><small>Más estable: no lo mueve una oferta suelta.</small></button>
+            <button type="button" data-flea="last"><b>Último precio</b><small>La oferta más baja en el último chequeo.</small></button>
+          </div>
+          <p id="priceNote" class="hint"></p>
+        </section>
+
+        <section class="panel" data-panel="sight" hidden>
+          <h3 id="sightLabel">¿Qué mira querés?</h3>
+          <div class="cards" role="group" aria-labelledby="sightLabel">
+            <button type="button" data-sight="free"><b>Cualquiera</b><small>La que menos perjudique a la build.</small></button>
+            <button type="button" data-sight="flat"><b>Sin aumento</b><small>Punto rojo u holográfica, 1x.</small></button>
+            <button type="button" data-sight="zoom"><b>Con aumento</b><small>Elegís cuánto: 1x / 4x, 1x / 6x, 2x…</small></button>
+            <button type="button" data-sight="pick" aria-haspopup="dialog"><b>Una en particular</b><small>La buscás por nombre en la lista.</small></button>
+          </div>
+          <div id="chosen" class="chosen"></div>
+          <div id="zoomsRow"><h4>Aumento</h4><div id="zooms" class="pills" role="group" aria-label="Aumento"></div></div>
+          <div id="sightTypesRow"><h4>Tipo</h4><div id="sightTypes" class="pills" role="group" aria-label="Tipo de mira"></div></div>
+          <h4>Detalles</h4>
+          <label id="noSightRow" class="check"><input id="noSight" type="checkbox"><span>Puede ir sin mira<small>Si la build queda mejor sin ninguna, no le pone.</small></span></label>
+          <label id="secondSightRow" class="check"><input id="secondSight" type="checkbox"><span>Sumar un punto rojo u holográfica<small>Elige el que más conviene y dónde: junto a la mira con aumento o de costado, a 45°. De costado también puede ir sobre el guardamanos.</small></span></label>
+          <label class="check"><input id="opticOnTop" type="checkbox" checked><span>Mira sobre el dustcover, no sobre el cañón<small>Sólo va sobre el cañón o el guardamanos si no hay otra forma, y te avisa.</small></span></label>
+          <label class="check"><input id="mountsNeedScope" type="checkbox" checked><span>No usar montajes de mira con aumento sólo para un punto rojo<small>Las anillas y bases grandes se usan únicamente con una mira con aumento puesta.</small></span></label>
+        </section>
+
+        <section class="panel" data-panel="tactical" hidden>
+          <h3 id="tacticalLabel">¿Le ponés láser o linterna?</h3>
+          <div class="cards" role="group" aria-labelledby="tacticalLabel">
+            <button type="button" data-tactical="none"><b>No hace falta</b><small>La build no lo tiene en cuenta.</small></button>
+            <button type="button" data-tactical="any"><b>Cualquiera</b><small>Uno, el que mejor le quede.</small></button>
+            <button type="button" data-tactical="with"><b>Por función</b><small>Marcás qué tiene que hacer.</small></button>
+            <button type="button" data-tactical="pick" aria-haspopup="dialog"><b>Uno en particular</b><small>Lo buscás por nombre en la lista.</small></button>
+          </div>
+          <div id="functions" role="group" aria-label="Funciones que tiene que tener">
+            <h4>Que tenga</h4>
+            <div class="checks">
+              <label class="check"><input type="checkbox" data-function="light"><span>Linterna</span></label>
+              <label class="check"><input type="checkbox" data-function="irLight"><span>Linterna IR</span></label>
+              <label class="check"><input type="checkbox" data-function="laser"><span>Láser</span></label>
+              <label class="check"><input type="checkbox" data-function="irLaser"><span>Láser IR</span></label>
+            </div>
+            <label class="check only"><input type="checkbox" id="onlyThose"><span>Sin otras funciones</span></label>
+            <p id="functionsNote" class="hint" role="status"></p>
+          </div>
+          <div id="chosenTactical" class="chosen"></div>
+        </section>
+
+        <section class="panel" data-panel="suppressor" hidden>
+          <h3>¿Con silenciador?</h3>
+          <div class="cards">
+            <button type="button" data-suppressor="any"><b>Me da igual</b><small>Lo pone sólo si mejora la build.</small></button>
+            <button type="button" data-suppressor="yes"><b>Sí</b><small>Siempre lleva uno.</small></button>
+            <button type="button" data-suppressor="no"><b>No</b><small>Nunca lleva uno.</small></button>
+          </div>
+        </section>
+
+        <section class="panel" data-panel="magazine" hidden>
+          <h3>¿De cuántas balas?</h3>
+          <div id="capacity" class="pills" role="group" aria-label="Balas por cargador"></div>
+          <label class="check gap"><input id="magazine" type="checkbox" checked><span>Cargador puesto<small>Sacalo si el cargador lo elegís vos aparte.</small></span></label>
+        </section>
+
+        <section class="panel" data-panel="limits" hidden>
+          <h3>¿Qué tan precisa la querés?</h3>
+          <p>La build va a cumplir el MOA que pongas acá, y con eso fijo mejora todo lo demás. Vacío es sin límite.</p>
+          <div class="fields">
+            <label>MOA máximo<input id="maxMoa" type="text" inputmode="decimal" placeholder="Sin límite" aria-describedby="moaNote"><small id="moaNote"></small></label>
+          </div>
+          <details id="moaGuide">
+            <summary>¿Cuánto MOA buscar?</summary>
+            <p>Menos MOA es más precisión: 1 MOA son unos 3 cm de dispersión a 100 m, y 9 cm a 300 m. Es el número de la ficha del juego, con la munición que el arma trae por defecto: con otra puede cambiar.</p>
+            <div id="moaTable"></div>
+            <p>"De fábrica" es lo típico de ese tipo de arma. "Buscá" es a lo que llega la mitad de ellas con sus mejores piezas.</p>
+          </details>
+        </section>
+
+        <section class="panel" data-panel="more" hidden>
+          <h3>Más opciones</h3>
+          <label class="check"><input id="ergoCap" type="checkbox" checked><span>No sumar ergo por encima de 100<small>En el juego, pasar de 100 no cambia nada.</small></span></label>
+          <div id="picks" hidden></div>
+        </section>
+      </form>
+    </div>
+
+    <p id="message" class="message" role="status">Cargando armas…</p>
+
+    <article id="build" hidden>
+      <section id="changes" class="changes" aria-labelledby="changesTitle" hidden></section>
+      <p id="notes" class="hint"></p>
+      <div class="tabsRow">
+        <div class="tabs" role="group" aria-label="Qué ver de la build">
+          <button type="button" data-view="list" id="partsTitle">Piezas</button>
+          <button type="button" data-view="bench">Orden de armado</button>
+          <button type="button" data-view="curve">Ergo contra recoil</button>
+          <button type="button" data-view="stats">Todas las stats</button>
+        </div>
+        <div class="tools"><button type="button" id="own">Ya tengo esta build</button><button type="button" id="copy">Copiar lista</button></div>
+      </div>
+
+      <section id="listView" aria-label="Piezas">
+        <ul id="gun" aria-label="Arma"></ul>
+        <ol id="parts" aria-label="Piezas"></ol>
+      </section>
+
+      <section id="bench" aria-label="Orden de armado" hidden>
+        <div class="benchInfo"><div id="benchText" role="status"></div><button type="button" id="benchReset">Empezar de nuevo</button></div>
+        <label class="check"><input type="checkbox" id="showEmpty"><span>Mostrar lugares vacíos</span></label>
+        <ol id="benchSteps"></ol>
+      </section>
+
+      <section id="curve" aria-label="Ergo contra recoil" hidden>
+        <p id="curveNote" class="hint"></p>
+        <div id="curveBox">
+          <div id="chart"></div>
+          <details><summary>Ver como tabla</summary><div id="chartTable"></div></details>
+        </div>
+      </section>
+
+      <section id="statsView" aria-label="Todas las stats" hidden>
+        <dl id="allStats"></dl>
+        <p id="secondary" class="hint"></p>
+      </section>
+    </article>
+  </main>
+  <p id="busy" role="status" hidden>Calculando… las armas con más attachments pueden tardar unos segundos.</p>
+  <footer><div id="footer" class="wrap"></div></footer>
+
+  <dialog id="pickDialog" aria-labelledby="pickTitle">
+    <header>
+      <div class="pickTop"><h2 id="pickTitle">Elegir mira</h2><button type="button" id="pickClose">Cerrar</button></div>
+      <div class="pickFind">
+        <input id="pickSearch" type="search" aria-label="Buscar por nombre">
+        <label>Ordenar por <select id="pickSort"></select></label>
+      </div>
+    </header>
+    <div id="pickKinds" class="pills" role="group" aria-label="Filtrar por tipo"></div>
+    <div id="pickGroups" class="pills" role="group" aria-label="Filtrar"></div>
+    <p id="pickCount" class="hint" role="status"></p>
+    <ul id="pickList"></ul>
+  </dialog>
+  <dialog id="reportDialog" aria-labelledby="reportTitle">
+    <h2 id="reportTitle">Avisar un problema</h2>
+    <label for="reportText">¿Qué está mal, y qué esperabas ver?</label>
+    <textarea id="reportText" rows="6" maxlength="4000"></textarea>
+    <p class="hint">Con tu mensaje se guardan los filtros, la build que estás viendo y los errores de la página. Queda en un archivo en tu PC para que lo lea Claude; no se manda a internet.</p>
+    <p id="reportStatus" role="status"></p>
+    <div class="tools"><button type="button" id="reportSave" class="main">Guardar</button><button type="button" id="reportClose">Cancelar</button></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

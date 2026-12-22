@@ -1,0 +1,7 @@
+node_modules/
+cache/
+dist/
+# De cada uno: vetos y avisos de problemas
+settings.json
+reports/debug/
+.claude/
