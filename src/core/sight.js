@@ -1,20 +1,22 @@
-// Dónde va cada mira: atrás, sobre el arma (dustcover, receptor, montaje lateral); adelante, sobre el cañón, el
-// guardamanos o el bloque de gases; o de costado, en un montaje a 45° para un punto rojo que acompaña a otra mira.
+// Where each sight goes: back, on top of the weapon (dust cover, receiver, side mount); front, on the barrel, the
+// handguard or the gas block; or canted, on a 45° mount for a red dot that accompanies another sight.
+
+import { say } from './messages.js';
 
 const FRONT = new Set(['Barrel', 'Handguard', 'Gas block', 'Silencer', 'Flashhider', 'Comb. muzzle device', 'Foregrip', 'UBGL', 'Bipod']);
 const isOptic = (part) => part.tags.includes('optic');
-/** Punto rojo u holográfica: sin aumento, ni térmica ni nocturna. */
+/** Red dot or holographic: no magnification, and neither thermal nor night vision. */
 export const isRedDot = (part) => isOptic(part) && Boolean(part.zoom) && Math.max(...part.zoom) <= 1 && part.sightType === 'normal';
 const isCanted = (data, part) => part.category === 'Mount' && /MPR45|canted|offset/i.test(part.name) && part.slots.some((s) => s.allowed.some((id) => data.mods[id] && isOptic(data.mods[id])));
 
-/** Dónde queda una pieza según dónde está su dueña. El costado sólo cuenta cuando se pidió una segunda mira. */
+/** Where a part ends up depending on where its owner is. Canted only counts when a second sight was requested. */
 function zoneOf(data, part, before, second) {
-  if (part.category === 'Receiver') return 'back'; // un receptor o dustcover vuelve a estar sobre el arma
+  if (part.category === 'Receiver') return 'back'; // a receiver or dust cover is on top of the weapon again
   if (second && isCanted(data, part)) return 'side';
   return FRONT.has(part.category) ? 'front' : before;
 }
 
-/** Las miras que quedaron adelante en una build. */
+/** The sights that ended up in front in a build. */
 export function frontOptics(data, build, second = false) {
   const out = [];
   (function look(node, before) {
@@ -29,7 +31,7 @@ export function frontOptics(data, build, second = false) {
 export const hasFrontOptic = (data, build, second) => frontOptics(data, build, second).length > 0;
 
 const cache = new WeakMap();
-/** En qué lugares del arma puede quedar cada pieza. */
+/** In which places of the weapon each part can end up. */
 function zonesOf(data, weapon, second) {
   if (!cache.has(data)) cache.set(data, new Map());
   const known = cache.get(data), key = `${weapon.id}|${second}`;
@@ -51,16 +53,16 @@ function zonesOf(data, weapon, second) {
 }
 
 /**
- * Devuelve `rejects(owner, id)`: esa pieza no va en los lugares de `owner` porque dejaría una mira donde no corresponde.
- *   onTop true     ninguna mira adelante
- *   onTop 'first'  adelante sólo puede ir la segunda
- * De costado va únicamente la segunda. `isSecond(part)`: cuál es la segunda; null si se pidió una sola.
+ * Returns `rejects(owner, id)`: that part does not go in `owner`'s places because it would leave a sight where it does not belong.
+ *   onTop true     no sight in front
+ *   onTop 'first'  only the second one can go in front
+ * Only the second one goes canted. `isSecond(part)`: which one is the second; null if only one was requested.
  */
 export function sightRule(data, weapon, onTop, isSecond = null) {
   const zones = zonesOf(data, weapon, Boolean(isSecond));
   const wrong = (part, zone) => isOptic(part) && (zone === 'front' ? onTop === true || !isSecond?.(part) : zone === 'side' && !isSecond?.(part));
   const memo = new Map();
-  /** ¿Se le puede terminar colgando una mira que en ese lugar no va? */
+  /** Could it end up holding a sight that does not belong in that place? */
   const leads = (id, zone) => {
     const key = `${zone}|${id}`;
     if (!memo.has(key)) {
@@ -71,18 +73,17 @@ export function sightRule(data, weapon, onTop, isSecond = null) {
     return memo.get(key);
   };
   return (owner, id) => {
-    const at = zones.get(owner), before = at?.size === 1 ? [...at][0] : 'back'; // las que van en varios lugares ya se filtraron al ponerlas
+    const at = zones.get(owner), before = at?.size === 1 ? [...at][0] : 'back'; // those that go in several places were already filtered when placed
     const zone = zoneOf(data, data.mods[id], before, Boolean(isSecond));
-    // Un montaje que entra adelante y atrás y puede llevar una mira se deja sólo atrás: así cada uno tiene un único lugar.
+    // A mount that fits front and back and can hold a sight is left only at the back: that way each one has a single place.
     return wrong(data.mods[id], zone) || (zone !== 'back' && zones.get(id)?.size > 1 && leads(id, zone));
   };
 }
 
-/** Por qué una mira terminó adelante, para avisarlo. */
+/** Why a sight ended up in front, to report it. */
 export function frontReason(data, weapon, build, second) {
   const front = frontOptics(data, build, second);
-  if (second && front.every(isRedDot)) return 'El punto rojo no entra de costado ni junto a la otra mira, así que va derecho sobre el cañón o el guardamanos.';
+  if (second && front.every(isRedDot)) return say('redDotFront');
   return [...zonesOf(data, weapon, false)].some(([id, zones]) => zones.has('back') && isOptic(data.mods[id]))
-    ? 'Con lo que pediste no hay forma de llevar la mira sobre el dustcover, así que va sobre el cañón o el guardamanos.'
-    : 'En esta arma la mira sólo entra sobre el cañón o el guardamanos.';
+    ? say('sightFront') : say('sightFrontOnly');
 }

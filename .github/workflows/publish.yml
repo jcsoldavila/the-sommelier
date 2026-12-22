@@ -1,7 +1,7 @@
-# Baja los precios nuevos, prueba y publica. Corre cada 6 horas y con cada cambio en main.
-# No hace nada hasta que exista la variable CLOUDFLARE_ACCOUNT_ID (y el secreto CLOUDFLARE_API_TOKEN) en el repositorio.
-# Si algo falla no se publica: queda en línea la versión anterior.
-name: Publicar
+# Downloads the new prices, tests and publishes. It runs every 6 hours and on every change to main.
+# It does nothing until the CLOUDFLARE_ACCOUNT_ID variable (and the CLOUDFLARE_API_TOKEN secret) exist in the repository.
+# If something fails nothing is published: the previous version stays online.
+name: Publish
 on:
   push:
     branches: [main]
@@ -11,9 +11,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: publicar
+  group: publish
 jobs:
-  publicar:
+  publish:
     if: vars.CLOUDFLARE_ACCOUNT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20

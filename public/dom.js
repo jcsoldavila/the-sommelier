@@ -1,4 +1,4 @@
-/** Crea un elemento: h('p', { className: 'x' }, 'texto', otro). */
+/** Creates an element: h('p', { className: 'x' }, 'text', other). */
 export const h = (tag, props = {}, ...children) => {
   const n = document.createElement(tag);
   for (const [k, v] of Object.entries(props)) {

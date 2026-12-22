@@ -1,13 +1,13 @@
-// Dos reducciones que achican el problema sin cambiar el óptimo.
+// Two reductions that shrink the problem without changing the optimum.
 
 /**
- * Saca de cada slot las piezas dominadas: `j` sobra si en el mismo slot hay una `k`
- * que se puede usar exactamente igual que `j` y no es peor en nada (ergo, recoil,
- * precio, stats secundarias, techo de MOA, exigencias, conflictos).
+ * Removes the dominated parts from each slot: `j` is superfluous if the same slot has a `k`
+ * that can be used exactly like `j` and is not worse in anything (ergo, recoil,
+ * price, secondary stats, MOA cap, requirements, conflicts).
  */
 export function dropDominated({ mods, slots, slotsOf, priceOf, secondary, kindOf, pinned, needsMet, takesTurn, aim, inPlay }) {
-  // Cada pieza tiene un número, y cada lista de piezas es una huella: un bit por pieza.
-  // Así "¿esta lista está incluida en la otra?" se resuelve de a 32 piezas por vez.
+  // Each part has a number, and each list of parts is a fingerprint: one bit per part.
+  // That way "is this list contained in the other?" is solved 32 parts at a time.
   const ids = new Map();
   const number = (id) => { if (!ids.has(id)) ids.set(id, ids.size); return ids.get(id); };
   for (const id of inPlay) number(id);
@@ -37,10 +37,10 @@ export function dropDominated({ mods, slots, slotsOf, priceOf, secondary, kindOf
 
   const covers = (k, j) => {
     if (k.ergo < j.ergo || k.recoil > j.recoil || k.price > j.price || j.secondary.some((x, i) => k.secondary[i] > x)) return false;
-    if (k.takesTurn && !j.takesTurn) return false; // ocuparía el lugar de la única mira
+    if (k.takesTurn && !j.takesTurn) return false; // it would take the place of the only sight
     if (k.aim < j.aim || !within(k.foes, j.foes)) return false;
     if (!j.tags.every((t) => k.tags.includes(t)) || !k.blocks.every((b) => j.blocks.includes(b))) return false;
-    // Todo lo que se colgaba de `j` tiene que poder colgarse de `k`.
+    // Everything that was hung on `j` must be hangable on `k`.
     const free = [...k.slots];
     for (const s of j.slots) {
       const i = free.findIndex((f) => (s.required || !f.required) && f.kind === s.kind && within(s.fits, f.fits));
@@ -53,12 +53,12 @@ export function dropDominated({ mods, slots, slotsOf, priceOf, secondary, kindOf
   const blockedIds = new Set([...inPlay].flatMap((id) => mods[id].blocksSlots));
   const keep = new Uint8Array(N);
   for (const id of inPlay) if (pinned.has(id) || slotsOf(id).some((s) => blockedIds.has(s.id))) keep[number(id)] = 1;
-  const cache = new Uint8Array(N * N); // 0: sin comparar, 1: no le gana, 2: le gana
+  const cache = new Uint8Array(N * N); // 0: not compared, 1: does not beat it, 2: beats it
   const beats = (k, j, kn, jn) => {
     const at = kn * N + jn;
     if (!cache[at]) {
       const a = get(k, kn), b = get(j, jn);
-      // Si son idénticas sobrevive una sola (la de menor id).
+      // If they are identical only one survives (the one with the lowest id).
       cache[at] = covers(a, b) && (k < j || !covers(b, a)) ? 2 : 1;
     }
     return cache[at] === 2;
@@ -70,9 +70,9 @@ export function dropDominated({ mods, slots, slotsOf, priceOf, secondary, kindOf
 }
 
 /**
- * Agrupa los conflictos en conjuntos donde a lo sumo puede haber una pieza, sumando
- * las que nunca conviven porque compiten por el mismo lugar. Una restricción por
- * grupo es mucho más fuerte que una por par.
+ * Groups the conflicts in sets where at most one part can be present, adding
+ * those that never coexist because they compete for the same place. One restriction per
+ * group is much stronger than one per pair.
  */
 export function conflictCliques({ order, slotsOf, conflicts }) {
   const ix = new Map(order.map((id, i) => [id, i]));
@@ -81,7 +81,7 @@ export function conflictCliques({ order, slotsOf, conflicts }) {
   const has = (bits, i) => (bits[i >> 5] >>> (i & 31)) & 1;
   const orInto = (a, b) => { for (let w = 0; w < W; w++) a[w] |= b[w]; };
 
-  // reach[i]: la pieza y todo lo que puede colgar de ella.
+  // reach[i]: the part and everything that can hang from it.
   const reach = new Array(N);
   const together = Array.from({ length: N }, () => new Uint32Array(W));
   for (let i = N - 1; i >= 0; i--) {
@@ -103,7 +103,7 @@ export function conflictCliques({ order, slotsOf, conflicts }) {
   for (const [a, b] of conflicts) { set(clash[ix.get(a)], ix.get(b)); set(clash[ix.get(b)], ix.get(a)); }
   const exclusive = (a, b) => has(clash[a], b) || !has(together[a], b);
 
-  // Conflictos entre piezas que igual nunca coinciden no hacen falta.
+  // Conflicts between parts that never coincide anyway are not needed.
   const open = new Set(conflicts.map(([a, b]) => [ix.get(a), ix.get(b)].sort((x, y) => x - y)).filter(([a, b]) => has(together[a], b)).map(([a, b]) => a * N + b));
   const involved = [...new Set([...open].flatMap((k) => [Math.floor(k / N), k % N]))];
   const isOpen = (a, b) => open.has(Math.min(a, b) * N + Math.max(a, b));

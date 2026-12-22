@@ -1,157 +1,163 @@
-# Plan y modelo
+# Plan and model
 
-## Problema
+## Problem
 
-Dada un arma, elegir qué attachment va en cada slot (y en los slots que abren esos
-attachments) para optimizar **ergonomía**, **recoil** o un **equilibrio**, respetando
-las reglas del juego. El M4A1 tiene 588 piezas alcanzables, unas 5.500 combinaciones
-slot→pieza y más de 1.300 conflictos: probar todo a mano es imposible y un algoritmo
-"goloso" se equivoca, porque a veces conviene una pieza peor que abre mejores slots.
+Given a weapon, choose which attachment goes in each slot (and in the slots those attachments open) to
+optimize **ergonomics**, **recoil** or a **balance** of the two, following the game's rules. The M4A1 has
+588 reachable parts, about 5,500 slot→part combinations and more than 1,300 conflicts: trying them all by
+hand is impossible, and a greedy algorithm gets it wrong, because sometimes a worse part that opens better
+slots is the right one.
 
-## Fórmulas
+## Formulas
 
-- `ergo = ergo_base + Σ ergo_pieza`
-- `recoil = recoil_base × (1 + Σ modificador_pieza)` (igual para vertical y horizontal)
+- `ergo = base_ergo + Σ part_ergo`
+- `recoil = base_recoil × (1 + Σ part_modifier)` (the same for vertical and horizontal)
 
-Se contrastan en los tests contra los presets que publica la API.
+The tests check them against the presets the API publishes.
 
-- Ergo útil: una suma negativa vale 0, porque el cliente del juego le pone ese piso.
+- Useful ergo: a negative sum counts as 0, because the game client puts that floor on it.
 
-- Cada modo de juego (PvP, PvE) tiene su propio archivo de datos y la build se calcula con el del
-  modo elegido.
-- El arma se compra de fábrica, entera (`weaponOffer`): su precio de mercado sola no es algo que se pueda comprar.
-  Si no se vende, otra versión armada, y si no, sola. Las piezas que trae no se pagan, hasta la cantidad que trae,
-  y se pueden usar aunque no se consigan sueltas. Si con los filtros no se consigue el arma, la build se arma igual y se avisa.
+- Each game mode (PvP, PvE) has its own data file, and the build is calculated with the chosen mode's file.
+- The weapon is bought from the factory, whole (`weaponOffer`): its market price on its own is not something
+  you can buy. If it isn't sold, another assembled version is used, and failing that, the bare weapon. The
+  parts it brings are not paid for, up to the number it brings, and can be used even if they can't be bought
+  separately. If the filters leave no way to buy the weapon, the build is made anyway and the page says so.
 
-- Mira: libre, por combinación exacta de aumentos o una puntual. Con las dos últimas las demás
-  miras quedan afuera, salvo que la pedida sólo se monte sobre otra. El montaje sale del óptimo.
-  Se combina con el tipo: normal, térmica o nocturna.
-- Precio del mercado: promedio de 24 h o última oferta más baja (`src/core/prices.js`), siempre con
-  la hora del chequeo. 12 h y 6 h saldrían del historial (`/{modo}/prices/{id}`), un pedido por pieza.
-- Láser y linterna: cualquiera, por funciones (las marcadas, y si se quiere ninguna más) o un modelo puntual. Las
-  funciones no están en la API: se cargan a mano en `src/core/tactical.js` desde la wiki.
-- Cargador: capacidad exacta, de las que admite el arma.
+- Sight: any, an exact combination of zooms, or a specific one. With the last two, every other sight is left
+  out unless the requested one can only be mounted on another. The mount comes out of the optimum. It
+  combines with the type: normal, thermal or night vision.
+- Flea market price: the 24 h average or the last lowest offer (`src/core/prices.js`), always with the time
+  it was checked. 12 h and 6 h would come from the history (`/{mode}/prices/{id}`), one request per part.
+- Laser and flashlight: any, by function (the ticked ones and, if wanted, nothing else) or a specific model.
+  The functions are not in the API: they are entered by hand in `src/core/tactical.js`, from the wiki.
+- Magazine: an exact capacity, among those the weapon takes.
 
-- Si los filtros no dejan armar nada se muestra la build más cercana al límite pedido o, si no
-  existe, el arma de fábrica, siempre con el motivo.
+- If the filters leave nothing to build, the page shows the build closest to the requested limit or, if
+  there is none, the factory weapon, always with the reason.
 
-## Reglas
+## Rules
 
-1. Cada slot acepta sólo sus piezas permitidas, y como máximo una.
-2. Los slots obligatorios de cada pieza instalada tienen que estar ocupados.
-3. Dos piezas en conflicto no conviven (el conflicto vale aunque lo declare una sola).
-4. Algunas piezas bloquean slots puntuales.
+1. Each slot takes only its allowed parts, and one at most.
+2. The required slots of each installed part must be filled.
+3. Two parts in conflict can't be together (the conflict holds even if only one of them declares it).
+4. Some parts block specific slots.
 
-## Motores
+## Engines
 
-El grafo de piezas no tiene ciclos (se verifica en los tests), así que toda solución se
-puede armar de verdad. Los dos motores son exactos: dan el **óptimo demostrado**.
+The graph of parts has no cycles (the tests check it), so every solution can really be assembled. Both
+engines are exact: they give the **proven optimum**.
 
-**Stats: Pareto + branch & bound** (`pareto.js`). Sin conflictos, lo mejor que da una pieza
-depende sólo de sus slots, así que su frontera (ergo, recoil) se calcula de abajo hacia
-arriba. Eso da una cota; si la solución trae un conflicto se abren dos ramas ("sin la
-pieza a" / "sin los enemigos de a") y se sigue por la más prometedora.
+**Stats: Pareto + branch & bound** (`pareto.js`). Without conflicts, the best a part can give depends only
+on its slots, so its (ergo, recoil) frontier is calculated from the bottom up. That gives a bound; if the
+solution has a conflict, two branches are opened ("without part a" / "without a's enemies") and the most
+promising one is followed.
 
-**Precio y presupuesto: programación lineal entera** (`milp.js`, HiGHS en WebAssembly).
-`x[s,j]` = copias de la pieza `j` en el slot `s`; `n[j] = Σ x[s,j]`;
-`Σ_j x[s,j] ≤ n[dueño de s]` (`=` si es obligatorio); a lo sumo una pieza por grupo de
-incompatibles.
+**Price and budget: integer linear programming** (`milp.js`, HiGHS in WebAssembly).
+`x[s,j]` = copies of part `j` in slot `s`; `n[j] = Σ x[s,j]`;
+`Σ_j x[s,j] ≤ n[owner of s]` (`=` if it is required); at most one part per group of incompatible ones.
 
-Con presupuesto son tres cosas a la vez (ergo, recoil y precio) y HiGHS solo tardaba hasta 27 s en el M4.
-`Market` (`optimizer.js`) le pone un valor a cada rublo: "recoil + valor × precio" es un solo número por pieza,
-que el motor de Pareto resuelve rápido y da una cota del óptimo. HiGHS recibe sólo las piezas que pueden llegar a ella.
+With a budget there are three things at once (ergo, recoil and price), and HiGHS alone took up to 27 s on
+the M4. `Market` (`optimizer.js`) puts a value on each rouble: "recoil + value × price" is a single number
+per part, which the Pareto engine solves quickly and which gives a bound on the optimum. HiGHS receives only
+the parts that can still reach it.
 
-Antes de pasarle el problema a HiGHS, el motor de Pareto descarta las piezas que ya no
-pueden aparecer en ninguna build con las stats óptimas (`usable`).
+Before the problem goes to HiGHS, the Pareto engine discards the parts that can no longer appear in any
+build with the optimal stats (`usable`).
 
-La primera versión usaba sólo HiGHS y no terminaba con el M4. Descartar piezas dominadas,
-agrupar conflictos y pasar las stats al motor de Pareto bajó la mediana a menos de 0,1 s.
+The first version used only HiGHS and never finished with the M4. Discarding dominated parts, grouping
+conflicts and moving the stats to the Pareto engine brought the median down to under 0.1 s.
 
-### Objetivos
+### Goals
 
-| Modo | 1º | 2º (desempate) | 3º |
+| Mode | 1st | 2nd (tie-break) | 3rd |
 |---|---|---|---|
-| Ergo | máx. ergo útil | mín. recoil | desempates |
-| Recoil | mín. recoil | máx. ergo útil | desempates |
-| Equilibrado | mín. la peor de las dos pérdidas | mín. suma de pérdidas | desempates |
+| Ergo | max. useful ergo | min. recoil | tie-breaks |
+| Recoil | min. recoil | max. useful ergo | tie-breaks |
+| Balanced | min. the worse of the two losses | min. sum of losses | tie-breaks |
 
-MOA = dispersión del caño × (1 − correcciones), con la precisión de la munición por defecto (÷ (1 + a) si mejora,
-× (1 − a) si empeora); la del arma sólo cuenta si no lleva caño aparte.
-tarkov.dev publica la suma de las dos, pero la ficha del juego no (`test/moa.test.js`).
+MOA = barrel dispersion × (1 − corrections), with the accuracy of the default ammo (÷ (1 + a) if it improves
+it, × (1 − a) if it worsens it); the weapon's own dispersion only counts if it has no separate barrel.
+tarkov.dev publishes the sum of the two, but the game's sheet does not (`test/moa.test.js`).
 
-Desempates, en orden: menos piezas que no se vendan, menor MOA, menor desgaste (durability burn),
-menor calor, más enfriamiento, cargador más rápido de cargar y descargar, más rápido de revisar y
-con menos fallas, menor peso y menor precio. El peso va casi al final porque casi
-nunca empata exacto: antes, dejaría a los demás sin decidir.
+Tie-breaks, in order: fewer parts that aren't sold, lower MOA, lower durability burn, less heat, more
+cooling, a magazine that is faster to load and unload, faster to check and with fewer malfunctions, lower
+weight and lower price. Weight goes almost last because it almost never ties exactly: any earlier, it would
+leave the others with nothing to decide.
 
-*Pérdida* = qué fracción se resigna entre el mejor y el peor extremo posible de esa
-stat para esa arma y esos filtros. El peso ergo/recoil es ajustable.
+*Loss* = what fraction is given up between the best and the worst possible extreme of that stat, for that
+weapon and those filters. The ergo/recoil weight can be adjusted.
 
-### Arma ya armada (`keep`)
+### A weapon that is already assembled (`keep`)
 
-Con "Ya tengo esta build" se busca primero el cambio más chico y recién después ergo o recoil:
+With "I own this build" the smallest change is looked for first, and only then ergo or recoil:
 
-1. Costo del cambio: 2 por cada pieza perdida que se podía conservar y 1 por cada lugar que antes no
-   se usaba. Lo vetado no suma: se reemplaza sólo si el reemplazo mejora la build.
-2. El objetivo elegido, los desempates y, al final, que cada pieza quede donde estaba.
+1. Cost of the change: 2 for each lost part that could have been kept and 1 for each place that was not used
+   before. What was banned adds nothing: it is replaced only if the replacement improves the build.
+2. The chosen goal, the tie-breaks and, at the end, that each part stays where it was.
 
-Lo que ya se tiene vale aunque no se venda, y el presupuesto cuenta sólo lo nuevo. Si cambia el
-objetivo (modo o equilibrio) se busca la mejor build completa, porque ya es otra arma.
+What is already owned counts even if it isn't sold, and the budget covers only what is new. If the goal
+changes (mode or balance), the best complete build is looked for, because that is already another weapon.
 
-### Piezas que no se pueden vetar (`locks.js`)
+### Parts that can't be banned (`locks.js`)
 
-Después de mostrar la build se busca qué piezas son la única opción. Se vetan muchas a la vez: si igual
-queda una build, ninguna es única; si no, se parte el grupo. Para cada una se afloja un filtro por vez y
-se anota cuál deja otra opción (los de disponibilidad, con un ejemplo). Si ninguno alcanza solo, se
-busca un grupo mínimo; si ni así, en el juego no hay otra.
+After showing the build, the engine finds out which parts are the only option. Many are banned at once: if a
+build is still left, none of them is the only one; if not, the group is split. For each one, the filters are
+loosened one at a time to note which ones leave another option (the availability ones, with an example). If
+none is enough by itself, a minimal group is looked for; if not even that works, the game has no other.
 
-### Vetos
+### Bans
 
-- De una build: en el navegador, por arma.
-- Siempre: en el navegador, en `armero:always` (`public/stored.js`). Otra pestaña abierta se entera del cambio.
+- For one build: in the browser, per weapon.
+- Always: in the browser, in `armero:always` (`public/stored.js`). Another open tab finds out about the change.
 
-Vetar una pieza veta también sus otros colores (`src/core/variants.js`): mismo nombre sin lo que va entre
-paréntesis, aunque algún atributo cambie un poco entre colores.
+Banning a part also bans its other colors (`src/core/variants.js`): the same name without what goes in
+parentheses, even if some attribute changes a little between colors.
 
-Si los vetos dejan a un arma sin build posible, `fallback.vetoes` trae un grupo mínimo que alcanza con quitar.
+If the bans leave a weapon with no possible build, `fallback.vetoes` has a minimal group that is enough to
+remove.
 
-### Montajes de mira con aumento
+### Magnified sight mounts
 
-`mountsNeedScope` (prendida por defecto): si el lugar de mira de un montaje sólo acepta miras con aumento
-(anillas, bases), ese lugar pasa a ser obligatorio. Así no se usa el montaje como base de un punto rojo.
-Fijar el montaje a mano levanta la regla para ese montaje.
+`mountsNeedScope` (on by default): if a mount's sight slot only takes magnified sights (rings, bases), that
+slot becomes required. That way the mount isn't used as a base for a red dot. Pinning the mount by hand
+lifts the rule for that mount.
 
-### Lugar de la mira
+### Where the sight goes
 
-`opticOnTop` (prendida por defecto): la mira va sobre el arma (dustcover, receptor, montaje lateral) y no en lo que
-cuelga del cañón, el guardamanos o el bloque de gases (`src/core/sight.js`). Ahí tampoco se ponen los montajes de mira
-que también entran atrás. Si con lo pedido no sale ninguna build así, se resuelve de nuevo sin la regla y se avisa.
-Un arma ya armada con la mira adelante la conserva ahí.
+`opticOnTop` (on by default): the sight goes on top of the weapon (dust cover, receiver, side mount) and not
+on what hangs from the barrel, the handguard or the gas block (`src/core/sight.js`). Sight mounts that also
+fit further back aren't placed there either. If nothing can be built that way with what was requested, it is
+solved again without the rule and the page says so. A weapon that is already assembled with the sight in
+front keeps it there.
 
-`secondSight` (apagada) suma un punto rojo u holográfica a una mira con aumento. El motor elige cuál y dónde. La de
-aumento va siempre arriba; el punto rojo, junto a ella o de costado en un montaje a 45° (que puede colgar del
-guardamanos). Si no entra así, se resigna en este orden, avisando: punto rojo derecho adelante, build sin punto rojo, y
-recién al final la mira con aumento adelante.
+`secondSight` (off) adds a red dot or holographic to a magnified sight. The engine chooses which one and
+where. The magnified one always goes on top; the red dot, next to it or canted on a 45° mount (which can
+hang from the handguard). If it doesn't fit like that, this is given up in order, saying so each time: red
+dot upright in front, build without a red dot and, only as a last resort, the magnified sight in front.
 
-### Límites
+### Limits
 
-- `minErgo`: piso de ergonomía. Con el modo recoil da "el menor recoil con al menos X de ergo".
-- `maxMoa`: techo de MOA (opcional). MOA = dispersión × (1 − precisión), con la dispersión del caño o, sin caño
-  aparte, la del arma. Para un techo fijo eso equivale a una suma: cada dispersión necesita tantas centésimas de
-  precisión, y cada pieza aporta las suyas (`aimFor`). Entra como tercera dimensión de la frontera y como una fila
-  del MILP. `bestMoa` da el menor MOA posible; `data/moa.json` lo guarda para todas las armas (lo rehace `update-data`).
-- `availability.level`: nivel de personaje. Deja afuera lo que el mercado pide con más nivel (`minLevelForFlea`).
-- `hasWeapon`: ya tenés el arma, con sus piezas de fábrica; su precio no se suma ni sale del presupuesto.
-- `barters`: cuenta los trueques, al precio más barato de las cosas que piden. Las que no se compran (monedas GP,
-  chapas) van a su valor base en el juego, y la oferta queda marcada con `guess`. Ref aparece sólo con esta opción.
-- `maxRecoil`: techo de recoil vertical. Con el modo ergo da "la mayor ergo con hasta X de recoil".
-  Se compara contra el número redondeado que muestra el juego.
+- `minErgo`: ergonomics floor. With the recoil mode it gives "the least recoil with at least X ergo".
+- `maxMoa`: MOA ceiling (optional). MOA = dispersion × (1 − accuracy), with the barrel's dispersion or,
+  without a separate barrel, the weapon's. For a fixed ceiling that amounts to a sum: each dispersion needs
+  so many hundredths of accuracy, and each part contributes its own (`aimFor`). It goes in as the third
+  dimension of the frontier and as a row of the MILP. `bestMoa` gives the lowest possible MOA;
+  `data/moa.json` stores it for every weapon (`update-data` rebuilds it).
+- `availability.level`: character level. It leaves out what the flea market asks a higher level for
+  (`minLevelForFlea`).
+- `hasWeapon`: you already own the weapon, with its factory parts; its price is neither added nor taken from
+  the budget.
+- `barters`: counts barters, at the cheapest price of the items they ask for. Those that can't be bought (GP
+  coins, dogtags) go at their base in-game value, and the offer is marked with `guess`. Ref only shows up
+  with this option.
+- `maxRecoil`: vertical recoil ceiling. With the ergo mode it gives "the most ergo with up to X recoil". It
+  is compared against the rounded number the game shows.
 
-## Verificación
+## Verification
 
-1. **Fórmula**: contra los presets de fábrica.
-2. **Legalidad**: validador independiente que no comparte código con el solver.
-3. **Optimalidad**: los dos motores tienen que llegar al mismo valor en todas las armas,
-   y coincidir con la fuerza bruta en armas chicas y en arsenales inventados al azar.
-4. **Simulación**: todas las armas × todos los modos.
-5. **App**: tests de la API HTTP y del navegador.
+1. **Formula**: against the factory presets.
+2. **Legality**: an independent validator that shares no code with the solver.
+3. **Optimality**: both engines must reach the same value on every weapon, and match brute force on small
+   weapons and on arsenals made up at random.
+4. **Simulation**: every weapon × every mode.
+5. **App**: tests of the site's files, the engine's requests and the page in a real browser.

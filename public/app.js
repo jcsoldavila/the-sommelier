@@ -2,92 +2,89 @@ import { drawChart } from './chart.js';
 import { compare, snapshot } from './changes.js';
 import { h } from './dom.js';
 import { pathsOf, steps } from './bench.js';
-import { iconsFor, typeName } from './icons.js';
+import { fitsIn, typeName } from './types.js';
 import { ask, start } from './engine.js';
 import { stored } from './stored.js';
+import { linkTo, readLink } from './link.js';
+import { words } from './core/messages.js';
+import { t, lang, LANGS, firstLang, readPage, setLang } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
-const num = (n, d = 1) => n.toLocaleString('es-AR', { maximumFractionDigits: d });
+const num = (n, d = 1) => n.toLocaleString(t.locale, { maximumFractionDigits: d });
 const signed = (n, d = 1) => (n > 0 ? '+' : n < 0 ? '−' : '') + num(Math.abs(n), d);
 const rub = (n) => `${num(n, 0)} ₽`;
 const photo = (id, size) => `https://assets.tarkov.dev/${id}-${size}.webp`;
 
-const CATEGORY = {
-  'Assault rifle': 'Fusil de asalto', 'Assault carbine': 'Carabina', SMG: 'Subfusil', Handgun: 'Pistola', Shotgun: 'Escopeta', 'Marksman rifle': 'Fusil de tirador',
-  'Sniper rifle': 'Francotirador', 'S A W': 'Ametralladora ligera', 'L M G': 'Ametralladora', 'Grenade launcher': 'Lanzagranadas', 'Revolver Pistol': 'Revólver',
-  'Revolver Shotgun': 'Escopeta revólver', 'Revolver Launcher': 'Lanzagranadas',
-};
-const SLOT = {
-  pistol_grip: 'Empuñadura', pistolgrip: 'Empuñadura', magazine: 'Cargador', reciever: 'Receptor', stock: 'Culata', charge: 'Palanca de carga', barrel: 'Cañón',
-  handguard: 'Guardamanos', mount: 'Montura', muzzle: 'Bocacha', scope: 'Mira', sight_rear: 'Mira trasera', sight_front: 'Mira delantera', tactical: 'Táctico',
-  gas_block: 'Bloque de gases', launcher: 'Lanzagranadas', foregrip: 'Agarre', equipment: 'Accesorio', flashlight: 'Linterna', bipod: 'Bípode', nvg: 'Visor',
-  trigger: 'Gatillo', hammer: 'Martillo', catch: 'Retén',
-};
-const slotName = (raw) => SLOT[raw.replace(/^mod_/, '').replace(/_?\d+$/, '').replace(/_(akms|axis)$/, '')] ?? raw.replace(/^mod_/, '').replaceAll('_', ' ');
+const slotName = (raw) => t.slot[raw.replace(/^mod_/, '').replace(/_?\d+$/, '').replace(/_(akms|axis)$/, '')] ?? raw.replace(/^mod_/, '').replaceAll('_', ' ');
 
-const KEY = 'armero:v1'; // el nombre viejo de la app: cambiarlo borraría lo guardado
+const KEY = 'armero:v1'; // the app's old name: changing it would erase what is saved
 const state = {
   gameMode: 'regular', weapon: null, mode: 'balanced', weight: 50, minErgo: null, maxRecoil: null, maxMoa: null, optic: 'any', sightType: 'any', suppressor: 'any', capacity: 'factory', magazine: true, tactical: 'none',
   fleaPrice: '24h', budget: null, pricedOnly: false, limited: false, flea: true, levels: {}, loyalty: {}, quests: true, barters: false, ergoCap: true, mountsNeedScope: true, opticOnTop: true, secondSight: false, pinned: [],
-  vetoes: {}, // vetos de una sola build, por arma; los de siempre están en `always`
-  hasWeapon: {}, // armas que el usuario ya tiene: no se suman al precio
-  owned: {}, // la build que el usuario ya armó, por arma
-  view: 'list', // pestaña abierta: list, bench, curve o stats
-  showEmpty: false, placed: {}, // vista de armado: piezas tildadas, por arma
+  vetoes: {}, // bans for a single build, per weapon; the permanent ones are in `always`
+  hasWeapon: {}, // weapons the user already owns: they are not added to the price
+  owned: {}, // the build the user already assembled, per weapon
+  view: 'list', // open tab: list, bench, curve or stats
+  showEmpty: false, placed: {}, // assembly view: ticked parts, per weapon
   layout: 1,
+  lang: null, // if not chosen, the browser's
 };
-try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) ?? {}); } catch { /* sin estado guardado */ }
-// Antes cada límite valía sólo con el objetivo opuesto: el que estaba guardado sin usarse no tiene que aparecer de golpe.
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY)) ?? {}); } catch { /* no saved state */ }
+// Each limit used to apply only with the opposite goal: one that was saved but unused must not suddenly show up.
 if (state.layout < 2) { if (state.mode !== 'recoil') state.minErgo = null; if (state.mode !== 'ergo') state.maxRecoil = null; state.layout = 2; }
-delete state.ergoOp; // hubo un selector de menos que, igual, etc.
-// Versiones anteriores guardaban "30 o más" y "réflex".
+readPage(document.body);
+setLang(firstLang(state.lang));
+delete state.ergoOp; // there used to be a selector of less than, equal, etc.
+// Earlier versions stored "30 or more" and "reflex".
 if ('minCapacity' in state) { state.capacity = state.minCapacity === 'factory' ? 'factory' : state.minCapacity || null; delete state.minCapacity; }
 if (typeof state.tactical === 'boolean') state.tactical = state.tactical ? 'any' : 'none';
 if (state.optic === 'reflex') state.optic = 'zoom:1';
 
-// Los niveles de comerciantes eran los mismos en los tres modos, y el que no se tocaba valía 1.
+// Trader levels used to be the same in all three modes, and an untouched one counted as 1.
 if (state.traders) {
   for (const mode of ['regular', 'pve']) state.loyalty[mode] = { ...state.traders };
 }
 
-// Antes los vetos eran una sola lista: quedan como vetos de la build que estaba abierta.
+// Bans used to be a single list: they become bans of the build that was open.
 if (state.banned?.length && state.weapon) state.vetoes[state.weapon] ??= state.banned;
 delete state.banned;
 
-// Las builds marcadas antes no guardaban con qué objetivo se armaron.
+// Builds marked earlier did not store the goal they were made for.
 for (const o of Object.values(state.owned)) if (o && !o.mode) Object.assign(o, { mode: state.mode, weight: state.weight / 100 });
 
 let meta, last = null, sequence = 0, timer;
 const db = () => meta.modes[state.gameMode];
 const current = () => db().weapons.find((w) => w.id === state.weapon);
 
-// Vetos para siempre e historial: cada uno en su lugar, así dos pestañas no se pisan.
+// Permanent bans and saved builds: each in its own place, so two tabs do not overwrite each other.
 const forever = stored('armero:always', []), past = stored('armero:history', []);
-let always = []; // vetos para siempre
+let always = []; // permanent bans
 const here = () => state.vetoes[state.weapon] ?? [];
-/** La pieza y sus otros colores: se vetan juntos. */
+/** The part and its other colors: they are banned together. */
 const colors = (id) => meta.variants[id] ?? [id];
 const allVetoes = () => [...new Set([...always, ...here()])];
 
 const limits = () => ({ minErgo: state.minErgo, maxRecoil: state.maxRecoil });
-/** Con una build propia guardada, el arma también es tuya. */
+/** With a build of your own saved, the weapon is yours too. */
 const hasWeapon = () => Boolean(state.hasWeapon[state.weapon] || state.owned[state.weapon]);
 const setHasWeapon = (on) => { state.hasWeapon[state.weapon] = on; changed(); };
-/** Nivel con cada comerciante en este modo de juego; sin tocar, el máximo. */
+/** Level with each trader in this game mode; untouched, the maximum. */
 const loyalty = (t) => state.loyalty[state.gameMode]?.[t.id] ?? t.maxLevel;
 
+/** "Only parts with a price" changes something only without limits: with traders, flea market or budget, what is not sold is already left out. */
+const priceMatters = () => !state.limited && !state.budget;
 function options() {
   const { mode, optic, sightType, suppressor, magazine, tactical, fleaPrice, budget, pricedOnly, barters, ergoCap, mountsNeedScope, opticOnTop, secondSight, pinned } = state;
   return {
-    mode, weight: state.weight / 100, ...limits(), maxMoa: state.maxMoa, optic, sightType, suppressor, capacity: magazine ? capacity() : null, magazine, tactical, fleaPrice, budget, hasWeapon: hasWeapon(), pricedOnly, barters, ergoCap, mountsNeedScope, opticOnTop, secondSight: secondSight && magnified(), banned: allVetoes(), pinned,
+    mode, weight: state.weight / 100, ...limits(), maxMoa: state.maxMoa, optic, sightType, suppressor, capacity: magazine ? capacity() : null, magazine, tactical, fleaPrice, budget, hasWeapon: hasWeapon(), pricedOnly: pricedOnly && priceMatters(), barters, ergoCap, mountsNeedScope, opticOnTop, secondSight: secondSight && magnified(), banned: allVetoes(), pinned,
     availability: state.limited ? { flea: state.flea, level: state.levels[state.gameMode] ?? null, quests: state.quests, traders: Object.fromEntries(db().traders.map((t) => [t.id, loyalty(t)])) } : null,
   };
 }
 
-// Para los reportes: los últimos pedidos al motor y los errores de la página.
+// For the reports: the last requests to the engine and the page errors.
 const log = { requests: [], errors: [] };
 const note = (list, entry) => { list.push({ at: new Date().toISOString(), ...entry }); if (list.length > 12) list.shift(); };
-addEventListener('error', (e) => note(log.errors, { text: e.message ?? 'no cargó un archivo', stack: e.error?.stack }));
+addEventListener('error', (e) => note(log.errors, { text: e.message ?? 'a file failed to load', stack: e.error?.stack }));
 addEventListener('unhandledrejection', (e) => note(log.errors, { text: String(e.reason?.message ?? e.reason), stack: e.reason?.stack }));
 
 async function api(kind, opts, extra) {
@@ -111,92 +108,107 @@ function changed(delay = 0) {
 
 async function solve() {
   const mine = ++sequence;
-  clearTimeout(remembering);
   const w = current();
   $('result').setAttribute('aria-busy', 'true');
+  if (state.opened && state.opened.key !== openedKey()) { delete state.opened; keep(); }
   const slow = setTimeout(() => { if (mine === sequence) $('busy').hidden = false; }, 700);
   try {
     const opts = options();
-    // Con tu arma marcada se piden las dos: la que cambia lo menos posible y la mejor desde cero.
-    const least = changesLeast() ? { ...opts, keep: state.owned[w.id].parts.map(({ id, parent, slot }) => ({ id, parent, slot })) } : null;
-    const [full, near] = await Promise.all([api('optimize', opts), least && api('optimize', least)]);
+    // A saved build is shown as it was saved, unless the game changed and it can no longer be assembled.
+    const opened = state.opened && await api('saved', opts, { pieces: state.opened.parts }).catch((e) => { if (e.code !== 'infeasible') throw e; return e; });
+    if (mine !== sequence) return;
+    if (opened instanceof Error) { delete state.opened; keep(); notice = () => told(opened.said); }
+    // With your weapon marked both are requested: the one that changes the least and the best from scratch.
+    const least = !state.opened && changesLeast() ? { ...opts, keep: state.owned[w.id].parts.map(({ id, parent, slot }) => ({ id, parent, slot })) } : null;
+    const [full, near] = await Promise.all([state.opened ? opened : api('optimize', opts), least && api('optimize', least)]);
     if (mine !== sequence) return;
     const build = near ?? full;
     last = { build, full: near && !near.fallback && !full.fallback ? full : null, opts, weapon: w, limits: limits() };
-    const warnings = [build.fallback && fallbackText(build.fallback, w), gunWarning(build, w)].filter(Boolean);
-    message(warnings.join(' ') || null, warnings.length > 0);
-    $('build').hidden = false; // antes de dibujar: el gráfico mide su contenedor
+    failure = null;
+    banner();
+    $('build').hidden = false; // before drawing: the chart measures its container
     render();
-    if (build.fallback?.kind !== 'factory') { last.locks = findLocks(last, near ? least : opts); remembering = setTimeout(remember, SEEN_AFTER, last); }
+    if (build.fallback?.kind !== 'factory') last.locks = findLocks(last, near ? least : opts);
   } catch (e) {
     if (mine !== sequence) return;
     last = null;
     $('build').hidden = true;
     $('stats').replaceChildren();
     $('miniStats').replaceChildren();
-    if (!e.code) { console.error(e); note(log.errors, { text: e.message, stack: e.stack }); } // falla de la propia página: que quede registrada
-    message(e.code ? e.message : 'La build se calculó, pero hubo un error al mostrarla. Recargá la página.', true);
+    if (!e.code) { console.error(e); note(log.errors, { text: e.message, stack: e.stack }); } // a failure of the page itself: keep a record of it
+    failure = e;
+    banner();
   } finally {
     clearTimeout(slow);
     if (mine === sequence) { $('result').setAttribute('aria-busy', 'false'); $('busy').hidden = true; }
   }
 }
 
-const fallbackText = ({ kind, reason, vetoes }, w) => vetoes?.length ? `No se puede armar la ${w.short} porque vetaste ${joined(vetoes.map((v) => v.name))}. Te la mostramos de fábrica; para armarla, ${vetoes.length > 1 ? 'quitá esos vetos' : 'quitá ese veto'} en "Más opciones".` : `${kind === 'factory' ? `Con estos filtros no se puede armar una build, así que te mostramos la ${w.short} de fábrica.` : 'Te mostramos la build que más se acerca al límite que pediste.'} ${
-  reason.replace(/"(mod_\w+)"/g, (_, slot) => `"${slotName(slot)}"`)}`;
+let failure = null; // why there is no build on screen
+/** The message at the top: what failed, or what to know about this build. */
+function banner() {
+  if (failure) return message(failure.said ? told(failure.said) : t.drawError, true);
+  const { build, weapon: w } = last, warnings = [build.fallback && fallbackText(build.fallback, w), gunWarning(build, w)].filter(Boolean);
+  message(warnings.join(' ') || null, warnings.length > 0);
+}
+/** What the engine says, in the chosen language and with the places by name. */
+const told = (said) => words(said, lang).replace(/"(mod_\w+)"/g, (_, slot) => `"${slotName(slot)}"`);
+const fallbackText = ({ kind, reason, vetoes }, w) => (vetoes?.length ? t.vetoedAway(w.short, joined(vetoes.map((v) => v.name)), vetoes.length > 1) : `${kind === 'factory' ? t.factoryShown(w.short) : t.closestShown} ${told(reason)}`);
 
-/** Si el arma no se puede comprar con lo marcado, lo dice; la build se arma igual. */
+/** If the weapon cannot be bought with what is ticked, it says so; the build is made anyway. */
 function gunWarning({ price: { weapon: gun, hasWeapon: mine }, fallback }, w) {
   if (mine || (gun && !gun.restricted)) return null;
-  const anyway = fallback?.kind === 'factory' ? '' : ' La build te la armamos igual.';
-  if (!gun) return `Ojo: la ${w.short} no se vende en ningún lado, ni comerciantes ni mercado.${anyway} El total no incluye el arma.`;
-  const [price, from] = source({ ...gun, at: null }), where = gun.source === 'flea' ? `Está en el mercado${gun.minLevel > db().fleaMinLevel ? `, desde el nivel ${gun.minLevel},` : ''}` : gun.source === 'barter' ? `Sale por ${from},` : `La vende ${from}`;
-  return `Ojo: con lo que marcaste en "Dónde comprás", la ${w.short} no se consigue.${anyway} ${where} a ${price}.`;
+  const still = fallback?.kind === 'factory' ? '' : t.stillBuilt;
+  if (!gun) return t.gunNowhere(w.short, still);
+  const [price, from] = source({ ...gun, at: null });
+  return t.gunBlocked(w.short, still, gun.source, from, gun.minLevel > db().fleaMinLevel ? gun.minLevel : null, price);
 }
 
 function render() {
+  drawSaved();
+  drawOpened();
   const { build, weapon: w } = last;
   $('weaponName').textContent = w.name;
-  $('weaponMeta').textContent = [CATEGORY[w.category] ?? w.category, `${build.weapon.fireRate} disparos por minuto`].join(', ');
+  $('weaponMeta').textContent = [t.category[w.category] ?? w.category, t.fireRate(build.weapon.fireRate)].join(', ');
   const img = $('weaponImage');
   if (img.dataset.id !== w.image) { img.dataset.id = w.image; img.style.visibility = ''; img.src = photo(w.image, '512'); }
 
   const s = build.stats, f = w.preset;
   const stock = build.fallback?.kind === 'factory';
-  const diff = (base, d = 0) => (stock ? 'de fábrica' : base == null ? '' : `de fábrica ${num(base, d)}`);
-  const real = (n) => Math.max(0, n); // el juego trata la ergo negativa como 0
+  const diff = (base, d = 0) => (stock ? t.factory : base == null ? '' : t.factoryValue(num(base, d)));
+  const real = (n) => Math.max(0, n); // the game treats negative ergo as 0
   const stat = (label, value, note) => h('div', {}, h('dt', {}, label), h('dd', {}, h('span', { className: 'big' }, value), h('small', {}, note)));
   const unpriced = build.price.unpriced.length;
-  const price = stock && !build.price.weapon ? 'Sin precio' : rub(build.price.total);
+  const price = stock && !build.price.weapon ? t.noPrice : rub(build.price.total);
   $('stats').replaceChildren(
-    stat('Ergonomía', num(real(s.ergo)), s.ergo < 0 ? `suma real ${signed(s.ergo)}` : diff(f && real(f.ergo), 1)),
-    stat('Recoil vertical', num(s.recoilV, 0), diff(f?.recoilV)),
-    stat('Precisión', num(s.moa, 2), `MOA${current().ammo ? ` con ${current().ammo}` : ''}, ${stock || f?.moa == null ? 'menos es mejor' : diff(f.moa, 2)}`),
-    stat('Precio', price, build.price.hasWeapon ? (stock ? 'ya tenés el arma' : `sólo las piezas${unpriced ? `, ${unpriced} sin precio` : ''}`) : stock ? 'arma completa' : unpriced ? `sin contar ${unpriced} sin precio` : 'arma y piezas'),
+    stat(t.ergonomics, num(real(s.ergo)), s.ergo < 0 ? t.trueSum(signed(s.ergo)) : diff(f && real(f.ergo), 1)),
+    stat(t.recoilV, num(s.recoilV, 0), diff(f?.recoilV)),
+    stat(t.accuracy, num(s.moa, 2), `${t.moaWith(current().ammo)}, ${stock || f?.moa == null ? t.less : diff(f.moa, 2)}`),
+    stat(t.price, price, build.price.hasWeapon ? (stock ? t.haveGun : [t.onlyParts, unpriced && t.withoutPrice(unpriced)].filter(Boolean).join(', ')) : stock ? t.wholeGun : unpriced ? t.notCounting(unpriced) : t.gunAndParts),
   );
   $('miniName').textContent = w.short;
-  $('miniStats').replaceChildren(...[`${num(real(s.ergo))} ergo`, `${num(s.recoilV, 0)} recoil`, `${num(s.moa, 2)} MOA`, price].map((t) => h('span', {}, t)));
+  $('miniStats').replaceChildren(...[`${num(real(s.ergo))} ergo`, `${num(s.recoilV, 0)} recoil`, `${num(s.moa, 2)} MOA`, price].map((text) => h('span', {}, text)));
   const mag = build.parts.find((p) => p.capacity && p.load != null), times = (x) => `${signed(Math.round((x - 1) * 1000) / 10) || '0'}%`;
   $('allStats').replaceChildren(
-    stat('Recoil horizontal', num(s.recoilH, 0), diff(f?.recoilH)),
-    stat('Peso', `${num(s.weight, 2)} kg`, 'sin balas'),
-    stat('Desgaste', `×${num(s.burn, 2)}`, 'menos es mejor'),
-    stat('Calor', `×${num(s.heat, 2)}`, 'menos es mejor'),
-    stat('Enfriamiento', `×${num(s.cooling, 2)}`, 'más es mejor'),
-    ...(mag ? [stat('Tiempo de carga', times(mag.load), 'del cargador, menos es mejor'), stat('Tiempo de revisión', times(mag.check), 'del cargador, menos es mejor'), stat('Fallas', `${num(mag.jam * 100, 1)}%`, 'del cargador, menos es mejor')] : []));
+    stat(t.recoilH, num(s.recoilH, 0), diff(f?.recoilH)),
+    stat(t.weight, `${num(s.weight, 2)} kg`, t.noAmmo),
+    stat(t.wear, `×${num(s.burn, 2)}`, t.less),
+    stat(t.heat, `×${num(s.heat, 2)}`, t.less),
+    stat(t.cooling, `×${num(s.cooling, 2)}`, t.more),
+    ...(mag ? [stat(t.loadTime, times(mag.load), t.magLess), stat(t.checkTime, times(mag.check), t.magLess), stat(t.jams, `${num(mag.jam * 100, 1)}%`, t.magLess)] : []));
 
-  // Lo que se mira, en este orden, cuando dos builds dan la misma ergo y el mismo recoil.
-  $('secondary').textContent = stock ? '' : 'Si dos builds dan la misma ergo y el mismo recoil, gana la de menor MOA. Después cuentan el desgaste, el calor, el enfriamiento, el cargador (carga, revisión y fallas), el peso y el precio.';
-  const notes = [notice, ...build.warnings].filter(Boolean);
-  if (state.ergoCap && s.ergo > 100) notes.push('La ergonomía pasa de 100; lo que sobra no se tuvo en cuenta para elegir la build.');
+  // What is looked at, in this order, when two builds give the same ergo and the same recoil.
+  $('secondary').textContent = stock ? '' : t.tieBreak;
+  const notes = [notice?.(), ...build.warnings.map(told)].filter(Boolean);
+  if (state.ergoCap && s.ergo > 100) notes.push(t.overCap);
   const swaps = [build.price.hasWeapon ? null : build.price.weapon, ...build.parts.map((p) => p.offer)].filter((o) => o?.source === 'barter');
-  if (swaps.length) notes.push(`${swaps.length === 1 ? 'Hay un trueque' : `Hay ${swaps.length} trueques`}: el precio es lo que cuestan las cosas que piden${swaps.some((o) => o.guess) ? '. Las que no se compran, como las monedas GP y las chapas, van a su valor base en el juego' : ''}.`);
-  // Sin ofertas en las 24 h previas a la descarga, tarkov.dev repite lo del último chequeo.
+  if (swaps.length) notes.push(t.barterNote(swaps.length, swaps.some((o) => o.guess)));
+  // With no offers in the 24 h before the download, tarkov.dev repeats those of the last check.
   const old = [build.price.weapon, ...build.parts.map((p) => p.offer)].filter((o) => o?.at && Date.parse(db().fetchedAt) - o.at > 864e5).length;
-  if (old) notes.push(`${old === 1 ? 'Un precio del mercado es' : `${old} precios del mercado son`} de hace más de un día: no hubo ofertas más nuevas al bajar los datos.`);
+  if (old) notes.push(t.oldPrices(old));
   $('notes').textContent = notes.join('\n');
 
-  $('partsTitle').textContent = `Piezas (${build.parts.length})`;
+  $('partsTitle').textContent = t.partsTab(build.parts.length);
   const changes = changesFor(build), fresh = new Set(changes?.buy);
   drawChanges(build, changes);
   const mounts = mountsOf(build.parts);
@@ -215,82 +227,82 @@ function drawView() {
   if (state.view === 'curve') drawCurve();
 }
 
-/** El gráfico se calcula recién al abrir su pestaña. No depende del objetivo ni de los límites, así que se reusa al cambiarlos. */
+/** The chart is computed only when its tab is opened. It does not depend on the goal or the limits, so it is reused when they change. */
 let curves = { key: null, value: null };
 async function drawCurve() {
   const mine = last, { build, weapon: w } = mine, opts = { ...mine.opts, mode: 'balanced', weight: 0.5, minErgo: null, maxRecoil: null }, key = JSON.stringify([w.id, state.gameMode, opts]);
   if (curves.key !== key) {
     const asked = curves = { key, value: null };
-    api('frontier', opts).then((r) => { asked.value = r; }, (e) => { asked.value = { points: [], error: e.message }; }).then(() => { if (asked === curves && last && state.view === 'curve') drawCurve(); });
+    api('frontier', opts).then((r) => { asked.value = r; }, (e) => { asked.value = { points: [], error: e }; }).then(() => { if (asked === curves && last && state.view === 'curve') drawCurve(); });
   }
   const curve = mine.curve = curves.value;
   $('curveBox').hidden = !curve?.points.length;
-  $('curveNote').textContent = !curve ? 'Calculando el gráfico…' : curve.error ?? (curve.points.length ? 'Cada punto es la build con menos recoil para ese nivel de ergonomía, con lo que pediste. Más abajo y más a la derecha es mejor.' : 'Con estas opciones no hay builds para comparar.');
+  $('curveNote').textContent = !curve ? t.curveBusy : curve.error ? told(curve.error.said ?? '') : curve.points.length ? t.curveNote : t.curveEmpty;
   if (!curve?.points.length) return;
   const s = build.stats, f = w.preset;
   drawChart($('chart'), { points: curve.points, current: { ergo: s.usefulErgo, recoilV: s.recoilV }, factory: f && { ...f, ergo: Math.max(0, f.ergo) }, ...mine.limits });
-  $('chartTable').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...['Ergonomía', 'Recoil vertical', 'Recoil horizontal'].map((t) => h('th', { scope: 'col' }, t)))),
+  $('chartTable').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...[t.ergonomics, t.recoilV, t.recoilH].map((text) => h('th', { scope: 'col' }, text)))),
     h('tbody', {}, ...curve.points.map((p) => h('tr', {}, h('td', {}, num(p.ergo)), h('td', {}, num(p.recoilV, 0)), h('td', {}, num(p.recoilH, 0)))))));
 }
 
-/** Las piezas en el orden en que se ponen, para ir copiándolas en el juego. */
+/** The parts in the order they are installed, to copy them in the game. */
 function drawBench() {
   const { build, weapon: w } = last, { parts } = build;
   $('showEmpty').checked = state.showEmpty;
 
   const paths = pathsOf(parts), owned = state.owned[w.id], stock = build.fallback?.kind === 'factory';
-  // Lo que ya está en tu arma, en el mismo lugar, no hay que ponerlo.
+  // What is already on your weapon, in the same place, does not have to be installed.
   const mine = new Set(stock ? paths : owned ? pathsOf(owned.parts) : []), placed = new Set(state.placed[w.id]);
   const done = (i) => mine.has(paths[i]) || placed.has(paths[i]);
   const plan = steps(build.weapon, parts, state.showEmpty), number = new Map(plan.order.map((i, n) => [i, n + 1]));
-  const where = (t) => slotName(t.slot) + (t.of > 1 ? ` ${t.nth} de ${t.of}` : '');
+  const where = (at) => slotName(at.slot) + (at.of > 1 ? t.nth(at.nth, at.of) : '');
   const next = plan.order.find((i) => !done(i)) ?? null, count = parts.filter((_, i) => done(i)).length;
 
-  const tell = (t) => {
-    const p = parts[t.index], [price, from] = source(p.offer);
-    const label = done(t.index) ? (mine.has(paths[t.index]) ? 'Ya la tenés: ' : 'Puesta: ') : t.index === next ? 'Sigue: ' : '';
-    $('benchText').replaceChildren(h('b', {}, `${label}${number.get(t.index)}. ${p.name}`),
-      h('small', {}, `${where(t)} de ${t.owner < 0 ? w.short : parts[t.owner].name}. ${price}, ${from}. ${count} de ${parts.length} puestas.`));
+  const tell = (at) => {
+    const p = parts[at.index], [price, from] = source(p.offer);
+    const label = done(at.index) ? (mine.has(paths[at.index]) ? t.benchHave : t.benchDone) : at.index === next ? t.benchNext : '';
+    $('benchText').replaceChildren(h('b', {}, `${label}${number.get(at.index)}. ${p.name}`),
+      h('small', {}, t.benchDetail(where(at), at.owner < 0 ? w.short : parts[at.owner].name, price, from, count, parts.length)));
   };
   const rest = () => {
-    if (next !== null) return tell(plan.steps.flat().flatMap((g) => g.tiles).find((t) => t.index === next));
-    $('benchText').replaceChildren(h('b', {}, stock ? 'Es el arma de fábrica: viene armada así.' : 'Están todas puestas.'), h('small', {}, stock || owned ? '' : 'Si la vas a seguir modificando, marcá "Ya tengo esta build".'));
+    if (next !== null) return tell(plan.steps.flat().flatMap((g) => g.tiles).find((at) => at.index === next));
+    $('benchText').replaceChildren(h('b', {}, stock ? t.benchFactory : t.benchAll), h('small', {}, stock || owned ? '' : t.benchOwn));
   };
 
-  const slotIcons = (t) => { const { names, files } = iconsFor(t.kind, t.accepts); return h('span', { className: 'icons', 'aria-hidden': 'true', title: names.length ? `Acá entra: ${names.join(', ')}` : '' }, ...files.map((f) => h('img', { src: `/slots/${f}.png`, alt: '' }))); };
+  const fits = (at) => { const names = fitsIn(at.kind, at.accepts); return names.length ? t.fits(names.join(', ')) : ''; };
 
   const nodes = new Map(), boxes = new Map();
-  const tile = (t) => {
-    const place = h('span', { className: 'where' }, where(t));
-    if (t.index === null) return h('div', { className: 'tile none' }, slotIcons(t), h('span', { className: 'thumb' }, h('b', {}, 'VACÍO')), place);
-    const p = parts[t.index], got = done(t.index);
-    const node = h('button', { type: 'button', className: `tile${got ? ' done' : ''}${t.index === next ? ' next' : ''}`, 'aria-pressed': String(got), 'aria-label': `${number.get(t.index)}. ${p.name}, en ${where(t)}` },
-      slotIcons(t), partImage(p, '512'), place, h('i', {}, got ? '✓' : number.get(t.index)));
-    // Al pasar por una pieza se marcan la que la sostiene y las que van sobre ella.
-    const point = (on) => { for (const n of [node, nodes.get(t.owner), boxes.get(t.index)]) n?.classList.toggle('hot', on); if (on) tell(t); else rest(); };
+  const tile = (at) => {
+    const place = h('span', { className: 'where' }, where(at));
+    if (at.index === null) return h('div', { className: 'tile none', title: fits(at) }, h('span', { className: 'thumb' }, h('b', {}, t.empty)), place);
+    const p = parts[at.index], got = done(at.index);
+    const node = h('button', { type: 'button', className: `tile${got ? ' done' : ''}${at.index === next ? ' next' : ''}`, title: fits(at), 'aria-pressed': String(got), 'aria-label': t.tileLabel(number.get(at.index), p.name, where(at)) },
+      partImage(p, '512'), place, h('i', {}, got ? '✓' : number.get(at.index)));
+    // Hovering a part highlights the one that holds it and the ones that go on it.
+    const point = (on) => { for (const n of [node, nodes.get(at.owner), boxes.get(at.index)]) n?.classList.toggle('hot', on); if (on) tell(at); else rest(); };
     for (const [e, on] of [['mouseenter', true], ['mouseleave', false], ['focus', true], ['blur', false]]) node.addEventListener(e, () => point(on));
     node.addEventListener('click', () => {
-      if (mine.has(paths[t.index])) return;
-      if (placed.has(paths[t.index])) placed.delete(paths[t.index]); else placed.add(paths[t.index]);
+      if (mine.has(paths[at.index])) return;
+      if (placed.has(paths[at.index])) placed.delete(paths[at.index]); else placed.add(paths[at.index]);
       state.placed[w.id] = [...placed];
       keep(); drawBench();
-      document.querySelector(`#benchSteps [data-index="${t.index}"]`)?.focus({ preventScroll: true });
+      document.querySelector(`#benchSteps [data-index="${at.index}"]`)?.focus({ preventScroll: true });
     });
-    node.dataset.index = t.index;
-    nodes.set(t.index, node);
+    node.dataset.index = at.index;
+    nodes.set(at.index, node);
     return node;
   };
   const group = ({ owner, tiles }) => {
-    const box = h('div', { className: 'group' }, owner < 0 ? null : h('p', { title: parts[owner].name }, 'Sobre ', h('b', {}, `${number.get(owner)}. ${parts[owner].short}`)), h('div', { className: 'tiles' }, ...tiles.map(tile)));
+    const box = h('div', { className: 'group' }, owner < 0 ? null : h('p', { title: parts[owner].name }, t.on, h('b', {}, `${number.get(owner)}. ${parts[owner].short}`)), h('div', { className: 'tiles' }, ...tiles.map(tile)));
     boxes.set(owner, box);
     return box;
   };
-  $('benchSteps').replaceChildren(...plan.steps.map((groups, i) => h('li', {}, h('h4', {}, `Paso ${i + 1}`, h('small', {}, i ? `Van sobre piezas del paso ${i}` : 'Van directo en el arma')), h('div', { className: 'groups' }, ...groups.map(group)))));
+  $('benchSteps').replaceChildren(...plan.steps.map((groups, i) => h('li', {}, h('h4', {}, t.step(i + 1), h('small', {}, i ? t.stepOnto(i) : t.stepGun)), h('div', { className: 'groups' }, ...groups.map(group)))));
   $('benchReset').hidden = ![...placed].some((x) => paths.includes(x));
   rest();
 }
 
-/** Todo lo que hace falta para repetir lo que se está viendo. */
+/** Everything needed to reproduce what is on screen. */
 function pageState() {
   const seen = (id) => ($(id).closest('[hidden]') ? null : $(id).innerText.trim() || null);
   return {
@@ -301,65 +313,121 @@ function pageState() {
   };
 }
 
-/** Sin servidor no hay a dónde mandarlo: queda en un archivo para que lo pase quien lo escribió. */
+/** Without a server there is nowhere to send it: it goes to a file for whoever wrote it to pass on. */
 function saveReport() {
-  const text = $('reportText').value.trim(), say = (t, error = false) => { $('reportStatus').textContent = t; $('reportStatus').classList.toggle('error', error); };
-  if (!text) { say('Escribí qué viste mal.', true); $('reportText').focus(); return; }
+  const text = $('reportText').value.trim(), say = (line, error = false) => { $('reportStatus').textContent = line; $('reportStatus').classList.toggle('error', error); };
+  if (!text) { say(t.reportEmpty, true); $('reportText').focus(); return; }
   const at = new Date().toISOString(), name = `sommelier-${at.slice(0, 19).replace(/[:T]/g, '-')}.json`;
   const url = URL.createObjectURL(new Blob([JSON.stringify({ at, message: text, page: pageState() }, null, 2)], { type: 'application/json' }));
   h('a', { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  say(`Se descargó como ${name}.`);
+  say(t.reportSaved(name));
   $('reportText').value = '';
-  $('reportClose').textContent = 'Cerrar';
+  $('reportClose').textContent = t.close;
 }
 
-// Historial: entra la build que quedó a la vista un rato, no cada paso intermedio al mover el control.
-const SEEN_AFTER = 4000, HISTORY = 100;
-let remembering;
+// Builds saved with the button: the parts are kept, to open that very one, and what was requested.
 const ASKED = ['gameMode', 'weapon', 'mode', 'weight', 'minErgo', 'maxRecoil', 'maxMoa', 'optic', 'sightType', 'suppressor', 'capacity', 'magazine', 'tactical', 'fleaPrice', 'budget', 'pricedOnly', 'limited', 'flea', 'quests', 'barters', 'ergoCap', 'mountsNeedScope', 'opticOnTop', 'secondSight', 'pinned'];
-function remember(mine) {
-  if (mine !== last) return;
-  const { build, weapon: w } = mine, { stats: s } = build, key = JSON.stringify([w.id, state.gameMode, build.parts.map((p) => p.id).sort()]);
-  const entry = { key, at: Date.now(), ergo: s.ergo, recoilV: s.recoilV, moa: s.moa, price: build.price.total, parts: build.parts.length, asked: structuredClone({ ...Object.fromEntries(ASKED.map((k) => [k, state[k]])), vetoes: here() }) };
-  past.change((list) => [entry, ...list.filter((x) => x.key !== key)].slice(0, HISTORY)); // si no entra en el navegador, se pierde sólo el historial
-  if ($('historyDialog').open) drawHistory();
+let savedNow = null; // the one just saved: a note below says how long it stays
+const savedKey = ({ build, weapon: w }) => JSON.stringify([w.id, state.gameMode, build.parts.map((p) => p.id).sort()]);
+const savedWeapon = (x) => meta.modes[x.asked.gameMode]?.weapons.find((w) => w.id === x.asked.weapon);
+const savedList = () => past.get().filter(savedWeapon);
+function toggleSaved() {
+  const key = savedKey(last), { build } = last, { stats: s } = build, was = past.get().some((x) => x.key === key);
+  const entry = { key, at: Date.now(), ergo: s.ergo, recoilV: s.recoilV, moa: s.moa, price: build.price.total, parts: build.parts.length, pieces: build.parts.map(({ id, parent, slot }) => ({ id, parent, slot })), asked: structuredClone({ ...Object.fromEntries(ASKED.map((k) => [k, state[k]])), vetoes: here() }) };
+  const kept = past.change((list) => [...(was ? [] : [entry]), ...list.filter((x) => x.key !== key)]);
+  savedNow = was ? null : { key, kept };
+  drawSaved();
+}
+/** The button, its note and how many there are. */
+function drawSaved() {
+  const n = savedList().length;
+  $('savedCount').textContent = n ? t.savedCount(n) : '';
+  if (!last) return;
+  const key = savedKey(last), on = past.get().some((x) => x.key === key), just = on && savedNow?.key === key;
+  $('save').hidden = last.build.fallback?.kind === 'factory';
+  $('save').textContent = on ? t.saved : t.save;
+  $('save').title = on ? t.unsave : '';
+  $('share').hidden = $('save').hidden;
+  $('share').title = t.shareNote;
+  $('save').setAttribute('aria-pressed', String(on));
+  $('savedNote').hidden = !just;
+  $('savedNote').textContent = just ? (savedNow.kept ? t.savedNote : t.savedFailed) : '';
+  $('savedNote').classList.toggle('error', just && !savedNow.kept);
 }
 function drawHistory() {
-  const known = past.get().map((x) => ({ x, w: meta.modes[x.asked.gameMode]?.weapons.find((w) => w.id === x.asked.weapon) })).filter(({ w }) => w);
+  const known = savedList();
   $('historyEmpty').hidden = known.length > 0;
   $('historyClear').hidden = !known.length;
-  $('historyList').replaceChildren(...known.map(({ x, w }) => h('li', {}, partImage({ id: w.image, short: w.short }, '512'),
-    h('div', {}, h('strong', {}, w.name), h('span', {}, [`${num(Math.max(0, x.ergo))} ergo`, `${num(x.recoilV, 0)} recoil`, `${num(x.moa, 2)} MOA`, rub(x.price)].join(', ')), h('small', {}, `${x.asked.gameMode === 'pve' ? 'PvE' : 'PvP'}, ${x.parts} piezas, ${ago(x.at)}`)),
-    h('button', { type: 'button', className: 'main', 'aria-label': `Abrir la ${w.short}`, onclick: () => reopen(x) }, 'Abrir'),
-    h('button', { type: 'button', 'aria-label': `Quitar la ${w.short} del historial`, onclick: () => { past.change((l) => l.filter((y) => y.key !== x.key)); drawHistory(); } }, 'Quitar'))));
+  $('historyClear').classList.remove('sure');
+  $('historyClear').textContent = t.clearAll;
+  $('historyList').replaceChildren(...known.map((x) => { const w = savedWeapon(x); return h('li', {}, partImage({ id: w.image, short: w.short }, '512'),
+    h('div', {}, h('strong', {}, w.name), h('span', {}, [`${num(Math.max(0, x.ergo))} ergo`, `${num(x.recoilV, 0)} recoil`, `${num(x.moa, 2)} MOA`, rub(x.price)].join(', ')), h('small', {}, [t.historyFacts(x.asked.gameMode === 'pve' ? 'PvE' : 'PvP', x.parts, ago(x.at)), !x.pieces && t.savedOnItsOwn].filter(Boolean).join(', '))),
+    h('button', { type: 'button', className: 'main', 'aria-label': t.openGun(w.short), onclick: () => reopen(x) }, t.open),
+    h('button', { type: 'button', 'aria-label': t.removeGun(w.short), onclick: () => { past.change((l) => l.filter((y) => y.key !== x.key)); drawHistory(); drawSaved(); } }, t.remove)); }));
 }
-/** Vuelve a pedir lo mismo. Con precios nuevos puede salir otra build. */
-function reopen({ asked: { vetoes, ...asked } }) {
+/** What was requested when a saved one was opened: if it changes, the best one is searched again. What only affects the price does not count. */
+const openedKey = () => { const { hasWeapon: _, fleaPrice: __, ...rest } = options(); return JSON.stringify([state.weapon, state.gameMode, rest]); };
+/** Goes back to what was requested, with the same parts. The ones that used to save themselves do not have them: they are computed again. */
+function reopen({ at, pieces, asked: { vetoes, ...asked } }) {
   base = null;
   Object.assign(state, structuredClone(asked));
   state.vetoes[state.weapon] = [...vetoes];
+  fit();
+  delete state.opened;
+  if (pieces) state.opened = { at, parts: pieces, key: openedKey() };
   $('historyDialog').close();
   changed();
   scrollTo({ top: 0 });
 }
+/** Opens the build in the address, if there is one, and cleans the address. Filters, bans and prices stay the visitor's. */
+function openLink() {
+  const link = readLink(location.hash);
+  if (!link) return false;
+  history.replaceState(null, '', location.pathname + location.search);
+  const known = !link.broken && meta.modes[link.gameMode]?.weapons.some((w) => w.id === link.weapon);
+  if (known) {
+    base = null;
+    if (link.weapon !== state.weapon) state.pinned = [];
+    Object.assign(state, { gameMode: link.gameMode, weapon: link.weapon });
+    fit();
+    state.opened = { shared: true, parts: link.parts, key: openedKey() };
+  }
+  changed();
+  if (!known) notice = () => t.brokenLink;
+  return true;
+}
+/** Says that this is a saved or shared build, and offers to look for the best one now. */
+function drawOpened() {
+  $('opened').hidden = !state.opened;
+  if (!state.opened) return;
+  const { shared, at } = state.opened;
+  $('opened').replaceChildren(h('h3', { id: 'openedTitle' }, shared ? t.sharedTitle : t.openedTitle(moment(at))), h('p', {}, shared ? t.sharedNote : t.openedNote), h('div', { className: 'tools' }, h('button', { type: 'button', onclick: async () => {
+    const parts = savedKey(last);
+    base = { filters: filters(), ...snapshot(last.build) };
+    delete state.opened;
+    keep();
+    await solve();
+    if (last && savedKey(last) === parts) { notice = () => (shared ? t.stillBestShared : t.stillBest); render(); }
+  } }, shared ? t.sharedBest : t.openedBest)));
+}
 
-/** "hace 3 h", "hace 6 días". */
+/** "3 h ago", "6 days ago". */
 function ago(time) {
   const minutes = Math.max(0, Math.round((Date.now() - time) / 60_000)), hours = Math.round(minutes / 60), days = Math.round(hours / 24);
-  return minutes < 1 ? 'recién' : minutes < 60 ? `hace ${minutes} min` : hours < 48 ? `hace ${hours} h` : `hace ${days} días`;
+  return minutes < 1 ? t.now : minutes < 60 ? t.minutes(minutes) : hours < 48 ? t.hours(hours) : t.days(days);
 }
 
 function source(offer) {
-  if (!offer) return ['Sin precio', 'trueque, misión o en raid'];
-  if (offer.source === 'included') return ['Incluida', 'viene con el arma'];
-  if (offer.source === 'flea') return [rub(offer.price), `${['Mercado', offer.minLevel > db().fleaMinLevel ? `nivel ${offer.minLevel}` : null, offer.at ? ago(offer.at) : null].filter(Boolean).join(', ')}`];
-  const t = db().traders.find((x) => x.id === offer.trader), who = `${t?.name ?? 'Comerciante'} ${offer.level}${offer.quest ? ', con misión' : ''}`;
-  if (offer.source === 'barter') return [`≈ ${rub(offer.price)}`, `trueque con ${who}: ${offer.needs.map((n) => `${n.count}\u00a0×\u00a0${n.name}${n.level ? ` (nivel ${n.level} o más)` : ''}`).join(' + ')}`];
+  if (!offer) return [t.noPrice, t.noOffer];
+  if (offer.source === 'included') return [t.included, t.withGun];
+  if (offer.source === 'flea') return [rub(offer.price), [t.market, offer.minLevel > db().fleaMinLevel ? t.level(offer.minLevel) : null, offer.at ? ago(offer.at) : null].filter(Boolean).join(', ')];
+  const who = `${db().traders.find((x) => x.id === offer.trader)?.name ?? t.trader} ${offer.level}${offer.quest ? t.withQuest : ''}`;
+  if (offer.source === 'barter') return [`≈ ${rub(offer.price)}`, t.barterWith(who, offer.needs.map((n) => `${n.count}\u00a0×\u00a0${n.name}${n.level ? t.orHigher(n.level) : ''}`).join(' + '))];
   return [rub(offer.price), who];
 }
 
-/** Una fila de la lista, con sus botones siempre a la vista. */
+/** A row of the list, with its buttons always in view. */
 function row({ image, name, tags = [], detail, effects = [], cost, from, depth, actions = [] }) {
   const li = h('li', {}, partImage(image), h('div', { className: 'what' }, name, ...tags, h('small', {}, detail)), h('div', { className: 'fx' }, ...effects), h('div', { className: 'cost' }, cost, h('small', {}, from)),
     h('div', { className: 'actions' }, ...actions));
@@ -367,78 +435,78 @@ function row({ image, name, tags = [], detail, effects = [], cost, from, depth, 
   return li;
 }
 
-// Chinche: que se quede. Cruz: afuera de esta build. Prohibido: nunca más.
+// Pin: it stays. Cross: out of this build. Forbidden: never again.
 const ACTION = { pinned: 'M9 3h6M10 3v6l-3 4v2h10v-2l-3-4V3M12 15v6', here: 'M6 6l12 12M18 6L6 18', always: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M5.7 5.7l12.6 12.6' };
 let tips = 0;
-/** Botón con dibujo; al pasar el mouse o llegar con el teclado, un cartel dice qué hace. */
+/** Button with an icon; on hover or keyboard focus, a tooltip says what it does. */
 function iconButton(kind, name, text, notes, props) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); path.setAttribute('d', ACTION[kind]);
   svg.append(path);
-  const tip = h('span', { className: 'actionTip', role: 'tooltip', id: `tip-${++tips}` }, h('b', {}, text), ...notes.map((t) => h('span', {}, t)));
+  const tip = h('span', { className: 'actionTip', role: 'tooltip', id: `tip-${++tips}` }, h('b', {}, text), ...notes.map((line) => h('span', {}, line)));
   return h('span', { className: 'action' }, h('button', { type: 'button', 'data-do': kind, 'aria-label': `${text}: ${name}`, 'aria-describedby': tip.id, ...props }, svg), tip);
 }
 
-/** El arma, primera en la lista por si hay que comprarla. */
+/** The weapon, first in the list in case it has to be bought. */
 function gunRow(build, w, stock) {
   const { weapon: offer, hasWeapon: mine } = build.price, [price, from] = source(offer), saved = Boolean(state.owned[w.id]);
-  const where = offer ? `${from}${offer.restricted ? ', fuera de tus filtros' : ''}` : 'no se vende', used = build.parts.filter((p) => p.offer?.source === 'included').length;
-  const detail = !offer?.built ? 'El arma sola, sin piezas' : stock ? 'El arma de fábrica, con todas sus piezas' : `El arma de fábrica, completa: trae ${offer.includes} piezas y esta build usa ${used || 'ninguna'}`;
-  // Algunos comerciantes la venden pelada por mucho menos.
-  const bare = offer?.bare && !mine && !stock ? `. ${source(offer.bare)[1]} la vende sin piezas a ${source(offer.bare)[0]}` : '';
-  return row({ image: { id: offer?.built || stock ? w.image : w.id, short: w.short, name: w.name }, name: w.name, detail: !offer && !stock ? 'El arma' : detail + bare,
-    cost: h('span', { className: mine ? 'good' : '' }, mine ? 'Ya la tenés' : price), from: mine ? (offer ? `no suma ${price}` : 'no se suma') : where, depth: 0,
-    actions: [h('button', { type: 'button', id: 'gunMine', disabled: saved, title: saved ? 'Guardaste esta build como tuya' : 'Saca su precio del total y del presupuesto', 'aria-pressed': String(mine), onclick: () => setHasWeapon(!mine) }, 'Ya la tengo')] });
+  const where = offer ? `${from}${offer.restricted ? t.outOfFilters : ''}` : t.notSold, used = build.parts.filter((p) => p.offer?.source === 'included').length;
+  const detail = !offer?.built ? t.bareGun : stock ? t.factoryGun : t.fullGun(offer.includes, used);
+  // Some traders sell it stripped for much less.
+  const bare = offer?.bare && !mine && !stock ? t.soldBare(source(offer.bare)[1], source(offer.bare)[0]) : '';
+  return row({ image: { id: offer?.built || stock ? w.image : w.id, short: w.short, name: w.name }, name: w.name, detail: !offer && !stock ? t.gun : detail + bare,
+    cost: h('span', { className: mine ? 'good' : '' }, mine ? t.owned : price), from: mine ? (offer ? t.notAdded(price) : t.noAdd) : where, depth: 0,
+    actions: [h('button', { type: 'button', id: 'gunMine', disabled: saved, title: saved ? t.savedBuild : t.skipGun, 'aria-pressed': String(mine), onclick: () => setHasWeapon(!mine) }, t.ownGun)] });
 }
 
-/** Montajes de los que cuelga una mira o un láser. `parts` viene en orden: cada pieza después de su dueña. */
+/** Mounts that hold a sight or a laser. `parts` comes in order: each part after its owner. */
 function mountsOf(parts) {
   const holds = new Map();
   parts.forEach((p, i) => {
-    const what = p.tags.includes('optic') ? 'la mira' : p.tags.includes('tactical') ? 'el láser o linterna' : null;
+    const what = p.tags.includes('optic') ? 'optic' : p.tags.includes('tactical') ? 'tactical' : null;
     if (!what) return;
     for (let j = i - 1, depth = p.depth; j >= 0; j--) if (parts[j].depth < depth) { depth = parts[j].depth; if (parts[j].category === 'Mount') holds.set(j, [...new Set([...(holds.get(j) ?? []), what])]); }
   });
   return holds;
 }
 
-/** "30 balas, tiempo de carga −5%, de revisión −10%, fallas 8%". Lo que es normal no se nombra. */
+/** "30 rounds, load time −5%, check time −10%, malfunctions 8%". What is normal is not mentioned. */
 function magazineFacts(p) {
-  const percent = (x) => Math.round((x - 1) * 1000) / 10, facts = [`${p.capacity} balas`];
-  if (percent(p.load)) facts.push(`tiempo de carga ${signed(percent(p.load), 1)}%`);
-  if (percent(p.check)) facts.push(`tiempo de revisión ${signed(percent(p.check), 1)}%`);
-  if (p.jam) facts.push(`fallas ${num(p.jam * 100, 1)}%`);
+  const percent = (x) => Math.round((x - 1) * 1000) / 10, facts = [t.rounds(p.capacity)];
+  if (percent(p.load)) facts.push(t.loadFact(signed(percent(p.load), 1)));
+  if (percent(p.check)) facts.push(t.checkFact(signed(percent(p.check), 1)));
+  if (p.jam) facts.push(t.jamFact(num(p.jam * 100, 1)));
   return facts.join(', ');
 }
 
 function part(p, holds, stock, fresh) {
   const [price, from] = source(p.offer);
-  // Lo que no cambia nada no se muestra.
+  // What changes nothing is not shown.
   const effect = (value, good, text) => (value ? h('div', { className: good ? 'good' : 'bad' }, text) : null);
   return row({ image: p, depth: Math.min(p.depth - 1, 4), cost: price, from, actions: stock ? [] : pieceActions(p),
-    name: p.wiki?.startsWith('https://') ? h('a', { href: p.wiki, target: '_blank', rel: 'noreferrer', title: p.nameEs }, p.name) : p.name,
-    tags: [fresh ? h('span', { className: 'new' }, 'nueva') : null],
-    detail: slotName(p.slot) + (p.capacity ? `, ${p.load == null ? `${p.capacity} balas` : magazineFacts(p)}` : p.zoom ? `, ${zoomLabel(p.zoom)}` : p.functions?.length ? `, ${tacticalFacts(p).toLowerCase().replaceAll(' ir', ' IR')}` : holds ? `, necesaria para ${holds.join(' y ')}` : ''),
+    name: p.wiki?.startsWith('https://') ? h('a', { href: p.wiki, target: '_blank', rel: 'noreferrer', title: lang === 'es' ? p.nameEs : '' }, p.name) : p.name,
+    tags: [fresh ? h('span', { className: 'new' }, t.fresh) : null],
+    detail: [slotName(p.slot), p.capacity ? (p.load == null ? t.rounds(p.capacity) : magazineFacts(p)) : p.zoom ? zoomLabel(p.zoom) : p.functions?.length ? functionText(p) : holds ? t.neededFor(joined(holds.map((what) => t.holds[what]))) : null].filter(Boolean).join(', '),
     effects: [effect(p.ergo, p.ergo > 0, `${signed(p.ergo, 2)} ergo`), effect(p.recoil, p.recoil < 0, `${signed(p.recoil * 100, 2)}% recoil`)] });
 }
 
-/** Lo que se puede hacer con una pieza. Si es la única opción, los de sacarla quedan apagados y dicen por qué. */
+/** What can be done with a part. If it is the only option, the buttons that remove it are off and say why. */
 function pieceActions(p) {
   const lock = last.locked?.[p.id], others = colors(p.id).length - 1, pinned = state.pinned.includes(p.id);
-  const also = others ? [`También saca la misma pieza en ${others > 1 ? `sus otros ${others} colores` : 'su otro color'}.`] : [];
-  const out = (kind, text, note) => (lock ? iconButton(kind, p.name, 'No se puede sacar: es la única opción', [...whyOnly(lock), ...(others ? ['Sus otros colores no cuentan: se vetan todos juntos.'] : [])], { 'aria-disabled': 'true' })
+  const also = others ? [t.alsoColors(others)] : [];
+  const out = (kind, text, note) => (lock ? iconButton(kind, p.name, t.onlyOption, [...whyOnly(lock), ...(others ? [t.colorsTogether] : [])], { 'aria-disabled': 'true' })
     : iconButton(kind, p.name, text, [note, ...also], { onclick: () => veto(p.id, kind) }));
-  return [iconButton('pinned', p.name, pinned ? 'Dejar de usarla siempre' : 'Usarla siempre', [pinned ? 'La build vuelve a elegir libremente.' : 'En esta arma, aunque cambies lo demás.'], { 'aria-pressed': String(pinned), onclick: () => toggle('pinned', p.id) }),
-    out('here', 'No usarla en esta build', 'Las otras armas siguen igual.'), out('always', 'No usarla nunca', 'En todas las armas, y queda guardado.')];
+  return [iconButton('pinned', p.name, pinned ? t.unpin : t.pin, [pinned ? t.unpinNote : t.pinNote], { 'aria-pressed': String(pinned), onclick: () => toggle('pinned', p.id) }),
+    out('here', t.banHere, t.banHereNote), out('always', t.banAlways, t.banAlwaysNote)];
 }
 
-// --- Qué cambiar respecto del arma que ya tenés ---
-// `base` es la build de antes del primer veto o fijado. Vale mientras no cambien los demás
-// filtros; si el usuario marcó "Ya tengo esta build", se compara siempre contra esa.
+// --- What to change on the weapon you already have ---
+// `base` is the build before the first ban or pin. It holds while the other filters
+// do not change; if the user ticked "I own this build", it is always compared with that one.
 let base = null;
 const filters = () => { const { banned, pinned, ...rest } = options(); return JSON.stringify([state.weapon, state.gameMode, rest]); };
 
-/** Apenas se ve la build, averigua qué piezas son la única opción: esas no se pueden vetar. */
+/** As soon as the build is on screen, finds out which parts are the only option: those cannot be banned. */
 async function findLocks(mine, opts) {
   const locks = await api('locks', opts, { pieces: [...new Set(mine.build.parts.map((p) => p.id))] }).catch(() => ({}));
   if (mine !== last) return locks;
@@ -456,61 +524,49 @@ function markLocks() {
   });
 }
 
-/** Cómo se llama en la app cada filtro que puede dejar una sola opción. */
+/** What the app calls each filter that can leave a single option. */
 const FILTER = {
-  flea: () => 'el mercado (flea) está apagado',
-  level: () => `tu nivel de personaje (${state.levels[state.gameMode]}) para el mercado`,
-  traders: () => 'el nivel de tus comerciantes',
-  quests: () => 'las ofertas que piden misión están apagadas',
-  barters: () => 'los trueques no están incluidos',
-  pricedOnly: () => '"Sólo piezas con precio" está marcado',
-  budget: () => `el presupuesto de ${rub(state.budget)}`,
-  minErgo: () => `el mínimo de ${num(state.minErgo)} de ergo`,
-  maxRecoil: () => `el máximo de ${num(state.maxRecoil)} de recoil`,
-  maxMoa: () => `el máximo de ${num(state.maxMoa, 2)} MOA`,
-  banned: () => 'las otras piezas que vetaste',
-  pinned: () => 'las piezas que fijaste',
-  optic: () => (state.optic === 'magnified' ? 'mira con aumento' : state.optic.startsWith('zoom:') ? `mira de ${zoomLabel(state.optic.slice(5).split('-').map(Number))}` : `la mira ${db().sights.find((s) => s.id === state.optic)?.short ?? 'elegida'}`),
-  sightType: () => `mira de tipo ${TYPES[state.sightType].toLowerCase()}`,
-  sight: () => 'que lleve mira',
-  second: () => 'el punto rojo como segunda mira',
-  mountsNeedScope: () => 'que los montajes de mira con aumento lleven una',
-  capacity: () => `cargador de ${capacity()} balas`,
-  magazine: () => 'que tenga el cargador puesto',
-  suppressor: () => (state.suppressor === 'yes' ? 'que lleve silenciador' : 'que no lleve silenciador'),
-  tactical: () => (state.tactical === 'any' || state.tactical === 'has:' ? 'láser o linterna' : tacticalText(state.tactical)),
+  level: (f) => f.level(fleaStep() ?? state.levels[state.gameMode]),
+  budget: (f) => f.budget(rub(state.budget)),
+  minErgo: (f) => f.minErgo(num(state.minErgo)),
+  maxRecoil: (f) => f.maxRecoil(num(state.maxRecoil)),
+  maxMoa: (f) => f.maxMoa(num(state.maxMoa, 2)),
+  optic: (f) => (state.optic === 'magnified' ? f.magnified : state.optic.startsWith('zoom:') ? f.zoom(zoomLabel(state.optic.slice(5).split('-').map(Number))) : f.sightNamed(db().sights.find((s) => s.id === state.optic)?.short)),
+  sightType: (f) => f.sightType(t.sightTypes[state.sightType].toLowerCase()),
+  capacity: (f) => f.capacity(capacity()),
+  suppressor: (f) => (state.suppressor === 'yes' ? f.suppressed : f.unsuppressed),
+  tactical: (f) => (state.tactical === 'any' || state.tactical === 'has:' ? f.tactical : tacticalText(state.tactical)),
 };
-const joined = (list, last = 'y') => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} ${last} ${list.at(-1)}`);
+const joined = (list, last = t.and) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} ${last} ${list.at(-1)}`);
 
-/** Por qué una pieza no se puede vetar, en una o dos frases. */
+/** Why a part cannot be banned, in one or two sentences. */
 function whyOnly({ access, wanted, together }) {
-  const name = (id) => FILTER[id](), out = [];
+  const name = (id) => FILTER[id]?.(t.filter) ?? t.filter[id], out = [];
   if (access.length) {
-    out.push(`${access.length > 1 ? 'Los filtros que la dejan sola' : 'El filtro que la deja sola'}: ${joined(access.map((a) => name(a.id)))}.`);
+    out.push(t.whyFilters(joined(access.map((a) => name(a.id))), access.length > 1));
     const shown = access.find((a) => a.example);
-    if (shown) { const [price, from] = source(shown.example.offer); out.push(`${access.length > 1 ? `Cambiando ${shown === access[0] ? 'el primero' : 'uno'}` : 'Si lo cambiás'}, podrías usar ${shown.example.name} (${price}, ${from}).`); }
-  } else if (together.length) out.push(`Para tener otra opción hay que cambiar varios filtros a la vez: ${joined(together.map(name))}.`);
-  else if (wanted.length) out.push('En el juego no hay otra pieza que sirva para lo que pedís en esta arma.');
-  else out.push('Esta arma la necesita y en el juego no existe otra que la reemplace.');
-  if (wanted.length) out.push(`${access.length || together.length ? 'También habría otras' : 'Habría otras'} si dejás de pedir ${joined(wanted.map(name), 'o')}.`);
+    if (shown) { const [price, from] = source(shown.example.offer); out.push(t.whyExample(access.length < 2 ? 'only' : shown === access[0] ? 'first' : 'one', shown.example.name, price, from)); }
+  } else if (together.length) out.push(t.whyTogether(joined(together.map(name))));
+  else out.push(wanted.length ? t.whyNothing : t.whyNeeded);
+  if (wanted.length) out.push(t.whyWanted(joined(wanted.map(name), t.or), access.length + together.length > 0));
   return out;
 }
 
-/** ¿El objetivo sigue siendo el de la build que ya tenés? Si no, lo que se busca es otra arma. */
+/** Is the goal still that of the build you already have? If not, what you want is another weapon. */
 const sameGoal = () => { const o = state.owned[state.weapon]; return Boolean(o) && o.mode === state.mode && (o.mode !== 'balanced' || o.weight === state.weight / 100); };
 const changesLeast = () => sameGoal() && !state.owned[state.weapon].whole;
 
-/** Qué se ganaría rehaciendo el arma entera, o null si no mejora nada. */
+/** What would be gained by redoing the whole weapon, or null if nothing improves. */
 function gain(build, c) {
   const { full } = last;
   if (!full) return null;
   const ergo = full.stats.usefulErgo - build.stats.usefulErgo, recoil = Math.round(full.stats.recoilV) - Math.round(build.stats.recoilV);
   if (Math.abs(ergo) < 0.05 && !recoil) return null;
   const { buy } = compare(c.from.parts, full.parts), more = buy.length - c.buy.length;
-  return `Si la rehacés entera: ${delta(ergo, recoil)}, ${more > 0 ? `con ${more} ${more === 1 ? 'pieza nueva' : 'piezas nuevas'} más` : 'con las mismas piezas nuevas'} y ${rub(spend(buy))} de compra en total.`;
+  return t.rebuild(delta(ergo, recoil), more, rub(spend(buy)));
 }
-/** "+11 ergo y el mismo recoil vertical". */
-const delta = (ergo, recoil) => `${Math.abs(ergo) < 0.05 ? 'la misma ergo' : `${signed(ergo)} ergo`} y ${Math.round(recoil) ? `${signed(recoil, 0)} recoil vertical` : 'el mismo recoil vertical'}`;
+/** "+11 ergo and the same vertical recoil". */
+const delta = (ergo, recoil) => t.delta(Math.abs(ergo) < 0.05 ? null : signed(ergo), Math.round(recoil) ? signed(recoil, 0) : null);
 const spend = (parts) => parts.reduce((sum, p) => sum + (p.offer?.price ?? 0), 0);
 
 function changesFor(build) {
@@ -526,53 +582,51 @@ function drawChanges(build, c) {
   $('own').hidden = build.fallback?.kind === 'factory' || Boolean(c?.owned && !total);
   if (box.hidden) return;
   const names = new Map([...c.from.parts, ...build.parts].map((p) => [p.id, p.name]));
-  const where = (p) => `${slotName(p.slot)} de ${names.get(p.parent) ?? 'el arma'}`.replace(' de el ', ' del ');
+  const where = (p) => t.placeOn(slotName(p.slot), names.get(p.parent));
   const own = (it) => { state.owned[state.weapon] = it; base = null; changed(); };
   const rebuild = (whole) => { state.owned[state.weapon].whole = whole; changed(); };
   const better = c.owned ? gain(build, c) : null;
-  const other = better ? [h('p', { className: 'better' }, better, ' ', h('button', { type: 'button', onclick: () => rebuild(true) }, 'Ver la build entera'))] : [];
-  const forget = h('button', { type: 'button', onclick: () => own(undefined) }, 'Olvidar mi build');
-  if (!total) { box.replaceChildren(h('h3', { id: 'changesTitle' }, 'Es la build que ya tenés'), h('p', {}, 'Si vetás una pieza o cambiás un filtro, te digo qué cambiarle tocando lo menos posible.'), ...other, h('div', { className: 'tools' }, forget)); return; }
-  const line = (verb, name, note) => h('span', { className: verb === 'Sacá' ? 'out' : 'in' }, h('b', {}, verb), ` ${name} `, note ? h('small', {}, note) : null);
+  const other = better ? [h('p', { className: 'better' }, better, ' ', h('button', { type: 'button', onclick: () => rebuild(true) }, t.seeWhole))] : [];
+  const forget = h('button', { type: 'button', onclick: () => own(undefined) }, t.forget);
+  if (!total) { box.replaceChildren(h('h3', { id: 'changesTitle' }, t.sameBuild), h('p', {}, t.sameBuildNote), ...other, h('div', { className: 'tools' }, forget)); return; }
+  const line = (verb, name, note) => h('span', { className: verb === 'out' ? 'out' : 'in' }, h('b', {}, t.verb[verb]), ` ${name} `, note ? h('small', {}, note) : null);
   const gone = allVetoes().flatMap(colors), vetoed = (id) => gone.includes(id);
-  // Primero lo que pidió el usuario; después, lo que cambió de rebote.
-  const swap = ({ out, in: p }) => h('li', {}, line('Sacá', out.name, vetoed(out.id) ? 'la vetaste' : null), line('Poné', p.name, `${where(p)}, ${source(p.offer).join(', ')}`));
+  // First what the user asked for; then, what changed as a consequence.
+  const swap = ({ out, in: p }) => h('li', {}, line('out', out.name, vetoed(out.id) ? t.youBanned : null), line('in', p.name, `${where(p)}, ${source(p.offer).join(', ')}`));
   const items = [
     ...c.swaps.map((s) => [vetoed(s.out.id) || state.pinned.includes(s.in.id), swap(s)]),
-    ...c.removed.map((p) => [vetoed(p.id), h('li', {}, line('Sacá', p.name, `${where(p)}${vetoed(p.id) ? ', la vetaste' : ', no lleva reemplazo'}`))]),
-    ...c.added.map((p) => [state.pinned.includes(p.id), h('li', {}, line('Agregá', p.name, `${where(p)}, ${source(p.offer).join(', ')}`))]),
-    ...c.moved.map(({ part: p }) => [false, h('li', {}, line('Mové', p.name, `ahora va en ${where(p)}`))]),
+    ...c.removed.map((p) => [vetoed(p.id), h('li', {}, line('out', p.name, `${where(p)}, ${vetoed(p.id) ? t.youBanned : t.noReplacement}`))]),
+    ...c.added.map((p) => [state.pinned.includes(p.id), h('li', {}, line('add', p.name, `${where(p)}, ${source(p.offer).join(', ')}`))]),
+    ...c.moved.map(({ part: p }) => [false, h('li', {}, line('move', p.name, t.nowOn(where(p))))]),
   ];
   const asked = items.filter(([mine]) => mine).map(([, li]) => li), rest = items.filter(([mine]) => !mine).map(([, li]) => li);
   const s = build.stats, was = c.from.stats, unpriced = c.buy.filter((p) => !p.offer).length;
-  const cost = spend(c.buy), whole = c.owned && !changesLeast();
+  const cost = spend(c.buy), whole = c.owned && !changesLeast() && !state.opened;
   box.replaceChildren(
-    h('h3', { id: 'changesTitle' }, `Qué cambiarle a ${c.owned ? 'tu arma' : 'la build anterior'}`),
-    whole ? h('p', { className: 'also' }, sameGoal() ? 'Esta es la mejor build posible, aunque haya que cambiar más piezas.' : 'Cambiaste el objetivo, así que esta es la mejor build completa para el nuevo.') : '',
+    h('h3', { id: 'changesTitle' }, t.changesTitle(c.owned)),
+    whole ? h('p', { className: 'also' }, sameGoal() ? t.wholeSame : t.wholeOther) : '',
     ...(asked.length ? [h('ul', {}, ...asked)] : []),
-    ...(asked.length && rest.length ? [h('p', { className: 'also' }, rest.length === 1 ? 'Por ese cambio, también:' : c.moved.length === rest.length ? `Por ese cambio, hay que mover otras ${rest.length} piezas:` : `Por ese cambio, también cambian otras ${rest.length} piezas:`)] : []),
+    ...(asked.length && rest.length ? [h('p', { className: 'also' }, rest.length === 1 ? t.alsoOne : (c.moved.length === rest.length ? t.alsoMove : t.alsoMany)(rest.length))] : []),
     ...(rest.length ? [h('ul', {}, ...rest)] : []),
-    h('p', { className: 'sum' }, `Contra ${c.owned ? 'la que tenés' : 'la anterior'}: ${delta(s.usefulErgo - was.ergo, Math.round(s.recoilV) - Math.round(was.recoilV))}. ${
-      c.buy.length ? `Comprar lo nuevo: ${rub(cost)}${unpriced ? `, sin contar ${unpriced} sin precio` : ''}.` : 'No hay que comprar nada.'}`),
+    h('p', { className: 'sum' }, `${t.against(c.owned, delta(s.usefulErgo - was.ergo, Math.round(s.recoilV) - Math.round(was.recoilV)))} ${c.buy.length ? t.buyNew(rub(cost), unpriced) : t.buyNothing}`),
     ...other,
     h('div', { className: 'tools' },
-      h('button', { type: 'button', onclick: () => { if (c.owned) own(snapshot(build)); else { base = null; render(); } } }, 'Listo, ya la cambié'),
-      whole && sameGoal() ? h('button', { type: 'button', onclick: () => rebuild(false) }, 'Cambiar lo menos posible') : null,
-      c.owned ? forget : h('button', { type: 'button', title: 'Marca la build de antes como la tuya y busca el cambio más chico', onclick: () => { const { filters: _, ...mine } = c.from; own(mine); } }, 'Ya tengo armada la anterior')));
+      h('button', { type: 'button', onclick: () => { if (c.owned) own(snapshot(build)); else { base = null; render(); } } }, t.changedIt),
+      whole && sameGoal() ? h('button', { type: 'button', onclick: () => rebuild(false) }, t.changeLeast) : null,
+      c.owned ? forget : h('button', { type: 'button', title: t.hadPreviousNote, onclick: () => { const { filters: _, ...mine } = c.from; own(mine); } }, t.hadPrevious)));
 }
 
-/** Si todavía se está averiguando si la pieza es la única opción, espera la respuesta. */
+/** If it is still finding out whether the part is the only option, it waits for the answer. */
 async function veto(id, list) {
   const mine = last;
   if (!mine.locked) { $('result').setAttribute('aria-busy', 'true'); await mine.locks; if (mine !== last) return; $('result').setAttribute('aria-busy', 'false'); }
   if (!mine.locked?.[id]) toggle(list, id);
 }
 
-let settingsNote = null;
-/** Suma o saca vetos para siempre. Parte de lo guardado, por si otra pestaña cambió algo. */
+let unsaved = false; // the browser did not let the bans be saved
+/** Adds or removes permanent bans. It starts from what is saved, in case another tab changed something. */
 function saveAlways({ add = [], remove = [] }) {
-  const saved = forever.change((list) => [...new Set([...list, ...add])].filter((id) => !remove.includes(id)));
-  settingsNote = saved ? null : 'El navegador no dejó guardar el veto: vale hasta que cierres la página.';
+  unsaved = !forever.change((list) => [...new Set([...list, ...add])].filter((id) => !remove.includes(id)));
   always = forever.get();
 }
 
@@ -588,104 +642,110 @@ function toggle(list, id) {
   changed();
 }
 
-// Tipos de arma de la guía de MOA. Los lanzagranadas quedan afuera: ahí el MOA no se elige.
+// Weapon types of the MOA guide. Grenade launchers are left out: MOA is not a choice there.
 const MOA_TYPES = [
-  ['Sniper', ['Sniper rifle']], ['Fusil de tirador', ['Marksman rifle']], ['Ametralladora', ['S A W', 'L M G']], ['Fusil de asalto', ['Assault rifle']], ['Carabina', ['Assault carbine']],
-  ['Subfusil', ['SMG']], ['Pistola y revólver', ['Handgun', 'Revolver Pistol']], ['Escopeta', ['Shotgun', 'Revolver Shotgun']],
+  ['sniper', ['Sniper rifle']], ['marksman', ['Marksman rifle']], ['machine', ['S A W', 'L M G']], ['assault', ['Assault rifle']], ['carbine', ['Assault carbine']],
+  ['smg', ['SMG']], ['pistol', ['Handgun', 'Revolver Pistol']], ['shotgun', ['Shotgun', 'Revolver Shotgun']],
 ];
-/** La precisión de esta arma y la guía por tipo, para saber qué número pedir. */
+/** The accuracy of this weapon and the guide by type, to know which number to ask for. */
 function syncMoa() {
   const w = current(), typical = (list) => list.sort((a, b) => a - b)[list.length >> 1];
   $('moaNote').hidden = !w.moa;
   if (w.moa) {
     const { factory, best } = w.moa, same = factory != null && num(factory, 2) === num(best, 2);
-    $('moaNote').textContent = same ? `Esta arma da ${num(best, 2)} de fábrica y ninguna pieza lo mejora.` : `Esta arma da ${factory == null ? '' : `${num(factory, 2)} de fábrica y `}hasta ${num(best, 2)} con las mejores piezas, sin contar tus filtros.`;
+    $('moaNote').textContent = same ? t.moaSame(num(best, 2)) : t.moaRange(factory == null ? null : num(factory, 2), num(best, 2));
   }
-  const rows = MOA_TYPES.map(([name, kinds]) => { const all = db().weapons.filter((x) => x.moa && kinds.includes(x.category)); return { name, all, mine: kinds.includes(w.category) }; }).filter((r) => r.all.length);
+  const rows = MOA_TYPES.map(([name, kinds]) => { const all = db().weapons.filter((x) => x.moa && kinds.includes(x.category)); return { name: t.moaType[name], all, mine: kinds.includes(w.category) }; }).filter((r) => r.all.length);
   $('moaGuide').hidden = !rows.length;
-  $('moaTable').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...['Tipo', 'De fábrica', 'Buscá'].map((t) => h('th', { scope: 'col' }, t)))), h('tbody', {}, ...rows.map(({ name, all, mine }) =>
-    h('tr', { className: mine ? 'mine' : '' }, h('th', { scope: 'row' }, name), h('td', {}, num(typical(all.flatMap((x) => x.moa.factory ?? [])), 1)), h('td', {}, `${num(typical(all.map((x) => x.moa.best)), 1)} o menos`))))));
+  $('moaTable').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, ...t.moaHead.map((text) => h('th', { scope: 'col' }, text)))), h('tbody', {}, ...rows.map(({ name, all, mine }) =>
+    h('tr', { className: mine ? 'mine' : '' }, h('th', { scope: 'row' }, name), h('td', {}, num(typical(all.flatMap((x) => x.moa.factory ?? [])), 1)), h('td', {}, t.orLess(num(typical(all.map((x) => x.moa.best)), 1))))))));
 }
 
-/** La botonera de arriba: qué se puede comprar. */
+/** The flea market step your level reaches: if not chosen, the last one, which already has everything. Before the first there is none. */
+const fleaStep = () => db().fleaLevels.findLast((n) => n <= (state.levels[state.gameMode] ?? Infinity)) ?? null;
+/** The buttons at the top: what can be bought. */
 function syncAccess() {
   const access = !state.limited ? 'any' : state.flea ? 'market' : 'traders', pressed = (b, on) => b.setAttribute('aria-pressed', String(on));
   document.querySelectorAll('[data-access]').forEach((b) => pressed(b, b.dataset.access === access));
   $('accessMore').hidden = $('questsRow').hidden = !state.limited;
   $('barters').checked = state.barters;
+  $('pricedRow').hidden = state.limited;
+  $('pricedOnly').disabled = $('pricedNote').hidden = Boolean(state.budget);
+  $('pricedByBudget').hidden = !state.budget;
+  $('pricedOnly').checked = state.pricedOnly || Boolean(state.budget);
   if (!state.limited) return;
-  const set = (list, level) => { const mine = (state.loyalty[state.gameMode] ??= {}); for (const t of list) mine[t.id] = Math.min(level, t.maxLevel); changed(); };
-  const traders = db().traders.filter((t) => state.barters || !t.barterOnly), most = Math.max(...traders.map((t) => t.maxLevel));
+  const set = (list, level) => { const mine = (state.loyalty[state.gameMode] ??= {}); for (const x of list) mine[x.id] = Math.min(level, x.maxLevel); changed(); };
+  const traders = db().traders.filter((x) => state.barters || !x.barterOnly), most = Math.max(...traders.map((x) => x.maxLevel));
   const group = (name, list, max) => h('div', { className: 'trader', role: 'group', 'aria-label': name }, h('span', {}, name), h('div', { className: 'levels' }, ...Array.from({ length: max + 1 }, (_, i) =>
-    h('button', { type: 'button', 'aria-label': i ? `${name}, nivel ${i}` : `${name}, sin comprarle`, 'aria-pressed': String(list.every((t) => loyalty(t) === Math.min(i, t.maxLevel))), onclick: () => set(list, i) }, i ? String(i) : 'No'))));
+    h('button', { type: 'button', 'aria-label': i ? t.traderLevel(name, i) : t.traderNone(name), 'aria-pressed': String(list.every((x) => loyalty(x) === Math.min(i, x.maxLevel))), onclick: () => set(list, i) }, i ? String(i) : t.none))));
   const focused = $('traders').contains(document.activeElement) && document.activeElement.ariaLabel;
-  $('traders').replaceChildren(group('Todos', traders, most), ...traders.map((t) => group(t.name, [t], t.maxLevel)));
+  $('traders').replaceChildren(group(t.allTraders, traders, most), ...traders.map((x) => group(x.name, [x], x.maxLevel)));
   if (focused) [...$('traders').querySelectorAll('button')].find((b) => b.ariaLabel === focused)?.focus();
-  const level = state.levels[state.gameMode] ?? null, opens = db().fleaMinLevel;
   $('levelRow').hidden = !state.flea;
-  pressed($('wholeMarket'), level === null);
-  if (document.activeElement !== $('level')) $('level').value = level ?? '';
-  $('levelNote').textContent = level === null ? 'Cuenta todo lo que se vende ahí. Con tu nivel, dejamos afuera lo que tengas bloqueado.' : level < opens ? `El mercado se abre al nivel ${opens}: por ahora no usamos nada de ahí.` : 'Dejamos afuera lo que en el mercado pide más nivel.';
+  const steps = db().fleaLevels, step = fleaStep();
+  redraw($('level'), steps.map((n) => chip(`${n}+`, n === step, () => { state.levels[state.gameMode] = n; changed(); })));
+  // The example comes from the widest gap between two steps: that is where the doubt is.
+  const gap = (i) => steps[i + 1] - steps[i], widest = steps.slice(0, -1).reduce((best, _, i) => (gap(i) > gap(best) ? i : best), 0);
+  $('levelNote').textContent = [gap(widest) > 1 && t.levelPick(steps[widest] + (gap(widest) >> 1), steps[widest]), t.levelLow(steps[0])].filter(Boolean).join(' ');
   $('quests').checked = state.quests;
 }
 
-/** Lleva el estado a los controles. */
+/** Takes the state to the controls. */
 function sync() {
   const press = (key, value) => document.querySelectorAll(`[data-${key}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
-  press('game', state.gameMode); press('suppressor', state.suppressor); press('flea', state.fleaPrice); press('mode', state.mode);
+  press('game', state.gameMode); press('suppressor', state.suppressor); press('flea', state.fleaPrice); press('mode', state.mode); press('lang', lang);
   const w = current(), standard = w.capacities.includes(w.magazine) ? w.magazine : null;
   const size = (c) => () => { state.capacity = c === w.magazine ? 'factory' : c; state.magazine = true; changed(); };
-  redraw($('capacity'), w.capacities.length ? [chip('Cualquiera', state.magazine && capacity() === null, size(null)), ...w.capacities.map((c) => chip(`${c}${c === standard ? ' (de fábrica)' : ''}`, state.magazine && capacity() === c, size(c)))] : ['Esta arma no usa cargadores.']);
+  redraw($('capacity'), w.capacities.length ? [chip(t.any, state.magazine && capacity() === null, size(null)), ...w.capacities.map((c) => chip(`${c}${c === standard ? t.factorySize : ''}`, state.magazine && capacity() === c, size(c)))] : [t.noMags]);
   priceNote();
   syncSight();
   syncTactical();
-  for (const id of ['magazine', 'pricedOnly', 'ergoCap', 'mountsNeedScope', 'opticOnTop', 'secondSight']) $(id).checked = state[id];
+  for (const id of ['magazine', 'ergoCap', 'mountsNeedScope', 'opticOnTop', 'secondSight']) $(id).checked = state[id];
   $('weight').value = goal();
-  $('weight').setAttribute('aria-valuetext', { recoil: 'Menos recoil', ergo: 'Más ergonomía' }[state.mode] ?? `${state.weight}% ergonomía, ${100 - state.weight}% recoil`);
-  document.querySelector('[data-mode=balanced]').textContent = state.mode === 'balanced' && state.weight !== 50 ? `${state.weight}% ergo, ${100 - state.weight}% recoil` : 'Equilibrado';
+  $('weight').setAttribute('aria-valuetext', state.mode === 'balanced' ? t.mixLong(state.weight, 100 - state.weight) : t.mode[state.mode]);
+  document.querySelector('[data-mode=balanced]').textContent = state.mode === 'balanced' && state.weight !== 50 ? t.mix(state.weight, 100 - state.weight) : t.mode.balanced;
   document.querySelectorAll('[data-clear]').forEach((b) => { b.hidden = state[b.dataset.clear] == null; b.previousElementSibling.classList.toggle('set', !b.hidden); });
-  for (const id of ['minErgo', 'maxRecoil', 'maxMoa']) if (document.activeElement !== $(id)) $(id).value = state[id] == null ? '' : num(state[id], id === 'maxMoa' ? 2 : 1);
+  for (const id of ['minErgo', 'maxRecoil', 'maxMoa']) if (document.activeElement !== $(id)) $(id).value = state[id] == null ? '' : state[id].toLocaleString(t.locale, { maximumFractionDigits: id === 'maxMoa' ? 2 : 1, useGrouping: false });
   syncMoa();
   $('hasWeapon').checked = hasWeapon();
   $('hasWeapon').disabled = Boolean(state.owned[state.weapon]);
   if (document.activeElement !== $('budget')) $('budget').value = state.budget ? num(state.budget, 0) : '';
-  $('budgets').replaceChildren(...[null, 150_000, 250_000, 400_000, 600_000].map((n) => chip(n ? rub(n) : 'Sin límite', state.budget === n, () => { state.budget = n; changed(); })));
+  $('budgets').replaceChildren(...[null, 150_000, 250_000, 400_000, 600_000].map((n) => chip(n ? rub(n) : t.noLimit, state.budget === n, () => { state.budget = n; changed(); })));
 
   syncAccess();
-  // Un renglón por pieza, aunque estén vetados varios de sus colores.
-  const once = (l) => l.filter((id, i) => l.findIndex((x) => colors(x).includes(id)) === i), tones = (id) => (colors(id).length > 1 ? `en sus ${colors(id).length} colores` : '');
-  const groups = [['pinned', 'Fijadas en la build', state.pinned], ['here', 'Vetadas sólo en esta build', once(here())], ['always', 'Vetadas siempre, en todas las armas', once(always.toReversed())]].filter(([, , ids]) => ids.length);
-  $('picks').hidden = !groups.length && !settingsNote;
+  // One row per part, even if several of its colors are banned.
+  const once = (l) => l.filter((id, i) => l.findIndex((x) => colors(x).includes(id)) === i), tones = (id) => (colors(id).length > 1 ? t.inColors(colors(id).length) : '');
+  const groups = [['pinned', t.picks.pinned, state.pinned], ['here', t.picks.here, once(here())], ['always', t.picks.always, once(always.toReversed())]].filter(([, , ids]) => ids.length);
+  $('picks').hidden = !groups.length && !unsaved;
   $('picks').replaceChildren(...groups.map(([list, title, ids]) => h('section', { 'data-list': list }, h('h4', {}, `${title} (${ids.length})`), h('ul', {}, ...ids.map((id) =>
-    h('li', {}, partImage({ id, short: meta.names[id] ?? '' }), h('span', {}, meta.fullNames[id] ?? id, h('small', {}, [capital(typeName(meta.kinds[id]) || 'pieza'), list !== 'pinned' && tones(id)].filter(Boolean).join(', '))), h('button', { type: 'button', 'aria-label': `Quitar ${meta.names[id] ?? id}`, onclick: () => toggle(list, id) }, 'Quitar')))))), settingsNote ? h('p', { className: 'error', role: 'alert' }, settingsNote) : '');
+    h('li', {}, partImage({ id, short: meta.names[id] ?? '' }), h('span', {}, meta.fullNames[id] ?? id, h('small', {}, [capital(typeName(meta.kinds[id]) || t.part), list !== 'pinned' && tones(id)].filter(Boolean).join(', '))), h('button', { type: 'button', 'aria-label': t.removePart(meta.names[id] ?? id), onclick: () => toggle(list, id) }, t.remove)))))), unsaved ? h('p', { className: 'error', role: 'alert' }, t.vetoUnsaved) : '');
   drawStrip(groups.reduce((sum, [, , ids]) => sum + ids.length, 0));
 }
 
-/** Dónde queda el control de "¿Qué te importa más?": 0 es sólo recoil y 100 es sólo ergo. */
+/** Where the "What matters most to you?" control sits: 0 is recoil only and 100 is ergo only. */
 const goal = () => ({ recoil: 0, ergo: 100 }[state.mode] ?? state.weight);
 
-// --- Las ocho opciones: cada botón dice lo que está elegido y abre su panel ---
-const PLAIN = { any: '', normal: ', normal', thermal: ', térmica', night: ', nocturna' };
+// --- The eight options: each button says what is chosen and opens its panel ---
 const STRIP = [
-  { id: 'shop', label: 'Dónde comprás', changed: () => state.limited || state.barters,
-    value: () => `${!state.limited ? 'En cualquier lado' : state.flea ? `Comerciantes y mercado${state.levels[state.gameMode] ? `, nivel ${state.levels[state.gameMode]}` : ''}` : 'Sólo comerciantes'}${state.barters ? ' + trueques' : ''}`,
-    reset: () => Object.assign(state, { limited: false, flea: true, quests: true, barters: false }) }, // los niveles quedan anotados
-  { id: 'money', label: 'Presupuesto y precios', changed: () => state.budget || hasWeapon() || state.pricedOnly || state.fleaPrice !== '24h',
-    value: () => [state.budget ? `Hasta ${rub(state.budget)}` : 'Sin límite', hasWeapon() && 'ya tengo el arma', state.pricedOnly && 'sólo con precio', state.fleaPrice === 'last' && 'último precio'].filter(Boolean).join(', '),
-    reset: () => { Object.assign(state, { budget: null, pricedOnly: false, fleaPrice: '24h' }); state.hasWeapon[state.weapon] = false; } },
-  { id: 'sight', label: 'Mira', changed: () => state.optic !== 'any' || state.sightType !== 'any' || !state.mountsNeedScope || !state.opticOnTop,
-    value: () => ({ free: () => (state.optic === 'none' ? 'Puede ir sin mira' : 'Cualquiera'), flat: () => 'Sin aumento', zoom: () => (state.optic === 'magnified' ? 'Con aumento' : zoomLabel(state.optic.slice(5).split('-').map(Number))), pick: () => chosenSight()?.short ?? 'Elegida' })[sightKind()]() + (sightKind() === 'pick' ? '' : PLAIN[state.sightType] ?? '') + (state.secondSight && magnified() ? ' + punto rojo' : ''),
+  { id: 'shop', changed: () => state.limited || state.barters || (state.pricedOnly && priceMatters()),
+    value: () => `${!state.limited ? t.anywhere + (state.pricedOnly && priceMatters() ? `, ${t.pricedOnly}` : '') : state.flea ? `${t.tradersMarket}${fleaStep() ? t.atLevel(fleaStep()) : ''}` : t.tradersOnly}${state.barters ? t.plusBarters : ''}`,
+    reset: () => Object.assign(state, { limited: false, flea: true, quests: true, barters: false, pricedOnly: false }) }, // the levels stay on record
+  { id: 'money', changed: () => state.budget || hasWeapon() || state.fleaPrice !== '24h',
+    value: () => [state.budget ? t.upTo(rub(state.budget)) : t.noLimit, hasWeapon() && t.haveWeapon, state.fleaPrice === 'last' && t.lastPrice].filter(Boolean).join(', '),
+    reset: () => { Object.assign(state, { budget: null, fleaPrice: '24h' }); state.hasWeapon[state.weapon] = false; } },
+  { id: 'sight', changed: () => state.optic !== 'any' || state.sightType !== 'any' || !state.mountsNeedScope || !state.opticOnTop,
+    value: () => ({ free: () => (state.optic === 'none' ? t.noSightOk : t.any), flat: () => t.flat, zoom: () => (state.optic === 'magnified' ? t.magnified : zoomLabel(state.optic.slice(5).split('-').map(Number))), pick: () => chosenSight()?.short ?? t.chosen })[sightKind()]() + (sightKind() === 'pick' ? '' : t.plainType[state.sightType] ?? '') + (state.secondSight && magnified() ? t.plusRedDot : ''),
     reset: () => Object.assign(state, { optic: 'any', sightType: 'any', mountsNeedScope: true, opticOnTop: true, secondSight: false }) },
-  { id: 'tactical', label: 'Láser y linterna', changed: () => state.tactical !== 'none',
-    value: () => ({ none: () => 'No hace falta', any: () => 'Cualquiera', with: () => (marked(state.tactical).length ? capital(marked(state.tactical).map((f) => FUNCTION[f]).join(' + ')) + (state.tactical.startsWith('with:') ? ', nada más' : '') : 'Cualquiera'), pick: () => db().tacticals.find((t) => t.id === state.tactical)?.short ?? 'Elegido' })[tacticalKind()](),
+  { id: 'tactical', changed: () => state.tactical !== 'none',
+    value: () => ({ none: () => t.notNeeded, any: () => t.any, with: () => (marked(state.tactical).length ? capital(functionNames(marked(state.tactical)).join(' + ')) + (state.tactical.startsWith('with:') ? t.nothingElse : '') : t.any), pick: () => chosenTactical()?.short ?? t.chosen })[tacticalKind()](),
     reset: () => { state.tactical = 'none'; } },
-  { id: 'suppressor', label: 'Silenciador', changed: () => state.suppressor !== 'any', value: () => ({ any: 'Me da igual', yes: 'Con silenciador', no: 'Sin silenciador' })[state.suppressor], reset: () => { state.suppressor = 'any'; } },
-  { id: 'magazine', label: 'Cargador', changed: () => state.capacity !== 'factory' || !state.magazine, value: () => (!state.magazine ? 'No hace falta' : capacity() ? `${capacity()} balas` : 'Cualquiera'), reset: () => Object.assign(state, { capacity: 'factory', magazine: true }) },
-  { id: 'limits', label: 'Precisión', changed: () => state.maxMoa != null,
-    value: () => (state.maxMoa == null ? 'Sin límite' : `${num(state.maxMoa, 2)} MOA o menos`),
+  { id: 'suppressor', changed: () => state.suppressor !== 'any', value: () => t.suppressorIs[state.suppressor], reset: () => { state.suppressor = 'any'; } },
+  { id: 'magazine', changed: () => state.capacity !== 'factory' || !state.magazine, value: () => (!state.magazine ? t.notNeeded : capacity() ? t.rounds(capacity()) : t.any), reset: () => Object.assign(state, { capacity: 'factory', magazine: true }) },
+  { id: 'limits', changed: () => state.maxMoa != null,
+    value: () => (state.maxMoa == null ? t.noLimit : t.moaOrLess(num(state.maxMoa, 2))),
     reset: () => Object.assign(state, { maxMoa: null }) },
-  { id: 'more', label: 'Más opciones', changed: (picks) => !state.ergoCap || picks > 0,
-    value: (picks) => [state.pinned.length > 0 && `${state.pinned.length} ${state.pinned.length === 1 ? 'pieza fijada' : 'piezas fijadas'}`, picks > state.pinned.length && `${picks - state.pinned.length} ${picks - state.pinned.length === 1 ? 'pieza vetada' : 'piezas vetadas'}`, !state.ergoCap && 'ergo sin tope'].filter(Boolean).join(', ') || 'Como vienen' },
+  { id: 'more', changed: (picks) => !state.ergoCap || picks > 0,
+    value: (picks) => [state.pinned.length > 0 && t.pinnedCount(state.pinned.length), picks > state.pinned.length && t.bannedCount(picks - state.pinned.length), !state.ergoCap && t.uncapped].filter(Boolean).join(', ') || t.asIs },
 ];
 let panel = null;
 const panelOf = (id) => document.querySelector(`[data-panel=${id}]`);
@@ -694,7 +754,11 @@ function drawStrip(picks) {
     const b = $(`o-${o.id}`);
     b.classList.toggle('set', Boolean(o.changed(picks)));
     b.setAttribute('aria-expanded', String(panel === o.id));
+    b.firstChild.textContent = t.strip[o.id];
     b.lastChild.textContent = capital(o.value(picks));
+    const [back, ready] = panelOf(o.id).lastChild.children;
+    if (o.reset) back.textContent = t.reset;
+    ready.textContent = t.done;
   }
 }
 const calm = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
@@ -703,25 +767,25 @@ function openPanel(id) {
   panel = id;
   for (const o of STRIP) { panelOf(o.id).hidden = o.id !== id; $(`o-${o.id}`).setAttribute('aria-expanded', String(o.id === id)); }
   if (!id) { $(`o-${was}`)?.focus({ preventScroll: true }); $('strip').scrollIntoView({ block: 'nearest' }); return; }
-  // Si el panel no entra en la pantalla, la página baja lo justo para verlo, sin perder de vista las opciones.
+  // If the panel does not fit on the screen, the page scrolls just enough to see it, keeping the options in view.
   const room = Math.min(panelOf(id).getBoundingClientRect().bottom - innerHeight + 24, $('stripTitle').getBoundingClientRect().top - 24);
   if (room > 0) scrollBy({ top: room, behavior: calm() });
 }
 function buildStrip() {
-  $('strip').replaceChildren(...STRIP.map((o) => h('button', { type: 'button', id: `o-${o.id}`, 'aria-controls': `panel-${o.id}`, onclick: () => openPanel(panel === o.id ? null : o.id) }, h('small', {}, o.label), h('b', {}))));
+  $('strip').replaceChildren(...STRIP.map((o) => h('button', { type: 'button', id: `o-${o.id}`, 'aria-controls': `panel-${o.id}`, onclick: () => openPanel(panel === o.id ? null : o.id) }, h('small', {}), h('b', {}))));
   for (const o of STRIP) {
     panelOf(o.id).id = `panel-${o.id}`;
-    panelOf(o.id).append(h('div', { className: 'foot' }, o.reset ? h('button', { type: 'button', className: 'reset', onclick: () => { o.reset(); if (o.id === 'limits' || o.id === 'money') document.activeElement.blur(); changed(); } }, 'Volver a como venía') : h('span'), h('button', { type: 'button', className: 'main', onclick: () => openPanel(null) }, 'Listo')));
+    panelOf(o.id).append(h('div', { className: 'foot' }, o.reset ? h('button', { type: 'button', className: 'reset', onclick: () => { o.reset(); if (o.id === 'limits' || o.id === 'money') document.activeElement.blur(); changed(); } }) : h('span'), h('button', { type: 'button', className: 'main', onclick: () => openPanel(null) })));
   }
 }
 
-// --- Buscador de armas ---
+// --- Weapon finder ---
 const plain = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[-.\s×]/g, (c) => (c === '×' ? 'x' : ''));
 const matches = (query, ...text) => { const all = text.map(plain); return query.trim().split(/\s+/).map(plain).filter(Boolean).every((x) => all.some((t) => t.includes(x))); };
 
 function findWeapons(query) {
-  const found = db().weapons.filter((w) => matches(query, w.name, w.nameEs, w.short, w.caliber, CATEGORY[w.category] ?? ''));
-  // Primero las que coinciden por el nombre corto ("M4" antes que "M45").
+  const found = db().weapons.filter((w) => matches(query, w.name, w.nameEs, w.short, w.caliber, ...Object.values(LANGS).map((l) => l.category[w.category] ?? '')));
+  // First the ones that match by short name ("M4" before "M45").
   const q = plain(query);
   const rank = (w) => (plain(w.short) === q ? 0 : plain(w.short).startsWith(q) ? 1 : 2);
   if (q) found.sort((a, b) => rank(a) - rank(b));
@@ -739,7 +803,7 @@ function openFinder(on) {
   $('search').focus();
 }
 function drawFinder() {
-  const found = findWeapons($('search').value), kind = (w) => CATEGORY[w.category] ?? w.category;
+  const found = findWeapons($('search').value), kind = (w) => t.category[w.category] ?? w.category;
   if (finder.all && !$('search').value.trim()) found.sort((a, b) => kind(a).localeCompare(kind(b)) || a.short.localeCompare(b.short));
   const rows = finder.all ? found : found.slice(0, FEW);
   finder.rows = rows;
@@ -747,9 +811,9 @@ function drawFinder() {
     const img = h('img', { src: photo(w.image, '512'), alt: '', loading: 'lazy' });
     img.addEventListener('error', () => { img.style.visibility = 'hidden'; });
     return h('li', { id: `weapon-${i}`, role: 'option', title: w.name, onclick: () => choose(w) }, img, w.short, h('small', {}, kind(w)));
-  }) : [h('li', { className: 'none' }, 'Ningún arma coincide con esa búsqueda.')]));
+  }) : [h('li', { className: 'none' }, t.noWeapons)]));
   $('allWeapons').hidden = found.length <= rows.length;
-  $('allWeapons').textContent = `Ver las ${found.length} armas`;
+  $('allWeapons').textContent = t.allWeapons(found.length);
   markWeapon(0);
 }
 function markWeapon(i) {
@@ -770,37 +834,36 @@ function listenFinder() {
   });
 }
 
-// --- Miras: libre, sin aumento, por aumento o una puntual, sólo las que entran en el arma ---
+// --- Sights: any, no magnification, by zoom or a specific one, only those that fit the weapon ---
 const FLAT = 'zoom:1';
 const zoomLabel = (zoom) => zoom.map((z) => `${num(z, 2)}x`).join(' / ');
 const zoomKey = (s) => s.zoom.join('-');
 const sights = () => current().sights.map((i) => db().sights[i]);
-/** Compara número a número; si una lista es el comienzo de la otra, va primero la corta. */
+/** Compares number by number; if one list is the start of the other, the short one goes first. */
 const inOrder = (a, b) => { const i = a.findIndex((x, k) => x !== b[k]); return i < 0 ? a.length - b.length : b[i] === undefined ? 1 : a[i] - b[i]; };
 const byZoom = (a, b) => a.zoom[0] - b.zoom[0] || a.zoom.length - b.zoom.length || inOrder(a.zoom, b.zoom); // 1x, 1x / 4x, 1x / 6x, 1x / 3x / 9x, 2x, 2x / 8x…
 const zoomsOf = (list) => [...new Map([...list].sort(byZoom).map((s) => [zoomKey(s), s.zoom]))];
-const TYPES = { any: 'Todas', normal: 'Normales', thermal: 'Térmicas', night: 'Nocturnas' };
-const TYPE_NAME = { thermal: 'térmica', night: 'nocturna' };
-const typesOf = (list) => Object.keys(TYPES).filter((t) => t === 'any' || list.some((s) => s.type === t));
+const TYPES = ['any', 'normal', 'thermal', 'night'];
+const typesOf = (list) => TYPES.filter((type) => type === 'any' || list.some((s) => s.type === type));
 const ofType = (list, type) => (type === 'any' ? list : list.filter((s) => s.type === type));
-/** ¿Alguna de estas miras cumple con el botón o el aumento pedido? */
+/** Does any of these sights satisfy the button or the zoom requested? */
 const anyFits = (list, optic) => (optic === 'magnified' ? list.some((s) => s.zoom.at(-1) >= 2) : ['any', 'none'].includes(optic) || list.some((s) => s.id === optic || `zoom:${zoomKey(s)}` === optic));
-const facts = (s) => [zoomLabel(s.zoom), TYPE_NAME[s.type]].filter(Boolean).join(', ');
+const facts = (s) => [zoomLabel(s.zoom), t.sightTypeName[s.type]].filter(Boolean).join(', ');
 const chosenSight = () => db().sights.find((s) => s.id === state.optic);
-const sightText = (optic) => (optic.startsWith('zoom:') ? `mira de ${zoomLabel(optic.slice(5).split('-').map(Number))}` : db().sights.find((s) => s.id === optic)?.name ?? 'esa mira');
-/** Cuál de los cuatro botones corresponde a lo elegido. */
+const sightText = (optic) => (optic.startsWith('zoom:') ? t.zoomSight(zoomLabel(optic.slice(5).split('-').map(Number))) : db().sights.find((s) => s.id === optic)?.name ?? t.thatSight);
+/** Which of the four buttons matches what is chosen. */
 const sightKind = () => (['any', 'none'].includes(state.optic) ? 'free' : state.optic === FLAT ? 'flat' : state.optic === 'magnified' || state.optic.startsWith('zoom:') ? 'zoom' : 'pick');
-/** La segunda mira se ofrece sólo junto a una con aumento. */
+/** The second sight is offered only next to a magnified one. */
 const magnified = () => sightKind() === 'zoom' || (sightKind() === 'pick' && Math.max(...(chosenSight()?.zoom ?? [1])) > 1);
 const setSight = (optic) => { state.optic = optic; changed(); };
 const setType = (type) => {
   state.sightType = type;
-  // Si no hay miras de ese tipo con el aumento pedido, se queda con cualquiera del tipo.
+  // If there are no sights of that type with the requested zoom, any of the type will do.
   const list = ofType(sights(), type);
   if (!anyFits(list, state.optic)) state.optic = sightKind() === 'zoom' && anyFits(list, 'magnified') ? 'magnified' : 'any';
   changed();
 };
-/** Rehace una fila de botones sin que el teclado pierda el lugar. */
+/** Rebuilds a row of buttons without the keyboard losing its place. */
 function redraw(row, chips) {
   const focused = row.contains(document.activeElement);
   row.replaceChildren(...chips);
@@ -815,57 +878,58 @@ function syncSight() {
   $('noSightRow').hidden = kind !== 'free';
   $('secondSightRow').hidden = !magnified();
   $('noSight').checked = state.optic === 'none';
-  $('sightTypesRow').hidden = kind === 'pick' || types.length < 3; // con un solo tipo no hay nada que elegir
-  redraw($('sightTypes'), types.map((t) => chip(TYPES[t], state.sightType === t, () => setType(t))));
+  $('sightTypesRow').hidden = kind === 'pick' || types.length < 3; // with a single type there is nothing to choose
+  redraw($('sightTypes'), types.map((type) => chip(t.sightTypes[type], state.sightType === type, () => setType(type))));
   $('zoomsRow').hidden = kind !== 'zoom';
   if (kind === 'zoom') {
-    redraw($('zooms'), [chip('Cualquiera', state.optic === 'magnified', () => setSight('magnified')),
+    redraw($('zooms'), [chip(t.any, state.optic === 'magnified', () => setSight('magnified')),
       ...zooms.map(([key, zoom]) => chip(zoomLabel(zoom), state.optic === `zoom:${key}`, () => setSight(`zoom:${key}`)))]);
   }
   const s = kind === 'pick' ? chosenSight() : null;
   $('chosen').hidden = !s;
-  if (s) $('chosen').replaceChildren(partImage(s), h('div', {}, s.name, h('small', {}, facts(s))), h('button', { type: 'button', onclick: () => openPicker(sightPicker) }, 'Cambiar'));
+  if (s) $('chosen').replaceChildren(partImage(s), h('div', {}, s.name, h('small', {}, facts(s))), h('button', { type: 'button', onclick: () => openPicker(sightPicker) }, t.change));
 }
 
-// --- Láser y linterna: cualquiera, por función o un modelo puntual ---
-const FUNCTION = { light: 'linterna', laser: 'láser', irLight: 'linterna IR', irLaser: 'láser IR' };
-const COLOR = { red: 'rojo', green: 'verde', blue: 'azul' };
-const capital = (t) => t[0].toUpperCase() + t.slice(1);
+// --- Laser and flashlight: any, by function or a specific model ---
+const FUNCTIONS = ['light', 'laser', 'irLight', 'irLaser'];
+const functionNames = (list) => list.map((f) => t.function[f]);
+const capital = (text) => text[0].toUpperCase() + text.slice(1);
 const tacticals = () => current().tacticals.map((i) => db().tacticals[i]);
-const functionKey = (t) => t.functions.join('-');
-const functionRank = (t) => t.functions.map((f) => Object.keys(FUNCTION).indexOf(f));
+const chosenTactical = () => db().tacticals.find((x) => x.id === state.tactical);
+const functionKey = (s) => s.functions.join('-');
+const functionRank = (s) => s.functions.map((f) => FUNCTIONS.indexOf(f));
 const byFunction = (a, b) => a.functions.length - b.functions.length || inOrder(functionRank(a), functionRank(b));
-const functionLabel = (list) => (list.length === 1 ? `Sólo ${FUNCTION[list[0]]}` : capital(list.map((f) => FUNCTION[f]).join(' + ')));
-const functionsIn = (list) => [...new Map(list.filter((t) => t.functions.length).sort(byFunction).map((t) => [functionKey(t), t.functions]))];
-const tacticalFacts = ({ functions, laser }) => (functions.length ? capital(functions.map((f) => (f === 'laser' && laser ? `láser ${COLOR[laser]}` : FUNCTION[f])).join(' + ')) : 'Función sin clasificar');
+const functionLabel = (list) => (list.length === 1 ? t.onlyFunction(t.function[list[0]]) : capital(functionNames(list).join(' + ')));
+const functionsIn = (list) => [...new Map(list.filter((s) => s.functions.length).sort(byFunction).map((s) => [functionKey(s), s.functions]))];
+const functionText = ({ functions, laser }) => (functions.length ? functions.map((f) => (f === 'laser' && laser ? t.laserColor[laser] : t.function[f])).join(' + ') : t.unclassified);
+const tacticalFacts = (s) => capital(functionText(s));
 const tacticalKind = () => (['none', 'any'].includes(state.tactical) ? state.tactical : /^(with|has):/.test(state.tactical) ? 'with' : 'pick');
-/** Funciones marcadas. 'has:' pide al menos esas; 'with:', esas y ninguna más. */
+/** Ticked functions. 'has:' asks for at least those; 'with:', those and nothing else. */
 const marked = (wanted) => wanted.slice(wanted.indexOf(':') + 1).split('-').filter(Boolean);
-const withAll = (list, functions) => list.filter((t) => functions.every((f) => t.functions.includes(f)));
-const exactly = (list, functions) => list.some((t) => functionKey(t) === functions.join('-'));
-const tacticalFits = (list, wanted) => ['none', 'any'].includes(wanted) || (wanted.startsWith('has:') && withAll(list, marked(wanted)).length > 0) || list.some((t) => t.id === wanted || `with:${functionKey(t)}` === wanted);
-const tacticalText = (wanted) => (/^(with|has):/.test(wanted) ? `un dispositivo con ${marked(wanted).map((f) => FUNCTION[f]).join(' + ')}` : db().tacticals.find((t) => t.id === wanted)?.name ?? 'ese dispositivo');
+const withAll = (list, functions) => list.filter((s) => functions.every((f) => s.functions.includes(f)));
+const exactly = (list, functions) => list.some((s) => functionKey(s) === functions.join('-'));
+const tacticalFits = (list, wanted) => ['none', 'any'].includes(wanted) || (wanted.startsWith('has:') && withAll(list, marked(wanted)).length > 0) || list.some((s) => s.id === wanted || `with:${functionKey(s)}` === wanted);
+const tacticalText = (wanted) => (/^(with|has):/.test(wanted) ? t.deviceWith(functionNames(marked(wanted)).join(' + ')) : db().tacticals.find((x) => x.id === wanted)?.name ?? t.thatDevice);
 const setTactical = (wanted) => { state.tactical = wanted; changed(); };
 
-const listed = (functions) => functions.map((f) => FUNCTION[f]).join(' ni ');
-/** Las casillas: se desactiva la función que ningún dispositivo del arma tiene junto con lo marcado. */
+/** The checkboxes: a function that no device of the weapon has together with what is ticked gets disabled. */
 function syncFunctions(all) {
   const want = marked(state.tactical), fits = withAll(all, want), only = state.tactical.startsWith('with:');
-  const blocked = Object.keys(FUNCTION).filter((f) => !want.includes(f) && !withAll(all, [...want, f]).length);
+  const blocked = FUNCTIONS.filter((f) => !want.includes(f) && !withAll(all, [...want, f]).length);
   document.querySelectorAll('[data-function]').forEach((box) => { box.checked = want.includes(box.dataset.function); box.disabled = blocked.includes(box.dataset.function); });
   const alone = want.length > 0 && exactly(all, want);
   $('onlyThose').checked = only;
   $('onlyThose').disabled = !alone;
-  const count = only ? fits.filter((t) => t.functions.length === want.length).length : fits.length;
-  const always = Object.keys(FUNCTION).filter((f) => !want.includes(f) && fits.every((t) => t.functions.includes(f)));
-  $('functionsNote').textContent = !want.length ? 'Marcá lo que tiene que tener. Sin marcar nada, vale cualquiera.' : [
-    `${count} ${count === 1 ? 'dispositivo' : 'dispositivos'} para esta arma.`,
-    alone ? '' : always.length ? `Siempre ${always.length === 1 ? 'viene' : 'vienen'} también con ${always.map((f) => FUNCTION[f]).join(' y ')}.` : 'Ninguno trae sólo eso.',
-    blocked.length ? `No existe con eso y además ${listed(blocked)}.` : ''].filter(Boolean).join(' ');
+  const count = only ? fits.filter((s) => s.functions.length === want.length).length : fits.length;
+  const always = FUNCTIONS.filter((f) => !want.includes(f) && fits.every((s) => s.functions.includes(f)));
+  $('functionsNote').textContent = !want.length ? t.functionsHint : [
+    t.devices(count),
+    alone ? '' : always.length ? t.alwaysWith(joined(functionNames(always)), always.length > 1) : t.noneAlone,
+    blocked.length ? t.noneBoth(functionNames(blocked)) : ''].filter(Boolean).join(' ');
 }
 function markFunctions() {
-  const want = Object.keys(FUNCTION).filter((f) => document.querySelector(`[data-function=${f}]`).checked);
-  // "Sin otras funciones" sólo se mantiene si existe un dispositivo así.
+  const want = FUNCTIONS.filter((f) => document.querySelector(`[data-function=${f}]`).checked);
+  // "No other functions" only stays if such a device exists.
   setTactical(`${$('onlyThose').checked && exactly(tacticals(), want) ? 'with' : 'has'}:${want.join('-')}`);
 }
 
@@ -874,20 +938,20 @@ function syncTactical() {
   document.querySelectorAll('[data-tactical]').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.tactical === kind)); b.disabled = b.dataset.tactical !== 'none' && !all.length; });
   $('functions').hidden = kind !== 'with';
   if (kind === 'with') syncFunctions(all);
-  const t = kind === 'pick' ? db().tacticals.find((x) => x.id === state.tactical) : null;
-  $('chosenTactical').hidden = !t;
-  if (t) $('chosenTactical').replaceChildren(partImage(t), h('div', {}, t.name, h('small', {}, tacticalFacts(t))), h('button', { type: 'button', onclick: () => openPicker(tacticalPicker) }, 'Cambiar'));
+  const s = kind === 'pick' ? chosenTactical() : null;
+  $('chosenTactical').hidden = !s;
+  if (s) $('chosenTactical').replaceChildren(partImage(s), h('div', {}, s.name, h('small', {}, tacticalFacts(s))), h('button', { type: 'button', onclick: () => openPicker(tacticalPicker) }, t.change));
 }
 
 function partImage(s, size = 'icon') {
   const img = h('img', { src: photo(s.id, size), alt: '', loading: 'lazy' });
-  // Si no está la imagen grande sirve la chica.
+  // If the large image is missing, the small one will do.
   img.addEventListener('error', () => { if (size === 'icon') img.remove(); else { size = 'icon'; img.src = photo(s.id, 'icon'); } });
-  // El nombre corto va encima, como en el inventario del juego.
+  // The short name goes on top, like in the game's inventory.
   return h('span', { className: 'thumb' }, img, h('b', { 'aria-hidden': 'true', title: s.short }, s.short));
 }
 
-/** Oferta más barata de una pieza con los comerciantes marcados (igual que en el motor). */
+/** Cheapest offer of a part with the ticked traders (the same as in the engine). */
 function partOffer(s) {
   const a = options().availability;
   const open = (o) => !a || ((a.traders[o.trader] ?? 0) >= o.level && (a.quests || !o.quest));
@@ -898,28 +962,29 @@ function partOffer(s) {
   return offers.sort((x, y) => x.price - y.price)[0] ?? null;
 }
 
-// --- Panel para elegir una pieza puntual. Cada catálogo dice qué lista, cómo la agrupa y qué hace al elegir ---
+// --- Dialog to choose a specific part. Each catalog says what it lists, how it groups it and what choosing does ---
 const sightPicker = {
-  title: 'Elegir mira', placeholder: 'Buscar por nombre: ACOG, EOTech, PSO…', count: ['mira', 'miras'], empty: 'Ninguna mira coincide. Probá con otro nombre o aumento.',
+  text: () => t.sightPicker,
   list: sights, types: () => typesOf(sights()), selected: () => state.optic, choose: setSight,
-  all: 'Todo aumento', groupOf: zoomKey, groups: (list) => zoomsOf(list).map(([key, zoom]) => [key, zoomLabel(zoom)]), facts, sort: ['Aumento', byZoom],
-  // Si ya había pedido un aumento o un tipo, arranca filtrado por eso.
+  groupOf: zoomKey, groups: (list) => zoomsOf(list).map(([key, zoom]) => [key, zoomLabel(zoom)]), facts, sort: byZoom,
+  // If a zoom or a type was already requested, it starts filtered by it.
   start: () => ({ group: state.optic.startsWith('zoom:') ? state.optic.slice(5) : null, type: sightKind() === 'pick' ? 'any' : state.sightType }),
 };
 const tacticalPicker = {
-  title: 'Elegir láser o linterna', placeholder: 'Buscar por nombre: PEQ-15, Perst-3, SureFire…', count: ['dispositivo', 'dispositivos'], empty: 'Ningún dispositivo coincide. Probá con otro nombre o función.',
+  text: () => t.tacticalPicker,
   list: tacticals, types: () => [], selected: () => state.tactical, choose: setTactical,
-  all: 'Todas las funciones', groupOf: functionKey, groups: (list) => functionsIn(list).map(([key, l]) => [key, functionLabel(l)]), facts: tacticalFacts, sort: ['Función', byFunction],
+  groupOf: functionKey, groups: (list) => functionsIn(list).map(([key, l]) => [key, functionLabel(l)]), facts: tacticalFacts, sort: byFunction,
   start: () => ({ group: state.tactical.startsWith('with:') ? state.tactical.slice(5) : null, type: 'any' }),
 };
 let picker = null, filter = { group: null, type: 'any' };
 function openPicker(catalog) {
   picker = catalog;
   filter = picker.start();
-  $('pickTitle').textContent = `${picker.title} para ${current().short}`;
+  const text = picker.text();
+  $('pickTitle').textContent = text.title(current().short);
   $('pickSearch').value = '';
-  $('pickSearch').placeholder = picker.placeholder;
-  $('pickSort').replaceChildren(...[['ergo', 'Mejor ergo'], ['price', 'Más barata'], ['group', picker.sort[0]]].map(([value, text]) => h('option', { value }, text)));
+  $('pickSearch').placeholder = text.placeholder;
+  $('pickSort').replaceChildren(...[['ergo', t.bestErgo], ['price', t.cheapest], ['group', text.sort]].map(([value, label]) => h('option', { value }, label)));
   drawPicker();
   $('pickDialog').showModal();
   $('pickDialog').scrollTop = 0;
@@ -927,40 +992,40 @@ function openPicker(catalog) {
 function drawPicker() {
   const types = picker.types(), all = ofType(picker.list(), filter.type), query = $('pickSearch').value, sort = $('pickSort').value;
   const groups = picker.groups(all);
-  if (!groups.some(([key]) => key === filter.group)) filter.group = null; // ese grupo no existe en el tipo elegido
+  if (!groups.some(([key]) => key === filter.group)) filter.group = null; // that group does not exist in the chosen type
   const only = (change) => () => { Object.assign(filter, change); drawPicker(); };
   $('pickKinds').hidden = types.length < 3;
-  redraw($('pickKinds'), types.map((t) => chip(TYPES[t], filter.type === t, only({ type: t }))));
-  redraw($('pickGroups'), [chip(picker.all, filter.group === null, only({ group: null })), ...groups.map(([key, text]) => chip(text, filter.group === key, only({ group: key })))]);
+  redraw($('pickKinds'), types.map((type) => chip(t.sightTypes[type], filter.type === type, only({ type }))));
+  redraw($('pickGroups'), [chip(picker.text().all, filter.group === null, only({ group: null })), ...groups.map(([key, text]) => chip(text, filter.group === key, only({ group: key })))]);
   const mustBuy = state.limited || state.pricedOnly || state.budget != null;
   const rows = all.filter((s) => (filter.group === null || picker.groupOf(s) === filter.group) && matches(query, s.name, s.short, picker.facts(s))).map((s) => ({ s, offer: partOffer(s) }));
   const price = (x) => x.offer?.price ?? Infinity;
   const cheaper = (a, b) => (price(a) === price(b) ? 0 : price(a) - price(b));
-  rows.sort((a, b) => (sort === 'price' ? cheaper(a, b) : sort === 'group' ? picker.sort[1](a.s, b.s) : 0) || b.s.ergo - a.s.ergo || a.s.weight - b.s.weight || cheaper(a, b) || a.s.name.localeCompare(b.s.name));
-  $('pickCount').textContent = rows.length ? `${rows.length} ${picker.count[rows.length === 1 ? 0 : 1]}. El montaje que haga falta se agrega solo.` : picker.empty;
+  rows.sort((a, b) => (sort === 'price' ? cheaper(a, b) : sort === 'group' ? picker.sort(a.s, b.s) : 0) || b.s.ergo - a.s.ergo || a.s.weight - b.s.weight || cheaper(a, b) || a.s.name.localeCompare(b.s.name));
+  $('pickCount').textContent = rows.length ? `${picker.text().count(rows.length)}. ${t.mountAdded}` : picker.text().empty;
   $('pickList').replaceChildren(...rows.map(({ s, offer }) => {
     const [cost, from] = source(offer), blocked = !offer && mustBuy;
     return h('li', {}, h('button', { type: 'button', disabled: blocked, 'aria-pressed': String(s.id === picker.selected()), onclick: () => { $('pickDialog').close(); picker.choose(s.id); } },
       partImage(s), h('span', { className: 'name' }, s.name),
-      h('span', { className: 'facts' }, h('b', {}, picker.facts(s)), h('span', {}, `${signed(s.ergo, 2)} ergo`), h('span', {}, `${num(s.weight * 1000, 0)} g`), h('span', {}, blocked ? 'No se consigue con tus filtros' : cost), blocked ? null : h('small', {}, from))));
+      h('span', { className: 'facts' }, h('b', {}, picker.facts(s)), h('span', {}, `${signed(s.ergo, 2)} ergo`), h('span', {}, `${num(s.weight * 1000, 0)} g`), h('span', {}, blocked ? t.unavailable : cost), blocked ? null : h('small', {}, from))));
   }));
 }
 
-/** Si el arma nueva no admite la mira o el cargador pedidos, vuelve a lo general y lo avisa. */
+/** If the new weapon does not admit the requested sight or magazine, it goes back to the general option and says so. */
 let notice = null;
 function fit() {
   const w = current(), lost = [];
-  if (state.capacity !== 'factory' && state.capacity !== null && !w.capacities.includes(state.capacity)) { lost.push(`cargadores de ${state.capacity} balas: quedó el de fábrica`); state.capacity = 'factory'; }
-  if (state.sightType !== 'any' && !typesOf(sights()).includes(state.sightType)) { lost.push(`miras ${TYPES[state.sightType].toLowerCase()}: quedaron todas`); state.sightType = 'any'; }
-  // Una mira elegida por nombre no depende del tipo.
-  if (!anyFits(sightKind() === 'pick' ? sights() : ofType(sights(), state.sightType), state.optic) && state.optic !== 'magnified') { lost.push(`${sightText(state.optic)}: quedó libre`); state.optic = 'any'; }
-  if (!tacticalFits(tacticals(), state.tactical)) { lost.push(`${tacticalText(state.tactical)}: ${tacticals().length ? 'quedó cualquiera' : 'quedó sin láser ni linterna'}`); state.tactical = tacticals().length ? 'any' : 'none'; }
-  notice = lost.length ? `Esta arma no admite ${lost.join('; ni ')}.` : null;
+  if (state.capacity !== 'factory' && state.capacity !== null && !w.capacities.includes(state.capacity)) { const was = state.capacity; lost.push(() => t.lostMag(was)); state.capacity = 'factory'; }
+  if (state.sightType !== 'any' && !typesOf(sights()).includes(state.sightType)) { const was = state.sightType; lost.push(() => t.lostType(t.sightTypes[was].toLowerCase())); state.sightType = 'any'; }
+  // A sight chosen by name does not depend on the type.
+  if (!anyFits(sightKind() === 'pick' ? sights() : ofType(sights(), state.sightType), state.optic) && state.optic !== 'magnified') { const was = state.optic; lost.push(() => t.lostSight(sightText(was))); state.optic = 'any'; }
+  if (!tacticalFits(tacticals(), state.tactical)) { const was = state.tactical, any = tacticals().length > 0; lost.push(() => t.lostTactical(tacticalText(was), any)); state.tactical = any ? 'any' : 'none'; }
+  notice = lost.length ? () => t.notAccepted(lost.map((f) => f())) : null; // written when shown, in the language of that moment
 }
 const capacity = () => (state.capacity === 'factory' ? (current().capacities.includes(current().magazine) ? current().magazine : null) : state.capacity);
 
 function choose(w) {
-  // Las piezas fijadas son de otra arma. Los vetos de cada build se recuerdan.
+  // Pinned parts belong to another weapon. The bans of each build are remembered.
   if (w.id !== state.weapon) state.pinned = [];
   state.weapon = w.id;
   openFinder(false);
@@ -978,14 +1043,22 @@ function listen() {
   document.querySelectorAll('[data-tactical]').forEach((b) => b.addEventListener('click', tacticalActions[b.dataset.tactical]));
   document.querySelectorAll('[data-sight]').forEach((b) => b.addEventListener('click', sightActions[b.dataset.sight]));
   $('noSight').addEventListener('change', () => setSight($('noSight').checked ? 'none' : 'any'));
-  $('reportOpen').addEventListener('click', () => { $('reportStatus').textContent = ''; $('reportClose').textContent = 'Cancelar'; $('reportDialog').showModal(); $('reportText').focus(); });
+  $('reportOpen').addEventListener('click', () => { $('reportStatus').textContent = ''; $('reportClose').textContent = t.cancel; $('reportDialog').showModal(); $('reportText').focus(); });
   $('reportClose').addEventListener('click', () => $('reportDialog').close());
+  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => useLang(b.dataset.lang)));
+  $('save').addEventListener('click', toggleSaved);
+  past.onOther(() => { drawSaved(); if ($('historyDialog').open) drawHistory(); });
   $('historyOpen').addEventListener('click', () => { drawHistory(); $('historyDialog').showModal(); });
   $('historyClose').addEventListener('click', () => $('historyDialog').close());
-  $('historyClear').addEventListener('click', () => { past.change(() => []); drawHistory(); $('historyClose').focus(); });
+  // Deleting them all asks for confirmation on the same button.
+  $('historyClear').addEventListener('click', () => {
+    if (!$('historyClear').classList.contains('sure')) { $('historyClear').classList.add('sure'); $('historyClear').textContent = t.clearSure(savedList().length); return; }
+    past.change(() => []); savedNow = null; drawHistory(); drawSaved(); $('historyClose').focus();
+  });
+  $('historyClear').addEventListener('blur', () => { $('historyClear').classList.remove('sure'); $('historyClear').textContent = t.clearAll; });
   $('reportSave').addEventListener('click', saveReport);
   $('pickClose').addEventListener('click', () => $('pickDialog').close());
-  $('pickDialog').addEventListener('click', (e) => { if (e.target === $('pickDialog')) $('pickDialog').close(); }); // clic afuera
+  $('pickDialog').addEventListener('click', (e) => { if (e.target === $('pickDialog')) $('pickDialog').close(); }); // click outside
   $('pickSearch').addEventListener('input', drawPicker);
   $('pickSort').addEventListener('change', drawPicker);
   $('controls').addEventListener('submit', (e) => e.preventDefault());
@@ -1001,12 +1074,10 @@ function listen() {
     });
     $(id).addEventListener('blur', sync);
   }
-  document.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { state.gameMode = b.dataset.game; $('level').value = state.levels[state.gameMode] ?? ''; footer(); changed(); }));
+  document.querySelectorAll('[data-game]').forEach((b) => b.addEventListener('click', () => { state.gameMode = b.dataset.game; footer(); changed(); }));
   document.querySelectorAll('[data-suppressor]').forEach((b) => b.addEventListener('click', () => { state.suppressor = b.dataset.suppressor; changed(); }));
   for (const id of ['magazine', 'pricedOnly', 'ergoCap', 'mountsNeedScope', 'opticOnTop', 'secondSight']) $(id).addEventListener('change', () => { state[id] = $(id).checked; changed(); });
   document.querySelectorAll('[data-access]').forEach((b) => b.addEventListener('click', () => { state.limited = b.dataset.access !== 'any'; if (state.limited) state.flea = b.dataset.access === 'market'; changed(); }));
-  $('level').addEventListener('input', () => { const n = parseInt($('level').value, 10); state.levels[state.gameMode] = n >= 1 ? Math.min(n, 79) : null; changed(450); });
-  $('wholeMarket').addEventListener('click', () => { state.levels[state.gameMode] = null; $('level').value = ''; changed(); });
   $('hasWeapon').addEventListener('change', () => setHasWeapon($('hasWeapon').checked));
   $('barters').addEventListener('change', () => { state.barters = $('barters').checked; changed(); });
   $('quests').addEventListener('change', () => { state.quests = $('quests').checked; changed(); });
@@ -1017,34 +1088,55 @@ function listen() {
   $('showEmpty').addEventListener('change', () => { state.showEmpty = $('showEmpty').checked; keep(); drawBench(); });
   $('benchReset').addEventListener('click', () => { delete state.placed[state.weapon]; keep(); drawBench(); });
   $('own').addEventListener('click', () => { state.owned[state.weapon] = snapshot(last.build); base = null; changed(); });
+  $('share').addEventListener('click', async () => {
+    const link = location.origin + location.pathname + linkTo({ gameMode: state.gameMode, weapon: last.weapon.id, parts: last.build.parts });
+    try { await navigator.clipboard.writeText(link); $('share').textContent = t.linkCopied; } catch { $('share').textContent = t.notCopied; }
+    setTimeout(() => { $('share').textContent = t.share; }, 1800);
+  });
+  addEventListener('hashchange', openLink);
   $('copy').addEventListener('click', async () => {
     const { build, weapon } = last;
-    const text = [`${weapon.name}: ${num(Math.max(0, build.stats.ergo))} ergo, ${num(build.stats.recoilV, 0)} recoil vertical, ${rub(build.price.total)}`,
-      `${weapon.name} (${build.price.hasWeapon ? 'ya la tenés' : source(build.price.weapon).join(', ')})`,
+    const text = [t.copyHead(weapon.name, num(Math.max(0, build.stats.ergo)), num(build.stats.recoilV, 0), rub(build.price.total)),
+      `${weapon.name} (${build.price.hasWeapon ? t.copyOwned : source(build.price.weapon).join(', ')})`,
       ...build.parts.map((p) => `${'  '.repeat(p.depth)}${p.name} (${source(p.offer).join(', ')})`)].join('\n');
-    try { await navigator.clipboard.writeText(text); $('copy').textContent = 'Lista copiada'; } catch { $('copy').textContent = 'No se pudo copiar'; }
-    setTimeout(() => { $('copy').textContent = 'Copiar lista'; }, 1800);
+    try { await navigator.clipboard.writeText(text); $('copy').textContent = t.copied; } catch { $('copy').textContent = t.notCopied; }
+    setTimeout(() => { $('copy').textContent = t.copy; }, 1800);
   });
-  // Al bajar, el resultado y las opciones quedan a mano en una barra.
+  // On scrolling down, the result and the options stay at hand in a bar.
   new IntersectionObserver(([e]) => { const on = !e.isIntersecting && e.boundingClientRect.bottom < 0; $('mini').classList.toggle('on', on); $('mini').inert = !on; $('mini').ariaHidden = String(!on); }).observe($('strip'));
   $('toOptions').addEventListener('click', () => $('stripTitle').scrollIntoView({ block: 'start', behavior: calm() }));
   let width = innerWidth;
   addEventListener('resize', () => { if (last && innerWidth !== width) { width = innerWidth; drawView(); } });
 }
 
-const moment = (t) => new Date(t).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-/** Qué es el precio elegido, cuándo lo chequeó tarkov.dev y cuándo se bajó. */
+/** Switches language without computing anything again: it rewrites what is on screen. */
+function useLang(code) {
+  state.lang = code;
+  setLang(code);
+  keep();
+  $('copy').textContent = t.copy;
+  $('share').textContent = t.share;
+  footer();
+  sync();
+  if (!$('finder').hidden) drawFinder();
+  drawSaved();
+  if (last) render();
+  if (last || failure) banner();
+}
+
+const moment = (time) => new Date(time).toLocaleString(t.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+/** What the chosen price is, when tarkov.dev checked it and when it was downloaded. */
 function priceNote() {
   const { checkedAt, fetchedAt } = db(), fetched = Date.parse(fetchedAt);
   $('priceNote').replaceChildren(
-    state.fleaPrice === 'last' ? 'La oferta más baja que vio tarkov.dev la última vez que miró cada pieza.' : 'Promedio de las ofertas de las últimas 24 horas.',
-    h('span', {}, `Último chequeo: ${moment(checkedAt)} (${ago(checkedAt)})`),
-    h('span', {}, `Precios actualizados: ${moment(fetched)} (${ago(fetched)})`));
+    state.fleaPrice === 'last' ? t.priceLast : t.priceAverage,
+    h('span', {}, t.checked(moment(checkedAt), ago(checkedAt))),
+    h('span', {}, t.updated(moment(fetched), ago(fetched))));
 }
 
 function footer() {
-  const date = new Date(db().fetchedAt).toLocaleString('es-AR', { dateStyle: 'long' });
-  $('footer').replaceChildren(`Datos de `, h('a', { href: 'https://tarkov.dev', target: '_blank', rel: 'noreferrer' }, 'tarkov.dev'), `, del ${date}. The Sommelier es un proyecto de fans: no es oficial ni tiene relación con Battlestate Games.`);
+  const date = new Date(db().fetchedAt).toLocaleDateString(t.locale, { dateStyle: 'long' });
+  $('footer').replaceChildren(t.dataFrom, h('a', { href: 'https://tarkov.dev', target: '_blank', rel: 'noreferrer' }, 'tarkov.dev'), t.footer(date));
 }
 
 try {
@@ -1052,7 +1144,7 @@ try {
   if (!res.ok) throw new Error(`meta.json: ${res.status}`);
   meta = await res.json();
   start(meta.version);
-  // La versión para PC guardaba estos vetos en un archivo: se traen una sola vez.
+  // The PC version kept these bans in a file: they are brought over only once.
   if (!forever.exists() && ['localhost', '127.0.0.1'].includes(location.hostname)) {
     const old = await fetch('./settings.json').then((r) => (r.ok ? r.json() : null)).catch(() => null);
     if (old) forever.change(() => old.banned.filter((id) => meta.names[id]));
@@ -1068,8 +1160,9 @@ try {
   $('setup').hidden = false;
   listen();
   footer();
-  changed();
+  drawSaved();
+  if (!openLink()) changed();
 } catch (e) {
   console.error(e);
-  message('No se pudieron cargar las armas. Fijate tu conexión y recargá la página.', true);
+  message(t.loadError, true);
 }

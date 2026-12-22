@@ -1,19 +1,19 @@
-# Simulación completa
+# Full simulation
 
-- **fecha**: 2026-12-22T02:07:07.337Z
-- **datos**: 2026-12-21T23:39:26.676Z
-- **armas**: 163
-- **simulaciones**: 489
-- **ilegales**: 0
-- **discrepancias**: 0
-- **errores**: 0
-- **incoherentes**: 0
-- **tiempo_ms**: {"mediana":67,"p90":416,"maximo":1999}
-- **duracion_s**: 31
+- **date**: 2026-12-22T13:18:46.094Z
+- **data**: 2026-12-22T03:49:28.934Z
+- **weapons**: 163
+- **simulations**: 489
+- **illegal**: 0
+- **disagreements**: 0
+- **errors**: 0
+- **inconsistent**: 0
+- **time_ms**: {"median":15,"p90":121,"max":1036}
+- **duration_s**: 15
 
-Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 0, igual que la trata el juego). Exigencias: cargador y mira óptica cuando el arma los admite.
+Each cell is `ergonomics / vertical recoil` (a negative sum is shown as 0, the way the game treats it). Required: a magazine and a sight when the weapon takes them.
 
-| Arma | De fábrica | Máx. ergo | Equilibrado | Mín. recoil |
+| Weapon | Factory | Max. ergo | Balanced | Min. recoil |
 |---|---|---|---|---|
 | 20x1mm toy gun | 100 / 380 | 100 / 380 | 100 / 380 | 100 / 380 |
 | Accuracy International AXMC .338 LM bolt-action sniper rifle | 11.5 / 240 | 15.5 / 225 | 13.5 / 188 | 0 / 182 |
@@ -37,7 +37,7 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Custom Guns NL545 (DI) 5.45x39 assault rifle | 60 / 64 | 100.3 / 66 | 78 / 58 | 50.5 / 51 |
 | Custom Guns NL545 (GP) 5.45x39 assault rifle | 57 / 66 | 100 / 70 | 76.5 / 62 | 48.5 / 55 |
 | Degtyarev RPD 7.62x39 machine gun | 24 / 73 | 72 / 80 | 58 / 62 | 27.5 / 54 |
-| Degtyarev RPDN 7.62x39 machine gun | 24 / 73 | 74 / 80 | 51.5 / 60 | 12.5 / 49 |
+| Degtyarev RPDN 7.62x39 machine gun | 24 / 73 | 71 / 80 | 50.5 / 60 | 12.5 / 49 |
 | Desert Tech MDR 5.56x45 assault rifle | 70.5 / 68 | 96.8 / 66 | 79.5 / 61 | 58 / 58 |
 | Desert Tech MDR 7.62x51 assault rifle | 61 / 104 | 86.8 / 112 | 80 / 95 | 55 / 89 |
 | DS Arms SA58 7.62x51 assault rifle | 51.5 / 135 | 85.8 / 151 | 62.8 / 111 | 21.5 / 88 |
@@ -75,20 +75,20 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Kalashnikov AK-105 5.45x39 assault rifle | 63.599999999999994 / 73 | 100 / 61 | 83.7 / 56 | 65.7 / 51 |
 | Kalashnikov AK-12 5.45x39 assault rifle | 65.9 / 70 | 100.3 / 67 | 79.6 / 56 | 38.6 / 50 |
 | Kalashnikov AK-308 7.62x51 assault rifle | 60.4 / 103 | 92.6 / 121 | 69.6 / 92 | 17.6 / 78 |
-| Kalashnikov AK-74 5.45x39 assault rifle | 47 / 71 | 100 / 67 | 74.1 / 55 | 27.1 / 48 |
+| Kalashnikov AK-74 5.45x39 assault rifle | 47 / 71 | 100 / 68 | 75.1 / 55 | 27.1 / 48 |
 | Kalashnikov AK-74M 5.45x39 assault rifle | 54.1 / 69 | 100 / 64 | 68.5 / 51 | 16.7 / 44 |
 | Kalashnikov AK-74N 5.45x39 assault rifle | 48 / 71 | 100 / 65 | 67.7 / 52 | 14.7 / 44 |
 | Kalashnikov AKM 7.62x39 assault rifle | 42 / 90 | 100 / 97 | 77.4 / 71 | 22.6 / 60 |
 | Kalashnikov AKMN 7.62x39 assault rifle | 44 / 90 | 100 / 89 | 66.6 / 67 | 9.1 / 55 |
-| Kalashnikov AKMS 7.62x39 assault rifle | 52 / 93 | 93.1 / 98 | 67.9 / 73 | 11.1 / 62 |
+| Kalashnikov AKMS 7.62x39 assault rifle | 52 / 93 | 91.9 / 98 | 67.9 / 73 | 11.1 / 62 |
 | Kalashnikov AKMSN 7.62x39 assault rifle | 52 / 93 | 95.1 / 98 | 64.1 / 71 | 0 / 57 |
-| Kalashnikov AKS-74 5.45x39 assault rifle | 55 / 67 | 100 / 65 | 76.7 / 52 | 28.1 / 45 |
+| Kalashnikov AKS-74 5.45x39 assault rifle | 55 / 67 | 99 / 65 | 76.1 / 52 | 28.1 / 45 |
 | Kalashnikov AKS-74N 5.45x39 assault rifle | 56 / 67 | 100 / 62 | 68.7 / 49 | 15.7 / 41 |
-| Kalashnikov AKS-74U 5.45x39 assault rifle | 66.5 / 80 | 100 / 68 | 91.5 / 64 | 79.5 / 60 |
-| Kalashnikov AKS-74UB 5.45x39 assault rifle | 49.5 / 83 | 100 / 70 | 87.5 / 62 | 61.5 / 55 |
-| Kalashnikov AKS-74UN 5.45x39 assault rifle | 66.5 / 80 | 100 / 68 | 81 / 61 | 61.5 / 55 |
+| Kalashnikov AKS-74U 5.45x39 assault rifle | 66.5 / 80 | 100 / 71 | 91.5 / 64 | 77.5 / 60 |
+| Kalashnikov AKS-74UB 5.45x39 assault rifle | 49.5 / 83 | 100 / 71 | 85.5 / 62 | 61.5 / 55 |
+| Kalashnikov AKS-74UN 5.45x39 assault rifle | 66.5 / 80 | 100 / 71 | 85.5 / 62 | 61.5 / 55 |
 | Kalashnikov PKM 7.62x54R machine gun | 13 / 81 | 49 / 87 | 42 / 63 | 21.5 / 55 |
-| Kalashnikov PKP 7.62x54R infantry machine gun | 17.5 / 88 | 50 / 87 | 36 / 61 | 6.5 / 48 |
+| Kalashnikov PKP 7.62x54R infantry machine gun | 17.5 / 88 | 50 / 87 | 35 / 61 | 6.5 / 48 |
 | KBP 9A-91 9x39 compact assault rifle | 75.5 / 85 | 90 / 85 | 77 / 67 | 52 / 60 |
 | KBP VSK-94 9x39 rifle | 54.5 / 60 | 76 / 76 | 63 / 58 | 38 / 51 |
 | Kel-Tec RFB 7.62x51 rifle | 87.8 / 131 | 100.3 / 114 | 93.8 / 110 | 85.8 / 107 |
@@ -109,14 +109,14 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Molot Arms Simonov OP-SKS 7.62x39 carbine | 37 / 97 | 71 / 75 | 49.5 / 58 | 12.5 / 44 |
 | Molot Arms VPO-101 Vepr-Hunter 7.62x51 carbine | 50 / 117 | 56 / 113 | 39 / 105 | 19 / 98 |
 | Molot Arms VPO-136 Vepr-KM 7.62x39 carbine | 52 / 112 | 100 / 109 | 75.5 / 86 | 24.5 / 74 |
-| Molot Arms VPO-209 .366 TKM carbine | 54 / 122 | 100 / 122 | 63 / 101 | 8.5 / 87 |
+| Molot Arms VPO-209 .366 TKM carbine | 54 / 122 | 100.5 / 123 | 62.5 / 101 | 8.5 / 87 |
 | Molot Arms VPO-215 Gornostay .366 TKM bolt-action rifle | 28.5 / 130 | 79.5 / 126 | 46.5 / 105 | 4.5 / 89 |
 | Mosin 7.62x54R bolt-action rifle (Infantry) | 3 / 178 | 48 / 264 | 33 / 137 | 28 / 100 |
-| Mosin 7.62x54R bolt-action rifle (Sniper) | 4 / 178 | 50 / 153 | 45 / 115 | 28 / 100 |
+| Mosin 7.62x54R bolt-action rifle (Sniper) | 4 / 178 | 50 / 153 | 45 / 115 | 27 / 100 |
 | Mossberg 590A1 12ga pump-action shotgun | 56 / 299 | 91.3 / 315 | 76.3 / 274 | 62 / 250 |
 | MP-133 12ga pump-action shotgun | 48 / 290 | 81 / 296 | 64 / 216 | 26 / 171 |
 | MP-153 12ga semi-automatic shotgun | 40 / 230 | 68 / 256 | 52.5 / 195 | 28 / 162 |
-| MP-155 12ga semi-automatic shotgun | 51 / 235 | 77 / 215 | 69 / 167 | 52.9 / 143 |
+| MP-155 12ga semi-automatic shotgun | 51 / 235 | 77 / 215 | 68 / 160 | 50 / 143 |
 | MP-18 7.62x54R single-shot rifle | 25 / 186 | 28 / 186 | 28 / 186 | 28 / 186 |
 | MP-43 12ga sawed-off double-barrel shotgun | 53 / 279 | 53 / 279 | 53 / 279 | 53 / 279 |
 | MP-43-1C 12ga double-barrel shotgun | 39 / 240 | 43 / 259 | 39 / 240 | 37 / 234 |
@@ -126,7 +126,7 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Norinco QBZ-191 5.8x42 assault rifle | 72 / 71 | 86.8 / 78 | 76.3 / 65 | 55.5 / 59 |
 | ORSIS T-5000M 7.62x51 bolt-action sniper rifle | 49.5 / 76 | 52.5 / 85 | 50.5 / 76 | 46.5 / 73 |
 | PB 9x18PM silenced pistol | 60 / 350 | 81 / 380 | 81 / 380 | 60 / 350 |
-| PP-19-01 Vityaz 9x19 submachine gun | 57.5 / 41 | 100.5 / 43 | 75.5 / 37 | 41 / 32 |
+| PP-19-01 Vityaz 9x19 submachine gun | 57.5 / 41 | 100 / 43 | 75.5 / 37 | 41 / 32 |
 | PP-9 Klin 9x18PMM submachine gun | 67 / 50 | 69 / 50 | 69 / 50 | 69 / 50 |
 | PP-91 Kedr 9x18PM submachine gun | 67 / 50 | 69 / 50 | 69 / 50 | 69 / 50 |
 | PP-91-01 Kedr-B 9x18PM submachine gun | 51 / 42 | 54 / 42 | 54 / 42 | 54 / 42 |
@@ -143,7 +143,7 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Saiga-12K 12ga automatic shotgun | 30.9 / 170 | 100 / 196 | 81.3 / 159 | 52 / 134 |
 | Saiga-12K 12ga automatic shotgun (Redline) | 70 / 189 | 100 / 182 | 81.8 / 153 | 57 / 134 |
 | Saiga-12K ver.10 12ga semi-automatic shotgun | 61 / 226 | 100 / 196 | 81.3 / 159 | 52 / 134 |
-| Saiga-9 9x19 carbine | 54.5 / 30 | 100 / 32 | 81.5 / 28 | 53 / 25 |
+| Saiga-9 9x19 carbine | 54.5 / 30 | 100.3 / 32 | 80.5 / 28 | 51.5 / 25 |
 | Sako TRG M10 .338 LM bolt-action sniper rifle | 18 / 304 | 32 / 344 | 29 / 267 | 0 / 244 |
 | Serdyukov SR-1MP Gyurza 9x21 pistol | 81 / 442 | 80 / 442 | 80 / 442 | 71 / 433 |
 | SIG MCX .300 Blackout assault rifle | 71.5 / 82 | 100.3 / 81 | 78 / 69 | 47.5 / 59 |
@@ -160,7 +160,7 @@ Cada celda es `ergonomía / recoil vertical` (una suma negativa se muestra como 
 | Steyr AUG A3 5.56x45 assault rifle | 73 / 73 | 100.25 / 68 | 86.8 / 64 | 64.3 / 60 |
 | Steyr AUG A3 5.56x45 assault rifle (Black) | 84 / 75 | 100.25 / 68 | 86.8 / 64 | 64.3 / 60 |
 | SV-98 7.62x54R bolt-action sniper rifle | 30 / 200 | 75.5 / 187 | 73.5 / 155 | 73 / 154 |
-| SVDS 7.62x54R sniper rifle | 51 / 114 | 90.3 / 141 | 60.3 / 98 | 12.5 / 70 |
+| SVDS 7.62x54R sniper rifle | 51 / 114 | 90.3 / 141 | 60 / 99 | 12.5 / 70 |
 | SWORD International Mk-18 .338 LM marksman rifle | 24 / 238 | 60.3 / 309 | 42.5 / 234 | 0 / 200 |
 | TDI KRISS Vector Gen.2 .45 ACP submachine gun | 70 / 45 | 98 / 47 | 82.5 / 42 | 58.5 / 38 |
 | TDI KRISS Vector Gen.2 9x19 submachine gun | 75 / 37 | 100 / 39 | 82 / 32 | 43.5 / 30 |

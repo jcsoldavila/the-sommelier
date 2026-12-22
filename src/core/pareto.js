@@ -1,22 +1,23 @@
-// Motor de stats: programación dinámica sobre fronteras de Pareto + branch & bound.
+// Stats engine: dynamic programming over Pareto frontiers + branch & bound.
 //
-// Sin conflictos, lo mejor que puede dar una pieza depende sólo de sus slots, así que
-// la frontera (ergo, recoil) de cada pieza se calcula de abajo hacia arriba y sirve
-// para cualquier objetivo. Esa solución relajada es una cota de la real. Si trae un
-// conflicto se abren dos ramas que cubren todos los casos: "sin la pieza a" y "sin
-// ninguno de los enemigos de a". Se explora siempre la más prometedora, de modo que
-// la primera solución sin conflictos es el óptimo demostrado.
+// Without conflicts, the best a part can give depends only on its slots, so the
+// (ergo, recoil) frontier of each part is computed bottom-up and works for any
+// objective. That relaxed solution is a bound of the real one. If it brings a
+// conflict, two branches that cover every case are opened: "without part a" and "without
+// any of a's enemies". The most promising one is always explored first, so
+// the first solution without conflicts is the proven optimum.
 import { BuildError } from './problem.js';
+import { say } from './messages.js';
 
-// Stats en enteros para comparar sin error de redondeo.
+// Stats as integers, to compare without rounding errors.
 export const E_UNIT = 0.05;
 export const R_UNIT = 0.0005;
 export const eu = (v) => Math.round(v / E_UNIT);
 export const ru = (v) => Math.round(v / R_UNIT);
 
 /**
- * Piso de ergo y techo de recoil en unidades enteras. El juego muestra el recoil
- * redondeado, así que "hasta 50" acepta todo lo que se ve como 50.
+ * Ergo floor and recoil ceiling in integer units. The game shows recoil
+ * rounded, so "up to 50" accepts everything that reads as 50.
  */
 export function limitsOf({ weapon, opt }) {
   return {
@@ -25,10 +26,10 @@ export function limitsOf({ weapon, opt }) {
   };
 }
 
-/** Puntaje a partir del cual un punto no cumple los límites pedidos. */
+/** Score from which a point does not meet the requested limits. */
 export const IMPOSSIBLE = 1e9;
 
-export const MAX_FLAGS = 5; // exigencias + piezas fijadas que admite este motor
+export const MAX_FLAGS = 5; // requirements + pinned parts this engine admits
 
 const NONE = new Set();
 
@@ -41,12 +42,12 @@ function pareto(list) {
   return out;
 }
 
-/** Lo mismo con una tercera dimensión, `a`: lo que cada punto aporta para cumplir el techo de MOA. */
+/** The same with a third dimension, `a`: what each point contributes to meeting the MOA cap. */
 function paretoAim(list) {
   if (list.length < 2) return list;
   list.sort((x, y) => y.e - x.e || x.r - y.r || y.a - x.a);
   const out = [];
-  let stair = []; // de los que ya entraron (con más ergo), los que ninguno supera en recoil y `a`
+  let stair = []; // of those already in (with more ergo), the ones none beats in recoil and `a`
   for (const p of list) {
     if (stair.some((q) => q.r <= p.r && q.a >= p.a)) continue;
     out.push(p);
@@ -57,16 +58,16 @@ function paretoAim(list) {
 }
 
 export class ParetoEngine {
-  /** `axes(id) → { e, r }` cambia qué se compara: `e` cuanto más mejor, `r` cuanto menos mejor. Sin eso, ergo y recoil. */
+  /** `axes(id) → { e, r }` changes what is compared: `e` the higher the better, `r` the lower the better. Without it, ergo and recoil. */
   constructor(problem, axes = null) {
     this.p = problem;
     this.front = problem.aim ? paretoAim : pareto;
     const { data, weapon, order, ownSlots, conflicts, slotBlocks } = problem;
     this.root = weapon.id;
-    this.up = [...order].reverse(); // hijos antes que padres
+    this.up = [...order].reverse(); // children before parents
     this.flags = [...problem.requirements.map((r) => new Set(r.items)), ...problem.pinned.map((id) => new Set([id]))];
-    if (this.flags.length > MAX_FLAGS) throw new RangeError('demasiadas exigencias para este motor');
-    // Exigencias que admiten una sola pieza: no se combinan dos ramas que ya la traen.
+    if (this.flags.length > MAX_FLAGS) throw new RangeError('too many requirements for this engine');
+    // Requirements that admit a single part: two branches that already bring it are not combined.
     this.once = problem.requirements.reduce((x, r, i) => (r.once ? x | (1 << i) : x), 0);
     this.full = (1 << this.flags.length) - 1;
     this.self = new Map(order.map((id) => {
@@ -126,13 +127,13 @@ export class ParetoEngine {
     return { items, slots };
   }
 
-  /** Pieza conflictiva con más enemigos (ramifica mejor), o null si es armable. */
+  /** Conflicting part with the most enemies (it branches better), or null if it can be assembled. */
   conflicting(point) {
     const { items, slots } = ParetoEngine.usage(point);
     let pick = null, most = -1;
     for (const [a, count] of items) {
       const foes = this.enemies.get(a);
-      if (count > 1 && a !== this.root && this.p.data.mods[a].conflicts.includes(a)) throw new RangeError('pieza repetida incompatible consigo misma');
+      if (count > 1 && a !== this.root && this.p.data.mods[a].conflicts.includes(a)) throw new RangeError('repeated part that conflicts with itself');
       let clash = [...(this.blocks.get(a) ?? [])].some((s) => slots.has(s));
       for (const b of foes) if (items.has(b)) { clash = true; break; }
       if (clash && foes.size > most) { pick = a; most = foes.size; }
@@ -140,7 +141,7 @@ export class ParetoEngine {
     return pick;
   }
 
-  /** Las dos ramas que cubren todos los casos: sin `bad`, o sin sus enemigos. */
+  /** The two branches that cover every case: without `bad`, or without its enemies. */
   branches(node, bad) {
     return [[[bad], NONE], [[...this.enemies.get(bad)], this.blocks.get(bad) ?? NONE]].map(([ban, close]) => {
       const fresh = ban.filter((x) => !node.banned.has(x));
@@ -157,8 +158,8 @@ export class ParetoEngine {
   }
 
   /**
-   * Minimiza `score(punto) → [primario, secundario]`. Para que la cota valga, el
-   * puntaje no puede mejorar cuando baja la ergo o sube el recoil.
+   * Minimizes `score(point) → [primary, secondary]`. For the bound to hold, the
+   * score cannot improve when ergo drops or recoil rises.
    */
   search(score, maxNodes = 50_000) {
     const less = (a, b) => a[0] < b[0] - 1e-9 || (a[0] < b[0] + 1e-9 && a[1] < b[1] - 1e-9);
@@ -174,10 +175,10 @@ export class ParetoEngine {
       let k = 0;
       for (let i = 1; i < queue.length; i++) if (less(queue[i].s, queue[k].s)) k = i;
       const [node] = queue.splice(k, 1);
-      if (node.s[0] >= IMPOSSIBLE) return null; // ni la mejor cota cumple los límites
+      if (node.s[0] >= IMPOSSIBLE) return null; // not even the best bound meets the limits
       const bad = this.conflicting(node.p);
       if (bad === null) return node.p;
-      if (++this.nodes > maxNodes) throw new BuildError('solver', 'La búsqueda superó el límite de nodos sin probar el óptimo.');
+      if (++this.nodes > maxNodes) throw new BuildError('solver', say('nodes'));
       for (const child of this.branches(node, bad)) {
         const r = relax(child.table);
         if (r) queue.push({ ...child, ...r });
@@ -187,10 +188,10 @@ export class ParetoEngine {
   }
 
   /**
-   * Qué piezas pueden aparecer, y en qué slot, en alguna build con ergo ≥ e y
-   * recoil ≤ r. Ramifica por conflictos y descarta las ramas que no llegan a esas
-   * stats; lo que queda es la unión de las ramas vivas. Al llegar al límite de nodos
-   * las pendientes se aceptan enteras, así que nunca descarta de más.
+   * Which parts can appear, and in which slot, in some build with ergo ≥ e and
+   * recoil ≤ r. It branches on conflicts and discards the branches that do not reach those
+   * stats; what is left is the union of the live branches. On reaching the node limit
+   * the pending ones are accepted whole, so it never discards too much.
    */
   usable(e, r, maxNodes = 150) {
     const keep = new Map(this.p.slots.map((s) => [s, new Set()]));
@@ -206,7 +207,7 @@ export class ParetoEngine {
     return keep;
   }
 
-  /** Lo mismo dentro de una rama, combinando la frontera de cada pieza con la del resto del arma. */
+  /** The same within a branch, combining the frontier of each part with that of the rest of the weapon. */
   usableIn({ table, closed }, e, r) {
     const flat = (masks) => this.front((masks ?? []).flat());
     const sum = (A, B) => this.front(A.flatMap((a) => B.map((b) => ({ e: a.e + b.e, r: a.r + b.r, a: a.a + b.a }))));

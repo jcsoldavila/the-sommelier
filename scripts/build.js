@@ -1,4 +1,4 @@
-// Genera el sitio completo en dist/, listo para subir a cualquier hosting de archivos.
+// Generates the whole site in dist/, ready to upload to any static file host.
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,6 @@ for (const [url, read] of files) {
   await writeFile(file, content);
   total += Buffer.byteLength(content);
 }
-// Formato de Cloudflare. Los datos llevan su versión en la dirección, así que se pueden guardar para siempre.
+// Cloudflare format. The data carries its version in the address, so it can be cached forever.
 await writeFile(path.join(OUT, '_headers'), `/*\n${Object.entries(HEADERS).map(([k, v]) => `  ${k}: ${v}\n`).join('')}\n/data/*\n  Cache-Control: public, max-age=31536000, immutable\n`);
-console.log(`dist/: ${files.size + 1} archivos, ${(total / 1e6).toFixed(1)} MB`);
+console.log(`dist/: ${files.size + 1} files, ${(total / 1e6).toFixed(1)} MB`);

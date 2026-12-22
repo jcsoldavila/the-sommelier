@@ -30,7 +30,7 @@ input[type=text], input[type=search], select, textarea { background: var(--bg); 
 input::placeholder { color: var(--faint); }
 input[type=checkbox], input[type=range] { accent-color: var(--brass); }
 
-/* Arriba de todo, y la barra que queda fija al bajar */
+/* The very top, and the bar that stays fixed on scrolling down */
 .top { border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; gap: 28px; min-height: 68px; }
 h1 { font-size: 24px; color: var(--brass); }
@@ -38,6 +38,8 @@ h1 { font-size: 24px; color: var(--brass); }
 .seg button { padding: 7px 16px; border-color: transparent; color: var(--soft); }
 .seg [aria-pressed=true] { background: var(--lift); color: var(--ink); }
 .menu { display: flex; gap: 4px; margin-left: auto; }
+#lang { margin-left: -16px; gap: 0; }
+#lang button { padding: 7px 10px; font-size: 14px; }
 .menu button { padding: 7px 14px; border-color: transparent; color: var(--soft); font-size: 15px; }
 #mini { position: fixed; inset: 0 0 auto; z-index: 8; background: var(--card); border-bottom: 1px solid var(--line2); transform: translateY(-100%); visibility: hidden; transition: transform .18s, visibility .18s; }
 #mini.on { transform: none; visibility: visible; }
@@ -46,7 +48,7 @@ h1 { font-size: 24px; color: var(--brass); }
 #miniStats { display: flex; gap: 28px; margin-left: auto; color: var(--soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #mini button { padding: 8px 16px; }
 
-/* Arma, objetivo y resultado */
+/* Weapon, goal and result */
 main { flex: 1; padding-bottom: 72px; }
 .hero { display: grid; grid-template-columns: 5fr 6fr; gap: 72px; padding: 44px 0 48px; align-items: start; }
 h2 { font-size: 34px; line-height: 1.15; text-wrap: balance; }
@@ -72,7 +74,7 @@ dt { color: var(--soft); font-size: 15px; }
 .big { font-size: 36px; line-height: 1.2; font-variant-numeric: tabular-nums; white-space: nowrap; }
 dd small { display: block; color: var(--soft); font-size: 14px; }
 
-/* Las ocho opciones y su panel */
+/* The eight options and their panel */
 #stripTitle { margin-bottom: 14px; }
 #strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 #strip button { display: grid; align-content: start; min-width: 0; padding: 14px 18px; text-align: left; background: var(--card); border-color: var(--line); }
@@ -95,8 +97,8 @@ dd small { display: block; color: var(--soft); font-size: 14px; }
 .cards button:disabled small { color: var(--faint); }
 .cards [aria-pressed=true] { border-color: var(--brass); box-shadow: inset 0 0 0 1px var(--brass); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; }
-.pills button, .pill { padding: 8px 16px; font-variant-numeric: tabular-nums; }
-.pills [aria-pressed=true], .pill[aria-pressed=true], .levels [aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--on); font-weight: 600; }
+.pills button { padding: 8px 16px; font-variant-numeric: tabular-nums; }
+.pills [aria-pressed=true], .levels [aria-pressed=true] { background: var(--brass); border-color: var(--brass); color: var(--on); font-weight: 600; }
 .check { display: flex; gap: 12px; align-items: start; width: fit-content; padding: 9px 0; cursor: pointer; }
 .check input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; }
 .check small { display: block; color: var(--soft); font-size: 14px; }
@@ -110,8 +112,6 @@ dd small { display: block; color: var(--soft); font-size: 14px; }
 .levels button:first-child { margin-left: 0; border-radius: 8px 0 0 8px; }
 .levels button:last-child { border-radius: 0 8px 8px 0; }
 .levels button:focus-visible { position: relative; }
-.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-.inline input { width: 96px; margin-left: 10px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
 .fields label { display: block; max-width: 340px; }
 .fields input { display: block; width: 100%; margin-top: 6px; font-size: 17px; }
@@ -136,7 +136,7 @@ th:first-child { text-align: left; }
 #picks small { display: block; color: var(--soft); font-size: 14px; }
 #picks button { padding: 6px 14px; }
 
-/* Buscador de armas */
+/* Weapon finder */
 #search { width: 100%; font-size: 17px; }
 #weapons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; }
 #weapons li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
@@ -147,7 +147,7 @@ th:first-child { text-align: left; }
 #weapons img { display: block; width: 100%; height: 70px; margin-bottom: 8px; object-fit: contain; }
 #weapons small { display: block; color: var(--soft); font-size: 14px; }
 
-/* Avisos y cambios */
+/* Messages and changes */
 .message { margin-top: 24px; padding: 14px 18px; background: var(--lift); border-radius: 8px; }
 .message.error { color: var(--ink); box-shadow: inset 3px 0 var(--bad); }
 #notes { margin-top: 24px; white-space: pre-line; }
@@ -167,18 +167,21 @@ th:first-child { text-align: left; }
 
 #busy { position: fixed; left: 50%; bottom: 28px; z-index: 9; width: max-content; max-width: calc(100% - 32px); padding: 12px 20px; transform: translateX(-50%); background: var(--lift); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 8px 28px #000a; }
 
-/* Pestañas */
+/* Tabs */
 .tabsRow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 32px; margin-top: 48px; border-bottom: 1px solid var(--line); }
 .tabs { display: flex; gap: 32px; }
 .tabs button { margin-bottom: -1px; padding: 12px 0; border: 0; border-bottom: 3px solid transparent; border-radius: 0; color: var(--soft); font-size: 17px; white-space: nowrap; }
 .tabs button:hover { background: none; color: var(--ink); }
 .tabs [aria-pressed=true] { color: var(--ink); border-color: var(--brass); font-weight: 600; }
 .tabsRow .tools { padding-bottom: 10px; }
+#save[aria-pressed=true] { border-color: var(--brass); color: var(--brass); }
+#opened + #changes { margin-top: 16px; }
+#savedNote { max-width: none; margin: 12px 0 4px; }
 .tabsRow .tools button { padding: 7px 14px; font-size: 15px; }
 #build, #stats { transition: opacity .15s; }
 #result[aria-busy=true] :is(#build, #stats) { opacity: .45; }
 
-/* Lista de piezas */
+/* Parts list */
 .thumb { --size: 76px; position: relative; flex: none; display: grid; place-items: center; width: var(--size); height: var(--size); background: var(--card); border-radius: 8px; overflow: hidden; }
 .thumb img { max-width: 100%; max-height: 100%; }
 .thumb b { position: absolute; top: 4px; right: 3px; left: 6px; max-height: 26px; overflow: hidden; overflow-wrap: anywhere; font: 500 13px/13px var(--title); font-stretch: condensed; letter-spacing: -.01em; color: #d5dbdc; text-shadow: 0 0 2px #000, 0 0 3px #000, 0 1px 2px #000; }
@@ -205,7 +208,7 @@ th:first-child { text-align: left; }
 .actionTip span { display: block; margin-top: 3px; }
 .action button:is(:hover, :focus-visible) + .actionTip { opacity: 1; visibility: visible; }
 
-/* Gráfico y stats */
+/* Chart and stats */
 #curve, #statsView { padding-top: 24px; }
 #chart { position: relative; margin-top: 20px; }
 #chart svg { display: block; width: 100%; height: 400px; overflow: visible; }
@@ -223,7 +226,7 @@ th:first-child { text-align: left; }
 #allStats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px 40px; padding: 8px 0 32px; }
 #allStats .big { font-size: 28px; }
 
-/* Orden de armado */
+/* Assembly order */
 .benchInfo { position: sticky; top: 76px; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 72px; margin: 20px 0 10px; padding: 12px 18px; background: var(--lift); border-radius: 8px; }
 .benchInfo small { display: block; color: var(--soft); font-size: 14px; }
 .benchInfo button { flex: none; padding: 7px 14px; }
@@ -239,13 +242,11 @@ th:first-child { text-align: left; }
 .group > p b { color: var(--ink); font-weight: 600; }
 .tiles { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px; }
 .tile, .tile:hover { position: relative; width: 104px; padding: 0; border: 0; border-radius: 0; background: none; text-align: left; }
-.tile .icons { display: flex; align-items: center; gap: 8px; height: 30px; }
-.tile .icons img { zoom: 1.6; } /* los originales miden unos 15 px */
 .tile .thumb { --size: 104px; background: linear-gradient(#1f2221, #0c0d0d); border-radius: 0; box-shadow: inset 0 0 0 1px #565a55; }
 .tile .thumb img { position: absolute; left: 5px; top: 18px; width: calc(100% - 10px); height: calc(100% - 23px); object-fit: contain; filter: brightness(1.2); }
 .tile .thumb b { top: 5px; left: 6px; max-height: 28px; font-size: 14px; line-height: 14px; }
 .tile .where { display: block; margin-top: 6px; color: var(--soft); font-size: 14px; line-height: 1.25; }
-.tile i { position: absolute; left: 1px; top: 114px; min-width: 21px; padding: 0 5px; font: 600 14px/19px var(--title); text-align: center; background: #0b0c0bd9; }
+.tile i { position: absolute; left: 1px; top: 84px; min-width: 21px; padding: 0 5px; font: 600 14px/19px var(--title); text-align: center; background: #0b0c0bd9; }
 .tile.next .thumb, .tile.hot .thumb { outline: 2px solid var(--brass); }
 .tile.next i { background: var(--brass); color: var(--on); }
 .tile.done .thumb img { opacity: .35; }
@@ -255,7 +256,7 @@ th:first-child { text-align: left; }
 .tile:focus-visible { outline: none; }
 .tile:focus-visible .thumb { outline: 2px solid var(--ink); }
 
-/* Ventanas: se mueve todo junto, sin una lista con scroll propio adentro */
+/* Dialogs: everything scrolls together, without a list with its own scroll inside */
 dialog { padding: 0; background: var(--card); color: var(--ink); border: 1px solid var(--line2); border-radius: 12px; overscroll-behavior: contain; }
 dialog::backdrop { background: #000a; }
 dialog h2 { font-size: 24px; }
@@ -285,6 +286,10 @@ dialog h2 { font-size: 24px; }
 #historyList li > div { flex: 1; min-width: 0; }
 #historyList :is(strong, small) { display: block; }
 #historyList small { color: var(--soft); font-size: 14px; }
+#historyDialog h3 { margin: 28px 0 0; }
+#historyDialog ul.hint { margin: 8px 0 0; padding-left: 20px; list-style: disc; }
+#historyDialog ul.hint li { padding: 3px 0; }
+#historyClear.sure { border-color: var(--bad); color: var(--bad); }
 #historyList button { padding: 7px 14px; }
 @media (max-width: 600px) { #historyDialog { padding: 20px; } #historyList li { flex-wrap: wrap; justify-content: flex-end; } #historyList li > div { flex-basis: calc(100% - 100px); } }
 #reportStatus { min-height: 24px; margin: 12px 0; overflow-wrap: anywhere; }
@@ -329,3 +334,4 @@ footer a { color: inherit; }
   #pickList { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (max-width: 600px) { .menu { gap: 0; } .menu button { padding: 7px 8px; } #lang { margin-left: -12px; } #lang button { padding: 7px 8px; } }

@@ -1,64 +1,63 @@
-// Traduce "arma + filtros" a un problema concreto: qué piezas están en juego,
-// cuánto cuestan y qué restricciones hay que cumplir.
+// Turns "weapon + filters" into a concrete problem: which parts are in play,
+// how much they cost and which restrictions must be met.
 import { withVariants } from './variants.js';
 import { dropDominated, conflictCliques } from './reduce.js';
 import { moaScale } from './evaluate.js';
 import { sightRule, isRedDot } from './sight.js';
+import { say, words } from './messages.js';
 
 /**
- * Qué mira se pide. `optic` puede ser 'none', 'any', 'magnified', 'zoom:1-4' (esa
- * combinación exacta de aumentos) o el id de una mira. Salvo en los dos primeros, las
- * demás miras quedan afuera, salvo que la pedida sólo se pueda montar sobre otra.
+ * Which sight is asked for. `optic` can be 'none', 'any', 'magnified', 'zoom:1-4' (that
+ * exact combination of zoom levels) or the id of a sight. Except in the first two, the
+ * other sights are left out, unless the requested one can only be mounted on another.
  */
 const isExactOptic = (optic) => !['none', 'any'].includes(optic);
-/** `tactical` puede ser 'none', 'any', 'has:light-laser' (al menos esas funciones), 'with:light-laser' (sólo esas) o el id de un dispositivo. */
+/** `tactical` can be 'none', 'any', 'has:light-laser' (at least those functions), 'with:light-laser' (only those) or the id of a device. */
 const functionsIn = (wanted) => wanted.slice(wanted.indexOf(':') + 1).split('-').filter(Boolean);
 const fitsTactical = (m, wanted) => m.tags.includes('tactical') && (wanted === 'any' || (wanted.startsWith('has:') ? functionsIn(wanted).every((f) => m.functions?.includes(f)) : wanted.startsWith('with:') ? m.functions?.join('-') === wanted.slice(5) : m.id === wanted));
-const FUNCTION_NAMES = { light: 'linterna', laser: 'láser', irLight: 'linterna infrarroja', irLaser: 'láser infrarrojo' };
 const fitsZoom = (m, optic) => (['none', 'any'].includes(optic) ? true : optic === 'magnified' ? m.tags.includes('magnified') : optic.startsWith('zoom:') ? m.zoom?.join('-') === optic.slice(5) : m.id === optic);
-/** El tipo (térmica, nocturna…) se combina con el aumento; una mira elegida por id manda sobre el tipo. */
+/** The type (thermal, night vision…) combines with the zoom; a sight chosen by id overrides the type. */
 const fitsOptic = (m, { optic, sightType }) => fitsZoom(m, optic) && (sightType === 'any' || m.id === optic || m.sightType === sightType);
-/** La segunda mira se pide junto a una con aumento. */
+/** The second sight is asked for next to a magnified one. */
 export const wantsSecond = (data, { secondSight, optic }) => Boolean(secondSight) && (optic === 'magnified' || Math.max(...(optic.startsWith('zoom:') ? optic.slice(5).split('-').map(Number) : data.mods[optic]?.zoom ?? [0])) > 1);
-const SIGHT_TYPES = { normal: ' normal', thermal: ' térmica', night: ' de visión nocturna' };
 
 export const DEFAULTS = {
   mode: 'balanced',        // 'ergo' | 'recoil' | 'balanced'
-  weight: 0.5,             // sólo en 'balanced': 0 = todo recoil, 1 = todo ergo
-  mountsNeedScope: true,   // un montaje para miras con aumento sólo se usa con una puesta, no como base de un punto rojo
-  opticOnTop: true,        // la mira va sobre el dustcover o receptor, no sobre el cañón ni el guardamanos (`optimize` lo afloja si no hay otra forma)
-  secondSight: false,      // además de una mira con aumento, un punto rojo u holográfica; ése puede ir adelante si es de costado
-  ergoCap: true,           // la ergo por encima de 100 no cuenta como mejora
-  minErgo: null,           // piso de ergonomía
-  maxRecoil: null,         // techo de recoil vertical, tal como se muestra (redondeado)
-  maxMoa: null,            // techo de MOA, tal como se muestra (dos decimales)
-  magazine: true,          // exigir cargador
-  capacity: null,          // balas exactas del cargador
-  optic: 'any',            // 'none' | 'any' | 'magnified' | 'zoom:1-4' | id de una mira
+  weight: 0.5,             // only in 'balanced': 0 = all recoil, 1 = all ergo
+  mountsNeedScope: true,   // a mount for magnified sights is only used with one on it, not as the base of a red dot
+  opticOnTop: true,        // the sight goes on the dust cover or receiver, not on the barrel or handguard (`optimize` loosens it if there is no other way)
+  secondSight: false,      // besides a magnified sight, a red dot or holographic; that one can go in front if it is canted
+  ergoCap: true,           // ergo above 100 does not count as an improvement
+  minErgo: null,           // ergonomics floor
+  maxRecoil: null,         // vertical recoil ceiling, as shown (rounded)
+  maxMoa: null,            // MOA cap, as shown (two decimals)
+  magazine: true,          // require a magazine
+  capacity: null,          // exact rounds of the magazine
+  optic: 'any',            // 'none' | 'any' | 'magnified' | 'zoom:1-4' | id of a sight
   sightType: 'any',        // 'any' | 'normal' | 'thermal' | 'night'
-  suppressor: 'any',       // 'any' (indiferente) | 'yes' | 'no'
-  tactical: 'none',        // láser o linterna: 'none' | 'any' | 'has:light-laser' | 'with:light-laser' | id de un dispositivo
-  budget: null,            // RUB, arma incluida salvo con `hasWeapon`
-  hasWeapon: false,        // ya tenés el arma: su precio no se suma ni sale del presupuesto
-  barters: false,          // contar también los trueques, a lo que cuestan las cosas que piden
-  pricedOnly: false,       // sólo piezas que se puedan comprar con dinero
-  availability: null,      // null = todo; o { flea, level (de personaje, para el mercado; null = cualquiera), quests, traders: { [id]: nivel } }
+  suppressor: 'any',       // 'any' (does not matter) | 'yes' | 'no'
+  tactical: 'none',        // laser or flashlight: 'none' | 'any' | 'has:light-laser' | 'with:light-laser' | id of a device
+  budget: null,            // RUB, weapon included unless `hasWeapon`
+  hasWeapon: false,        // you already own the weapon: its price is not added nor taken from the budget
+  barters: false,          // also count barters, at what the requested items cost
+  pricedOnly: false,       // only parts that can be bought with money
+  availability: null,      // null = everything; or { flea, level (of the character, for the flea market; null = any), quests, traders: { [id]: level } }
   banned: [],
   pinned: [],
-  keep: null,              // piezas de un arma ya armada, [{ id, parent, slot }]: se cambia lo menos posible
+  keep: null,              // parts of an already assembled weapon, [{ id, parent, slot }]: it is changed as little as possible
 };
-/** Tipo de lugar: "mod_tactical_001" y "mod_tactical_002" son lo mismo. */
+/** Kind of place: "mod_tactical_001" and "mod_tactical_002" are the same. */
 export const kindOf = (slotName) => slotName.replace(/_?\d+$/, '');
 export const ERGO_CAP = 100;
 
-/** Ergo que cuenta: el juego trata cualquier suma negativa como 0. */
+/** Ergo that counts: the game treats any negative sum as 0. */
 export const usefulErgo = (ergo, capped) => Math.max(0, capped ? Math.min(ergo, ERGO_CAP) : ergo);
 
 export class BuildError extends Error {
-  constructor(code, message) { super(message); this.name = 'BuildError'; this.code = code; }
+  constructor(code, said) { super(words(said)); this.name = 'BuildError'; this.code = code; this.said = said; }
 }
 
-/** Oferta más barata accesible con la disponibilidad dada, o null. */
+/** Cheapest offer within reach with the given availability, or null. */
 export function bestOffer(item, availability, barters = false) {
   let best = null;
   for (const [source, list] of [['trader', item.offers], ['barter', (barters && item.barters) || []]]) for (const o of list) {
@@ -74,13 +73,13 @@ export function bestOffer(item, availability, barters = false) {
   return best;
 }
 
-/** Lo que hay que pagar por el arma en sí. Con una ya armada (`keep`) tampoco hay que comprarla. */
+/** What must be paid for the weapon itself. An already assembled one (`keep`) does not have to be bought either. */
 export const gunPrice = ({ opt, gun }) => (opt.hasWeapon || opt.keep ? 0 : gun?.price ?? 0);
 
 /**
- * Qué arma hay que comprar. La de fábrica, entera, aunque sobren piezas: el precio de mercado del arma sola casi
- * nunca es algo que se pueda comprar así. Si no se vende, otra versión armada; y como último recurso, el arma sola.
- * `restricted`: con esa disponibilidad no se consigue. `bare`: un comerciante la vende sin piezas por menos.
+ * Which weapon has to be bought. The factory one, whole, even if parts are left over: the market price of the bare weapon is
+ * almost never something you can buy that way. If it is not sold, another assembled version; and as a last resort, the bare weapon.
+ * `restricted`: it cannot be obtained with that availability. `bare`: a trader sells it without parts for less.
  */
 export function weaponOffer(data, weapon, availability, barters = false) {
   const isFactory = (p) => (data.presets.some((q) => q.id === weapon.defaultPreset) ? p.id === weapon.defaultPreset : p.isDefault);
@@ -98,26 +97,26 @@ export function weaponOffer(data, weapon, availability, barters = false) {
   return { ...gun, restricted: !allowed, ...(alone && alone.price < gun.price ? { bare: alone } : {}) };
 }
 
-/** Las piezas que ya vienen con el arma (con repetidas): no se vuelven a pagar, y se pueden usar aunque no se vendan sueltas. */
-function includedIn(data, weapon, opt, gun) {
+/** The parts that already come with the weapon (with repeats): they are not paid again, and can be used even if not sold separately. */
+export function includedIn(data, weapon, opt, gun) {
   if (opt.keep || (gun && !gun.preset)) return [];
   const whole = data.presets.find((p) => p.id === (gun?.preset ?? weapon.defaultPreset));
   return Object.entries(whole?.parts ?? {}).flatMap(([id, count]) => Array(count).fill(id));
 }
 
-/** ¿Es el lugar de la mira en un montaje que sólo acepta miras con aumento (anillas, bases)? */
+/** Is it the sight's place on a mount that only accepts magnified sights (rings, bases)? */
 export const forScope = (data, owner, slot) => {
   if (owner.category !== 'Mount') return false;
   const fits = slot.allowed.map((id) => data.mods[id]).filter(Boolean);
   return fits.length > 0 && fits.every((m) => m.tags.includes('optic') && m.zoom && Math.max(...m.zoom) > 1);
 };
 
-// Filtrar y descartar piezas es lo que más tarda, y no depende del objetivo ni de los límites:
-// se guarda para que mover la barra no lo repita.
+// Filtering and discarding parts is what takes the longest, and it does not depend on the goal or the limits:
+// it is kept so that moving the slider does not repeat it.
 const preparedCache = new WeakMap();
 const MAX_PREPARED = 24;
 
-/** El problema a resolver: qué piezas pueden ir en cada slot del arma, y qué se le exige. */
+/** The problem to solve: which parts can go in each slot of the weapon, and what is required of it. */
 export function buildProblem(data, weaponId, options = {}) {
   const opt = { ...DEFAULTS, ...options };
   if (!preparedCache.has(data)) preparedCache.set(data, new Map());
@@ -125,19 +124,19 @@ export function buildProblem(data, weaponId, options = {}) {
   const { mode, weight, minErgo, maxRecoil, ergoCap, engine, budget, hasWeapon, ...filters } = opt;
   const key = JSON.stringify([weaponId, budget != null, filters]);
   const prepared = cache.get(key) ?? prepare(data, weaponId, opt);
-  cache.delete(key); // vuelve a entrar al final: se va primero lo que hace más que no se usa
+  cache.delete(key); // goes back in at the end: the one unused for the longest leaves first
   cache.set(key, prepared);
   if (cache.size > MAX_PREPARED) cache.delete(cache.keys().next().value);
   return prepared(opt);
 }
 
-/** Devuelve una función que arma el problema con otro objetivo u otros límites, sin repetir los filtros. */
+/** Returns a function that builds the problem with another goal or other limits, without repeating the filters. */
 function prepare(data, weaponId, opt) {
   const weapon = data.weapons.find((w) => w.id === weaponId);
-  if (!weapon) throw new BuildError('unknown_weapon', 'No existe esa arma.');
+  if (!weapon) throw new BuildError('unknown_weapon', say('noWeapon'));
 
   const pinned = new Set(opt.pinned);
-  // Vetar una pieza la veta en todos sus colores, salvo el que esté fijado a mano.
+  // Banning a part bans it in all its colors, except the one pinned by hand.
   const banned = new Set([...opt.banned, ...withVariants(data, opt.banned).filter((id) => !pinned.has(id))]);
   const offerCache = new Map();
   const offer = (id) => {
@@ -146,22 +145,22 @@ function prepare(data, weaponId, opt) {
   };
   const isOptic = (m) => m.tags.includes('optic');
   const exact = isExactOptic(opt.optic) || opt.sightType !== 'any';
-  // Algunas miras van montadas sobre otra (el punto rojo de la G36 sobre su óptica).
+  // Some sights are mounted on another one (the G36 red dot on top of its scope).
   const stacked = exact && !walk(data, weapon, (m) => !isOptic(m) || fitsOptic(m, opt)).some((m) => isOptic(m));
   const isSecond = wantsSecond(data, opt) ? (m) => isRedDot(m) && !fitsOptic(m, opt) : null;
   const needs = [opt.magazine && 'magazine', opt.optic !== 'none' && 'optic', isSecond && 'second',
     opt.suppressor === 'yes' && 'suppressor', opt.tactical !== 'none' && 'tactical'].filter(Boolean);
   const meets = (id, need) => (need === 'tactical' ? fitsTactical(data.mods[id], opt.tactical) : need === 'second' ? isSecond(data.mods[id]) : need === 'optic' && exact ? isOptic(data.mods[id]) && fitsOptic(data.mods[id], opt) : data.mods[id].tags.includes(need));
-  // Una sola mira por arma: si no, algunas builds llevarían dos por un punto de ergo.
-  // Fijar a mano una segunda (por ejemplo, un punto rojo lateral) levanta la regla.
+  // Only one sight per weapon: otherwise some builds would carry two for one point of ergo.
+  // Pinning a second one by hand (for example, a side red dot) lifts the rule.
   const byHand = opt.pinned.filter((id) => data.mods[id] && isOptic(data.mods[id]));
   const extra = byHand.filter((id) => isSecond?.(data.mods[id])), main = byHand.filter((id) => !extra.includes(id));
   const single = opt.optic !== 'none' && !stacked && main.every((id) => !exact || fitsOptic(data.mods[id], opt)) && main.length < 2;
-  // Lo que ya tenés no hay que conseguirlo: vale aunque hoy no se venda.
+  // What you already own does not have to be obtained: it is valid even if it is not sold today.
   const owned = new Set((opt.keep ?? []).map((p) => p.id));
   const gun = weaponOffer(data, weapon, opt.availability, opt.barters), included = includedIn(data, weapon, opt, gun);
   const obtainable = (id) => !(opt.availability || opt.pricedOnly || opt.budget != null) || Boolean(offer(id));
-  // Las que no se consiguen sueltas: sólo hay las que trae el arma.
+  // Those that cannot be obtained separately: there are only the ones the weapon brings.
   const limited = new Set(included.filter((id) => !obtainable(id)));
   const allowed = (id) => {
     const m = data.mods[id];
@@ -174,8 +173,8 @@ function prepare(data, weaponId, opt) {
     return true;
   };
 
-  // Recorrido con memo: una pieza sirve si está permitida y todos sus slots
-  // obligatorios se pueden llenar con piezas que también sirven.
+  // Memoized walk: a part is usable if it is allowed and all its required
+  // slots can be filled with parts that are usable too.
   const viable = new Map(), misplaced = opt.opticOnTop ? sightRule(data, weapon, opt.opticOnTop, isSecond) : () => false;
   const slotsById = new Map();
   const prune = (owner) => owner.slots.map((s) => {
@@ -191,25 +190,24 @@ function prepare(data, weaponId, opt) {
     viable.set(id, ok);
     return ok;
   }
-  /** Si lo que falta está en el mercado pero pide más nivel, desde cuál se consigue. */
+  /** If what is missing is on the flea market but needs a higher level, from which one it can be obtained. */
   const unlocks = (ids) => {
     const { flea, level } = opt.availability ?? {};
-    if (!flea || level == null) return '';
+    if (!flea || level == null) return null;
     const from = Math.min(...ids.filter((id) => !banned.has(id) && data.mods[id]?.flea != null).map((id) => data.mods[id].fleaLevel));
-    return from > level && from < Infinity ? ` En el mercado se desbloquea al nivel ${from}, y el tuyo es ${level}.` : '';
+    return from > level && from < Infinity ? say('unlock', from, level) : null;
   };
   const rootSlots = prune(weapon);
   const stuck = rootSlots.find((s) => s.required && !s.allowed.length);
   if (stuck) {
-    const why = [opt.availability && 'subí el nivel de tus comerciantes o habilitá el mercado', opt.availability?.flea && opt.availability.level != null && 'revisá tu nivel de personaje', opt.pricedOnly && 'destildá "Sólo piezas con precio"',
-      opt.budget != null && 'sacá el presupuesto', opt.banned.length && 'quitá alguna pieza vetada'].filter(Boolean);
-    throw new BuildError('infeasible', `El arma necesita sí o sí una pieza en "${stuck.name}" y con tus filtros no se consigue ninguna.${unlocks(weapon.slots.find((s) => s.id === stuck.id).allowed)}${why.length ? ` Probá con esto: ${why.join('; ')}.` : ''}`);
+    const tips = [opt.availability && 'tipTraders', opt.availability?.flea && opt.availability.level != null && 'tipLevel', opt.pricedOnly && 'tipPriced', opt.budget != null && 'tipBudget', opt.banned.length && 'tipVetoes'].filter(Boolean);
+    throw new BuildError('infeasible', say('slotStuck', stuck.name, unlocks(weapon.slots.find((s) => s.id === stuck.id).allowed), tips.map((id) => say(id))));
   }
 
-  // `original` conserva la lista sin reducir, para comparar slots equivalentes.
+  // `original` keeps the list unreduced, to compare equivalent slots.
   for (const s of slotsById.values()) s.original = s.allowed;
 
-  // Orden topológico (padres antes que hijos) y slots realmente alcanzables.
+  // Topological order (parents before children) and slots that can really be reached.
   const slotsIn = (byId) => {
     const own = new Map();
     return (id) => {
@@ -228,18 +226,18 @@ function prepare(data, weaponId, opt) {
     return order.reverse();
   };
   const aim = opt.maxMoa == null ? null : aimFor(data, weapon, opt.maxMoa);
-  /** Saca lo que sobra de esos slots (los modifica) y deduce todo lo demás. */
+  /** Removes what is superfluous in those slots (it modifies them) and derives everything else. */
   const reduce = (byId) => {
     const ownSlots = slotsIn(byId);
     let order = topological(ownSlots);
-    // Al sacar piezas desaparecen conflictos, y eso deja sacar otras: se repite.
+    // Removing parts makes conflicts disappear, and that allows removing others: it is repeated.
     for (let before = Infinity; opt.reduce !== false && order.length < before;) {
       before = order.length;
       const all = order.flatMap(ownSlots);
       const kept = dropDominated({
         mods: data.mods, slots: all, slotsOf: ownSlots, pinned: new Set([...pinned, ...owned, ...(opt.ignorePrice ? limited : included)]), kindOf: (s) => (opt.keep ? kindOf(s.name) : ''), inPlay: new Set(order.slice(1)),
-        priceOf: (id) => (limited.has(id) ? Infinity : opt.ignorePrice ? 0 : offer(id)?.price ?? Infinity), // Lo que sólo desempata no importa cuando se buscan ergo y recoil.
-        secondary: (id) => { const m = data.mods[id]; return opt.ignorePrice || opt.onlyStats ? [] : [m.coi ?? 0, m.coi ? 1 : 0, m.coi ? 0 : 1, -(m.accuracy ?? 0), m.burn ?? 1, m.heat ?? 1, -(m.cooling ?? 1), m.load ?? 0, m.check ?? 0, m.jam ?? 0, m.weight]; }, // todas: menos es mejor (con y sin caño no se comparan)
+        priceOf: (id) => (limited.has(id) ? Infinity : opt.ignorePrice ? 0 : offer(id)?.price ?? Infinity), // What only breaks ties does not matter when looking for ergo and recoil.
+        secondary: (id) => { const m = data.mods[id]; return opt.ignorePrice || opt.onlyStats ? [] : [m.coi ?? 0, m.coi ? 1 : 0, m.coi ? 0 : 1, -(m.accuracy ?? 0), m.burn ?? 1, m.heat ?? 1, -(m.cooling ?? 1), m.load ?? 0, m.check ?? 0, m.jam ?? 0, m.weight]; }, // all of them: less is better (with and without a barrel are not compared)
         needsMet: (id) => needs.filter((n) => meets(id, n)), takesTurn: (id) => (single || isSecond) && isOptic(data.mods[id]), aim,
       });
       all.forEach((s, i) => { s.allowed = kept[i]; });
@@ -248,15 +246,15 @@ function prepare(data, weaponId, opt) {
     return { byId, ownSlots, ...derive(order, ownSlots) };
   };
 
-  /** Todo lo que se deduce de las opciones que quedan en cada slot. */
+  /** Everything derived from the options left in each slot. */
   const derive = (order, ownSlots) => {
     const items = order.filter((id) => id !== weapon.id);
     const inPlay = new Set(items);
     const slots = order.flatMap(ownSlots).filter((s) => s.allowed.length);
 
-    // Máximo de copias de cada pieza que pueden convivir: en cada slot va una sola
-    // opción, así que se toma el máximo entre opciones y se suma entre slots.
-    // Cuanto más ajustada la cota, más rápido prueba el óptimo el solver.
+    // Maximum copies of each part that can coexist: each slot takes a single
+    // option, so the maximum is taken among options and the sum among slots.
+    // The tighter the bound, the faster the solver proves the optimum.
     const index = new Map(order.map((id, i) => [id, i]));
     const copies = new Map();
     for (let i = order.length - 1; i >= 0; i--) {
@@ -284,7 +282,7 @@ function prepare(data, weaponId, opt) {
       }
     }
     const cliques = conflictCliques({ order, slotsOf: ownSlots, conflicts });
-    const slotBlocks = []; // la pieza `item` anula el slot `slot`
+    const slotBlocks = []; // part `item` disables slot `slot`
     for (const a of items) {
       for (const sid of data.mods[a].blocksSlots) for (const s of slots) if (s.id === sid) slotBlocks.push({ item: a, slot: s });
     }
@@ -293,50 +291,49 @@ function prepare(data, weaponId, opt) {
   const candidates = topological(slotsIn(slotsById)).length - 1;
   const d = reduce(slotsById);
 
-  // Exigencias "al menos una pieza de este tipo". Si el arma no la admite ni
-  // siquiera sin filtros (una mira en un arma sin rieles) se avisa y se sigue.
+  // "At least one part of this type" requirements. If the weapon does not admit it even
+  // without filters (a sight on a weapon without rails) it is reported and we go on.
   const warnings = [];
   const requirements = [];
   const ask = (tag, label) => {
     const options = d.items.filter((id) => meets(id, tag));
     if (options.length) requirements.push({ tag, label, items: options, once: tag === 'optic' ? single : tag === 'second' && extra.length < 2 });
-    else if (tag === 'optic' && opt.optic === 'magnified' ? reachable(data, weapon).some((m) => fitsOptic(m, opt)) : reachable(data, weapon).some((m) => m.tags.includes(tag))) throw new BuildError('infeasible', `Con estos filtros no hay ninguna pieza disponible para: ${label}.${unlocks(reachable(data, weapon).map((m) => m.id).filter((id) => meets(id, tag)))}`);
-    else if (tag === 'second') throw new BuildError('infeasible', `Con esta arma y estos filtros no hay lugar para: ${label}.`);
-    else warnings.push(`Esta arma no admite ${label}; se ignora esa exigencia.`);
+    else if (tag === 'optic' && opt.optic === 'magnified' ? reachable(data, weapon).some((m) => fitsOptic(m, opt)) : reachable(data, weapon).some((m) => m.tags.includes(tag))) throw new BuildError('infeasible', say('noneFor', label, unlocks(reachable(data, weapon).map((m) => m.id).filter((id) => meets(id, tag)))));
+    else if (tag === 'second') throw new BuildError('infeasible', say('noRoom', label));
+    else warnings.push(say('unsupported', label));
   };
-  if (opt.magazine) ask('magazine', opt.capacity == null ? 'cargador' : `cargador de ${opt.capacity} balas`);
-  const type = SIGHT_TYPES[opt.sightType] ?? '';
-  if (opt.optic === 'any') ask('optic', type ? `mira${type}` : 'mira óptica');
-  else if (opt.optic === 'magnified') ask('optic', `mira${type} con aumento`);
+  if (opt.magazine) ask('magazine', say('magazine', opt.capacity));
+  if (opt.optic === 'any') ask('optic', say('sight', opt.sightType));
+  else if (opt.optic === 'magnified') ask('optic', say('magnified', opt.sightType));
   else if (opt.optic !== 'none') {
     const zoom = opt.optic.startsWith('zoom:');
-    const name = zoom ? `mira${type} de ${opt.optic.slice(5).split('-').map((z) => `${z.replace('.', ',')}x`).join(' / ')}` : data.mods[opt.optic]?.name ?? 'mira elegida';
-    if (!d.items.some((id) => meets(id, 'optic'))) throw new BuildError('infeasible', `Con esta arma y estos filtros no se puede usar: ${name}.`);
+    const name = zoom ? say('zoomed', opt.sightType, opt.optic.slice(5)) : data.mods[opt.optic]?.name ?? say('chosenSight');
+    if (!d.items.some((id) => meets(id, 'optic'))) throw new BuildError('infeasible', say('cannotUse', name));
     ask('optic', name);
   }
-  if (isSecond) ask('second', 'punto rojo u holográfica como segunda mira');
-  if (opt.suppressor === 'yes') ask('suppressor', 'silenciador');
+  if (isSecond) ask('second', say('secondSight'));
+  if (opt.suppressor === 'yes') ask('suppressor', say('suppressor'));
   if (opt.tactical !== 'none') {
-    ask('tactical', ['any', 'has:'].includes(opt.tactical) ? 'láser o linterna' : /^(has|with):/.test(opt.tactical)
-      ? `dispositivo con ${functionsIn(opt.tactical).map((f) => FUNCTION_NAMES[f]).join(' + ')}${opt.tactical.startsWith('with:') ? ', sin otras funciones' : ''}` : data.mods[opt.tactical]?.name ?? 'láser elegido');
+    ask('tactical', ['any', 'has:'].includes(opt.tactical) ? say('anyTactical') : /^(has|with):/.test(opt.tactical)
+      ? say('tactical', functionsIn(opt.tactical), opt.tactical.startsWith('with:')) : data.mods[opt.tactical]?.name ?? say('chosenTactical'));
   }
   for (const id of pinned) {
-    if (!d.inPlay.has(id)) throw new BuildError('infeasible', `La pieza fijada "${data.mods[id]?.name ?? id}" no se puede usar con estos filtros.`);
+    if (!d.inPlay.has(id)) throw new BuildError('infeasible', say('pinnedBlocked', data.mods[id]?.name ?? id));
   }
 
   return (current) => {
     const problem = {
       data, weapon, opt: current, candidates, requirements, pinned: [...pinned], obtainable, offer, gun, included, limited, warnings, aim, ...d,
-      /** Deja en cada slot sólo las piezas indicadas. Trabaja sobre una copia: lo preparado se vuelve a usar. */
+      /** Leaves in each slot only the given parts. It works on a copy: what is prepared is used again. */
       restrict(keep) {
-        // De las hojas al arma: sin nada para un lugar obligatorio, la pieza que lo tiene tampoco sirve.
+        // From the leaves to the weapon: with nothing for a required place, the part that has it is useless too.
         const copy = new Map(problem.byId), unusable = new Set();
         for (const owner of [...problem.order].reverse()) for (const s of problem.ownSlots(owner)) {
           const allowed = s.allowed.filter((c) => !unusable.has(c) && (!keep.has(s) || keep.get(s).has(c)));
           copy.set(s.key, { ...s, allowed });
           if (s.required && !allowed.length) unusable.add(owner);
         }
-        problem.stuck = unusable.has(weapon.id); // no queda ninguna build
+        problem.stuck = unusable.has(weapon.id); // no build is left
         const less = reduce(copy);
         Object.assign(problem, less, { requirements: requirements.map((r) => ({ ...r, items: r.items.filter((id) => less.inPlay.has(id)) })) });
       },
@@ -346,13 +343,13 @@ function prepare(data, weaponId, opt) {
 }
 
 /**
- * El techo de MOA como suma. MOA = dispersión × (1 − precisión), y la dispersión es la del caño o, si no
- * lleva, la del arma. Para cumplir el techo, cada dispersión necesita cierta precisión (en centésimas).
- * El arma arranca debiendo la suya; un caño cancela esa deuda y pone la propia; el resto suma su precisión.
- * La build cumple si el total no queda por debajo de 0.
+ * The MOA cap as a sum. MOA = dispersion × (1 − accuracy), and the dispersion is the barrel's or, if there is
+ * none, the weapon's. To meet the cap, each dispersion needs a certain accuracy (in hundredths).
+ * The weapon starts out owing its own; a barrel cancels that debt and brings its own; the rest add their accuracy.
+ * The build complies if the total does not end up below 0.
  */
 function aimFor(data, weapon, maxMoa) {
-  const needs = (coi) => (coi ? Math.ceil(100 * (1 - (maxMoa + 0.00499) / (coi * moaScale(weapon))) - 1e-6) : -1e6); // sin dispersión no hay nada que cumplir
+  const needs = (coi) => (coi ? Math.ceil(100 * (1 - (maxMoa + 0.00499) / (coi * moaScale(weapon))) - 1e-6) : -1e6); // without dispersion there is nothing to meet
   const own = needs(weapon.coi);
   return (id) => {
     if (id === weapon.id) return -own;
@@ -361,7 +358,7 @@ function aimFor(data, weapon, maxMoa) {
   };
 }
 
-/** Piezas a las que se llega desde el arma pasando sólo por las que cumplen `ok`. */
+/** Parts reachable from the weapon going only through those that satisfy `ok`. */
 function walk(data, weapon, ok = () => true) {
   const banned = new Set(weapon.conflicts);
   const seen = new Set();
@@ -377,7 +374,7 @@ function walk(data, weapon, ok = () => true) {
 }
 
 const reachCache = new WeakMap();
-/** Piezas que se le pueden llegar a montar al arma, sin mirar filtros. */
+/** Parts that could end up mounted on the weapon, ignoring filters. */
 export function reachable(data, weapon) {
   if (!reachCache.has(weapon)) reachCache.set(weapon, walk(data, weapon));
   return reachCache.get(weapon);

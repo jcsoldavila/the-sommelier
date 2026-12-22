@@ -1,4 +1,4 @@
-// Convierte la respuesta cruda de json.tarkov.dev al formato compacto de la app.
+// Converts the raw answer from json.tarkov.dev to the app's compact format.
 
 import { functionsOf } from './tactical.js';
 
@@ -18,13 +18,13 @@ export const CAT = {
 const OPTICS = [CAT.reflex, CAT.compactReflex, CAT.assaultScope, CAT.scope, CAT.specialScope];
 const STAT_TYPES = new Set(['ItemPropertiesWeaponMod', 'ItemPropertiesScope', 'ItemPropertiesBarrel', 'ItemPropertiesMagazine']);
 
-// Evita arrastrar ruido de punto flotante (-0.14300000000000002).
+// Avoids dragging floating point noise along (-0.14300000000000002).
 const round = (n, d = 5) => Number((n ?? 0).toFixed(d));
 
-/** Aumentos de una mira, de menor a mayor y sin repetir: [1, 4]. */
+/** Zoom levels of a sight, from lowest to highest and without repeats: [1, 4]. */
 const zoomOf = (p) => [...new Set((p.zoomLevels ?? []).flat())].sort((a, b) => a - b);
 
-/** 'normal', 'thermal' o 'night'. La API junta las dos últimas en una categoría: las separa el nombre. */
+/** 'normal', 'thermal' or 'night'. The API puts the last two in one category: the name tells them apart. */
 const sightTypeOf = (it, name) => (it.categories[0] !== CAT.specialScope ? 'normal' : /night vision/i.test(name) ? 'night' : 'thermal');
 
 function tagsOf(item) {
@@ -42,7 +42,7 @@ function tagsOf(item) {
   return tags;
 }
 
-/** Nivel máximo de un personaje. */
+/** Highest level a character can have. */
 const MAX_LEVEL = 79;
 
 export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, barters: rawBarters = [] }) {
@@ -54,16 +54,16 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
   const offersOf = (it) => it.buyFromTrader.map((o) => ({
     trader: o.trader, level: o.minTraderLevel ?? 1, price: Math.max(1, Math.round(o.priceRUB)), quest: Boolean(o.taskUnlock),
   })).sort((a, b) => a.price - b.price);
-  // Precios del mercado y cuándo se chequearon (ver prices.js).
+  // Flea market prices and when they were checked (see prices.js).
   const fleaOf = (it) => {
-    // Desde qué nivel de personaje se compra; 99 es que en la práctica no se vende.
+    // From which character level it can be bought; 99 means that in practice it is not sold.
     const level = Math.max(it.minLevelForFlea ?? 0, fleaMinLevel);
     const sold = !it.types.includes('noFlea') && level <= MAX_LEVEL, price = (n) => (sold && n ? Math.round(n) : null);
     const flea = price(it.avg24hPrice || it.lastLowPrice);
     return { flea, fleaLevel: sold ? level : null, fleaLast: price(it.lastLowPrice), fleaAt: flea && it.lastScan ? Date.parse(it.lastScan) : null };
   };
-  // Trueques. Su precio es lo que cuestan las cosas que piden: lo más barato entre el mercado y los comerciantes.
-  // Las que no se compran (monedas GP, chapas) van a su valor base en el juego, y se avisa con `guess`.
+  // Barters. Their price is what the requested items cost: the cheapest between the flea market and the traders.
+  // Those that cannot be bought (GP coins, dog tags) go at their base value in the game, flagged with `guess`.
   const unit = (id, field) => Math.min(...[fleaOf(I[id])[field], offersOf(I[id])[0]?.price].filter(Boolean));
   const bartersByItem = Map.groupBy(Object.values(rawBarters).filter((b) => b.requiredItems.length && b.requiredItems.every((r) => I[r.item])), (b) => b.offeredItem.item);
   const bartersOf = (it) => {
@@ -74,7 +74,7 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
     }).sort((a, b) => a.price - b.price);
     return list.length ? { barters: list } : {};
   };
-  // Los slots camora_* son los cartuchos del tambor: llevan munición, no attachments.
+  // The camora_* slots are the chambers of the cylinder: they hold ammo, not attachments.
   const slotsOf = (it) => (it.properties.slots ?? [])
     .filter((s) => !s.nameId.startsWith('camora'))
     .map((s) => ({
@@ -87,7 +87,7 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
     offers: offersOf(it), ...bartersOf(it), ...fleaOf(it), wiki: it.wikiLink ?? null,
   });
 
-  // La munición con la que el juego calcula la precisión del arma.
+  // The ammo the game uses to compute the weapon's accuracy.
   const ammoOf = (id) => I[id] && { ammo: { name: tr(en, I[id].name), short: tr(en, I[id].shortName), accuracy: I[id].properties?.accuracyModifier ?? 0 } };
   const weapons = [];
   const reachable = new Set();
@@ -95,7 +95,7 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
     const p = it.properties;
     if (p?.propertiesType !== 'ItemPropertiesWeapon') continue;
     const slots = slotsOf(it);
-    if (!slots.some((s) => s.allowed.length)) continue; // bengalas, lanzacohetes, etc.
+    if (!slots.some((s) => s.allowed.length)) continue; // flares, rocket launchers, etc.
     weapons.push({
       ...common(it), ergo: p.ergonomics, recoilV: p.recoilVertical, recoilH: p.recoilHorizontal,
       caliber: (p.caliber ?? '').replace(/^Caliber/, ''), fireRate: p.fireRate, coi: p.centerOfImpact || null, ...(ammoOf(p.defaultAmmo) ?? {}), slots,
@@ -118,11 +118,11 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
     const p = it.properties;
     mods[id] = {
       ...common(it), ergo: round(p.ergonomics), recoil: round(p.recoilModifier),
-      // Precisión: los caños suman dispersión y otras piezas la corrigen en un porcentaje.
+      // Accuracy: barrels add dispersion and other parts correct it by a percentage.
       ...(p.centerOfImpact ? { coi: p.centerOfImpact } : {}), ...(p.accuracyModifier ? { accuracy: p.accuracyModifier } : {}),
-      // Multiplicadores: 1 es neutro y no se guarda.
+      // Multipliers: 1 is neutral and is not stored.
       ...Object.fromEntries([['burn', p.durabilityBurnFactor], ['heat', p.heatFactor], ['cooling', p.coolingFactor]].filter(([, x]) => x && x !== 1)),
-      // Cargadores: tiempo de cargar o descargar balas y de revisar (1 es lo normal, menos es más rápido) y probabilidad de falla.
+      // Magazines: time to load or unload rounds and to check (1 is normal, less is faster) and malfunction chance.
       ...(p.loadModifier != null ? { load: round(1 + p.loadModifier), check: round(1 + p.ammoCheckModifier), jam: round(p.malfunctionChance ?? 0) } : {}),
       tags: tagsOf(it), ...(tagsOf(it).includes('tactical') ? functionsOf(it.id) : {}), ...(OPTICS.includes(it.categories[0]) ? { zoom: zoomOf(p), sightType: sightTypeOf(it, tr(en, it.name)) } : {}), capacity: p.capacity ?? null, slots: slotsOf(it),
       conflicts: it.conflictingItems.filter((c) => reachable.has(c) || weaponIds.has(c)),

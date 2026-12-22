@@ -1,9 +1,9 @@
 {
-  "name": "tarkov-build-optimizer",
+  "name": "the-sommelier",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Optimizador de builds de armas para Escape from Tarkov",
+  "description": "Finds the optimal weapon builds for Escape from Tarkov",
   "engines": {
     "node": ">=22"
   },

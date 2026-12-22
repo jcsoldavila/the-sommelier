@@ -1,4 +1,4 @@
-// Lo que la página necesita saber de entrada: armas, comerciantes, miras y nombres. Se arma una vez, al generar el sitio.
+// What the page needs to know up front: weapons, traders, sights and names. Built once, when the site is generated.
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { GAME_MODES, loadData } from './core/load.js';
@@ -7,14 +7,14 @@ import { reachable } from './core/problem.js';
 import { presetBuild } from './core/fallback.js';
 import { statsOf } from './core/evaluate.js';
 
-/** El MOA de fábrica con la misma cuenta que las builds (tarkov.dev no resta las correcciones). */
+/** Factory MOA with the same formula as the builds (tarkov.dev does not subtract the corrections). */
 const factoryMoa = (data, w, preset) => {
   const build = presetBuild(data, w, preset);
   return build && statsOf(data, build).moa;
 };
 
 const summary = (data, guide) => {
-  // Miras y dispositivos van una vez por modo; cada arma guarda las posiciones de los suyos.
+  // Sights and devices go once per mode; each weapon keeps the positions of its own.
   const catalog = (tag) => {
     const list = Object.values(data.mods).filter((m) => m.tags.includes(tag)).sort((a, b) => a.name.localeCompare(b.name));
     const index = new Map(list.map((m, i) => [m.id, i]));
@@ -24,6 +24,8 @@ const summary = (data, guide) => {
   const shown = (m) => ({ id: m.id, name: m.name, short: m.short, ergo: m.ergo, weight: m.weight, offers: m.offers, barters: m.barters, flea: m.flea, fleaLevel: m.fleaLevel, fleaLast: m.fleaLast, fleaAt: m.fleaAt });
   return {
   fetchedAt: data.fetchedAt, checkedAt: Object.values(data.mods).reduce((max, m) => Math.max(max, m.fleaAt ?? 0), 0), traders: data.traders, fleaMinLevel: data.fleaMinLevel,
+  // The character levels at which the flea market unlocks something we use.
+  fleaLevels: [...new Set([data.fleaMinLevel, ...[data.mods, data.weapons, data.presets].flatMap((l) => Object.values(l)).filter((x) => x.flea != null).map((x) => x.fleaLevel)])].sort((a, b) => a - b),
   sights: sights.list.map((m) => ({ ...shown(m), zoom: m.zoom, type: m.sightType })),
   tacticals: tacticals.list.map((m) => ({ ...shown(m), functions: m.functions, laser: m.laser })),
   weapons: data.weapons.map((w) => {
@@ -33,7 +35,7 @@ const summary = (data, guide) => {
       id: w.id, name: w.name, nameEs: w.nameEs, short: w.short, category: w.category, moa: guide[w.id] ?? null, caliber: w.caliber, ammo: w.ammo?.short ?? null, ergo: w.ergo, recoilV: w.recoilV, recoilH: w.recoilH,
       capacities: [...new Set(fits.filter((m) => m.tags.includes('magazine')).map((m) => m.capacity))].sort((a, b) => a - b),
       sights: sights.of(fits), tacticals: tacticals.of(fits),
-      // Capacidad del cargador de fábrica: es la que se pide por defecto.
+      // Capacity of the factory magazine: the one asked for by default.
       magazine: Math.max(0, ...Object.keys(preset?.parts ?? {}).filter((id) => data.mods[id].tags.includes('magazine')).map((id) => data.mods[id].capacity ?? 0)),
       image: preset?.id ?? w.id, preset: preset ? { ergo: preset.ergo, recoilV: preset.recoilV, recoilH: preset.recoilH, moa: factoryMoa(data, w, preset) } : null,
     };
@@ -42,7 +44,7 @@ const summary = (data, guide) => {
 };
 
 export async function buildMeta() {
-  // MOA de fábrica y el mejor posible de cada arma. Sin el archivo la app anda igual, sin la guía.
+  // Factory MOA and the best possible one for each weapon. Without the file the app still works, without the guide.
   const guide = await readFile(new URL('../data/moa.json', import.meta.url), 'utf8').then(JSON.parse, () => ({}));
   const modes = {}, names = {}, fullNames = {}, kinds = {}, variants = {}, hash = createHash('sha256');
   for (const mode of GAME_MODES) {

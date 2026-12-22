@@ -1,8 +1,8 @@
-// Qué hace cada láser o linterna. La API no lo publica: sale de la tabla "Tactical combo
-// devices" de la wiki oficial, contrastada con las descripciones del juego.
+// What each laser or flashlight does. The API does not publish it: it comes from the "Tactical combo
+// devices" table of the official wiki, checked against the in-game descriptions.
 // https://escapefromtarkov.fandom.com/wiki/Weapon_mods
 
-/** Funciones posibles, en el orden en que se nombran. IR = infrarrojo, sólo se ve con visión nocturna. */
+/** Possible functions, in the order they are named. IR = infrared, only visible with night vision. */
 export const FUNCTIONS = ['light', 'laser', 'irLight', 'irLaser'];
 
 const LIGHT = ['light'], LIGHT_LASER = ['light', 'laser'], IR = ['irLight', 'irLaser'], LASER_IR = ['laser', 'irLight', 'irLaser'];
@@ -35,5 +35,5 @@ const DEVICES = {
   '5d2369418abbc306c62e0c80': [FUNCTIONS, 'green'], // Steiner DBAL-PL
 };
 
-/** Funciones y color del láser. Un dispositivo nuevo, sin clasificar, sólo se puede elegir por nombre. */
+/** Functions and laser color. A new, unclassified device can only be chosen by name. */
 export const functionsOf = (id) => ({ functions: DEVICES[id]?.[0] ?? [], laser: DEVICES[id]?.[1] ?? null });

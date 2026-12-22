@@ -1,4 +1,6 @@
-// Curva ergonomía / recoil en SVG, sin dependencias.
+// Ergonomics / recoil curve in SVG, without dependencies.
+import { t } from './i18n.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const el = (tag, attrs = {}, text) => {
   const n = document.createElementNS(NS, tag);
@@ -6,7 +8,7 @@ const el = (tag, attrs = {}, text) => {
   if (text != null) n.textContent = text;
   return n;
 };
-const fmt = (n) => n.toLocaleString('es-AR', { maximumFractionDigits: 1 });
+const fmt = (n) => n.toLocaleString(t.locale, { maximumFractionDigits: 1 });
 
 function ticks(min, max, count) {
   const raw = (max - min) / count, mag = 10 ** Math.floor(Math.log10(raw));
@@ -27,12 +29,12 @@ export function drawChart(root, { points, current, factory, minErgo, maxRecoil }
   const [x0, x1] = range('ergo'), [y0, y1] = range('recoilV');
   const X = (v) => m.l + ((v - x0) / (x1 - x0)) * (W - m.l - m.r);
   const Y = (v) => H - m.b - ((v - y0) / (y1 - y0)) * (H - m.t - m.b);
-  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Curva de compromiso con ${points.length} builds. La build actual tiene ${fmt(current.ergo)} de ergonomía y ${fmt(current.recoilV)} de recoil vertical.` });
-  for (const t of ticks(y0, y1, 4)) {
-    svg.append(el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(t), y2: Y(t) }), el('text', { x: m.l - 8, y: Y(t) + 4, 'text-anchor': 'end' }, fmt(t)));
+  const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': t.chartLabel(points.length, fmt(current.ergo), fmt(current.recoilV)) });
+  for (const v of ticks(y0, y1, 4)) {
+    svg.append(el('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }), el('text', { x: m.l - 8, y: Y(v) + 4, 'text-anchor': 'end' }, fmt(v)));
   }
-  for (const t of ticks(x0, x1, Math.min(8, Math.floor(W / 80)))) svg.append(el('text', { x: X(t), y: H - m.b + 18, 'text-anchor': 'middle' }, fmt(t)));
-  svg.append(el('text', { x: 0, y: 12 }, 'Recoil vertical (menos es mejor)'), el('text', { x: W - m.r, y: H - 4, 'text-anchor': 'end' }, 'Ergonomía (más es mejor)'));
+  for (const v of ticks(x0, x1, Math.min(8, Math.floor(W / 80)))) svg.append(el('text', { x: X(v), y: H - m.b + 18, 'text-anchor': 'middle' }, fmt(v)));
+  svg.append(el('text', { x: 0, y: 12 }, t.axisRecoil), el('text', { x: W - m.r, y: H - 4, 'text-anchor': 'end' }, t.axisErgo));
   const cross = el('line', { class: 'cross', y1: m.t, y2: H - m.b, visibility: 'hidden' });
   svg.append(cross);
   if (points.length > 1) svg.append(el('polyline', { class: 'curveLine', points: points.map((p) => `${X(p.ergo)},${Y(p.recoilV)}`).join(' ') }));
@@ -45,22 +47,22 @@ export function drawChart(root, { points, current, factory, minErgo, maxRecoil }
     svg.append(el('circle', { class: cls, cx: X(p.ergo), cy: Y(p.recoilV), r }),
       el('text', { class: 'label', x: X(p.ergo) + (right ? -11 : 11), y, 'text-anchor': right ? 'end' : 'start' }, text));
   };
-  if (factory) label(factory, 'De fábrica', 'factory', 5, false);
-  label(current, 'Tu build', 'you', 7, Y(current.recoilV) < H - m.b - 26);
+  if (factory) label(factory, t.fromFactory, 'factory', 5, false);
+  label(current, t.yourBuild, 'you', 7, Y(current.recoilV) < H - m.b - 26);
 
-  // Límite pedido, si cae dentro del gráfico. Su texto va en el primer lugar donde no pise nada.
+  // Requested limit, if it falls inside the chart. Its text goes in the first spot where it overlaps nothing.
   const free = (text, spots) => {
-    const hits = ([x, y]) => (x < m.l || x + wide(text) > W - m.r ? 99 : taken.filter((t) => x < t.x + t.w && t.x < x + wide(text) && y - 12 < t.y + t.h && t.y < y + 4).length);
+    const hits = ([x, y]) => (x < m.l || x + wide(text) > W - m.r ? 99 : taken.filter((o) => x < o.x + o.w && o.x < x + wide(text) && y - 12 < o.y + o.h && o.y < y + 4).length);
     const [x, y] = spots.reduce((a, b) => (hits(b) < hits(a) ? b : a));
     svg.append(el('text', { class: 'limitText', x, y }, text));
   };
   if (minErgo != null && minErgo > x0 && minErgo < x1) {
-    const x = X(minErgo), text = `Mínimo ${fmt(minErgo)}`, sides = [x + 6, x - 6 - wide(text)];
+    const x = X(minErgo), text = t.minLine(fmt(minErgo)), sides = [x + 6, x - 6 - wide(text)];
     svg.append(el('line', { class: 'limitLine', x1: x, x2: x, y1: m.t, y2: H - m.b }));
     free(text, [H - m.b - 6, m.t + 10, (m.t + H - m.b) / 2].flatMap((y) => sides.map((s) => [s, y])));
   }
   if (maxRecoil != null && maxRecoil > y0 && maxRecoil < y1) {
-    const y = Y(maxRecoil), text = `Hasta ${fmt(maxRecoil)}`;
+    const y = Y(maxRecoil), text = t.maxLine(fmt(maxRecoil));
     svg.append(el('line', { class: 'limitLine', x1: m.l, x2: W - m.r, y1: y, y2: y }));
     free(text, [m.l + 6, W - m.r - wide(text) - 2, W / 2].flatMap((x) => [[x, y - 6], [x, y + 16]]));
   }
@@ -70,7 +72,7 @@ export function drawChart(root, { points, current, factory, minErgo, maxRecoil }
   tip.className = 'tip';
   tip.hidden = true;
   root.append(tip);
-  const targets = [...points.map((p) => ({ ...p, name: 'Mejor posible' })), { ...current, name: 'Tu build' }, ...(factory ? [{ ...factory, name: 'De fábrica' }] : [])];
+  const targets = [...points.map((p) => ({ ...p, name: t.bestPossible })), { ...current, name: t.yourBuild }, ...(factory ? [{ ...factory, name: t.fromFactory }] : [])];
   svg.addEventListener('pointermove', (e) => {
     const box = svg.getBoundingClientRect(), px = e.clientX - box.left, py = e.clientY - box.top;
     const near = targets.reduce((a, b) => (Math.hypot(X(b.ergo) - px, Y(b.recoilV) - py) < Math.hypot(X(a.ergo) - px, Y(a.recoilV) - py) ? b : a));

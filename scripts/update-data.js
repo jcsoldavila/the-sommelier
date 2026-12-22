@@ -1,4 +1,4 @@
-// Descarga los datos de json.tarkov.dev y los reduce a lo que usa el optimizador.
+// Downloads the data from json.tarkov.dev and reduces it to what the optimizer uses.
 import { mkdir, writeFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -22,14 +22,14 @@ for (const mode of GAME_MODES) {
   data.mode = mode;
   data.fetchedAt = new Date().toISOString();
   if (data.weapons.length < 50 || Object.keys(data.mods).length < 500) {
-    throw new Error(`Datos sospechosamente chicos en ${mode}: no reemplazo los actuales`);
+    throw new Error(`Suspiciously little data for ${mode}: the current one is kept`);
   }
-  // Escritura atómica: si algo falla, queda la versión anterior.
+  // Atomic write: if something fails, the previous version stays.
   const file = path.join(OUT, `${mode}.json`);
   await writeFile(`${file}.tmp`, JSON.stringify(data));
   await rename(`${file}.tmp`, file);
   const unknown = Object.values(data.mods).filter((m) => m.tags.includes('tactical') && !m.functions.length);
-  if (unknown.length) console.warn(`${mode}: falta clasificar en src/core/tactical.js: ${unknown.map((m) => `${m.id} ${m.name}`).join(', ')}`);
-  console.log(`${mode}: ${data.weapons.length} armas, ${Object.keys(data.mods).length} piezas, ${data.presets.length} presets`);
+  if (unknown.length) console.warn(`${mode}: not classified in src/core/tactical.js: ${unknown.map((m) => `${m.id} ${m.name}`).join(', ')}`);
+  console.log(`${mode}: ${data.weapons.length} weapons, ${Object.keys(data.mods).length} parts, ${data.presets.length} presets`);
 }
-await import('./moa-guide.js'); // usa los datos recién guardados
+await import('./moa-guide.js'); // uses the data just saved

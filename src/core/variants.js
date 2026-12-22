@@ -1,13 +1,13 @@
-// La misma pieza en otros colores: el nombre es igual sin lo que va entre paréntesis. No se comparan
-// los atributos porque a veces cambian un poco entre colores (el guardamanos de la MDR da 17 de ergo
-// en negro y 15 en FDE) y para el que veta sigue siendo la misma pieza.
+// The same part in other colors: the name is the same without what goes in parentheses. The attributes
+// are not compared because they sometimes change a little between colors (the MDR handguard gives 17 ergo
+// in black and 15 in FDE) and for whoever bans it, it is still the same part.
 const cache = new WeakMap();
 
-// Paréntesis que no son un color: cambian el montaje o el sistema.
+// Parentheses that are not a color: they change the mount or the system.
 const NOT_A_COLOR = /^(dovetail|di|gp)$/i;
 const baseName = (name) => name.replace(/\s*\(([^)]*)\)/g, (all, text) => (NOT_A_COLOR.test(text) ? all : '')).trim();
 
-/** Map de cada pieza que viene en varios colores a todos sus ids, incluido el propio. */
+/** Map from each part that comes in several colors to all its ids, its own included. */
 export function variantsOf(data) {
   if (!cache.has(data)) {
     const groups = Map.groupBy(Object.values(data.mods), (m) => JSON.stringify([baseName(m.name), m.category, m.capacity]));
@@ -16,5 +16,5 @@ export function variantsOf(data) {
   return cache.get(data);
 }
 
-/** Los ids pedidos más los de sus otros colores. */
+/** The requested ids plus those of their other colors. */
 export const withVariants = (data, ids) => [...new Set(ids.flatMap((id) => variantsOf(data).get(id) ?? [id]))];

@@ -1,10 +1,10 @@
-// Qué precio del mercado se usa. tarkov.dev publica dos por pieza, y la hora del último chequeo:
-//   '24h'  -> `flea`: promedio de las últimas 24 h (si no hubo ofertas, el del último chequeo)
-//   'last' -> `fleaLast`: la oferta más baja que vio en el último chequeo; no es un promedio
+// Which flea market price is used. tarkov.dev publishes two per part, and the time of the last check:
+//   '24h'  -> `flea`: average of the last 24 h (if there were no offers, that of the last check)
+//   'last' -> `fleaLast`: the lowest offer seen at the last check; it is not an average
 export const FLEA_PRICES = ['24h', 'last'];
 
 const views = new WeakMap();
-/** Los mismos datos, con el precio elegido en `flea`. */
+/** The same data, with the chosen price in `flea`. */
 export function withPrices(data, kind = '24h') {
   if (kind !== 'last') return data;
   if (!views.has(data)) {

@@ -1,4 +1,4 @@
-// Los datos descargados son coherentes y las fórmulas reproducen los presets del juego.
+// The downloaded data is consistent and the formulas reproduce the game's presets.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from './helpers.js';
@@ -9,21 +9,21 @@ import { withPrices } from '../src/core/prices.js';
 const byId = (id) => data.weapons.find((w) => w.id === id);
 
 for (const mode of GAME_MODES) {
-  test(`datos ${mode}: referencias válidas, stats numéricas y sin ciclos`, async () => {
+  test(`${mode} data: valid references, numeric stats and no cycles`, async () => {
     const d = await loadData(mode);
     assert.ok(d.weapons.length > 100 && Object.keys(d.mods).length > 1500);
     for (const x of [...d.weapons, ...Object.values(d.mods)]) {
       assert.ok(Number.isFinite(x.ergo), x.name);
-      assert.ok(x.name && x.short && !x.name.endsWith(' Name'), `sin nombre: ${x.id}`);
+      assert.ok(x.name && x.short && !x.name.endsWith(' Name'), `no name: ${x.id}`);
       for (const s of x.slots) for (const c of s.allowed) assert.ok(d.mods[c], `${x.name} referencia ${c}`);
-      if (x.tags?.includes('optic')) assert.ok(x.zoom.length && x.zoom.every((z) => z >= 1), `sin aumento: ${x.name}`);
+      if (x.tags?.includes('optic')) assert.ok(x.zoom.length && x.zoom.every((z) => z >= 1), `no magnification: ${x.name}`);
       if (x.category === 'Special scope') assert.match(x.name, x.sightType === 'night' ? /night vision/i : /thermal/i);
-      if (x.tags?.includes('tactical')) assert.ok(x.functions.length && x.functions.includes('laser') === Boolean(x.laser), `sin clasificar en tactical.js: ${x.name}`);
+      if (x.tags?.includes('tactical')) assert.ok(x.functions.length && x.functions.includes('laser') === Boolean(x.laser), `not classified in tactical.js: ${x.name}`);
       assert.ok(x.offers.every((o) => o.price > 0 && o.level >= 1));
     }
     const state = new Map();
     const visit = (id) => {
-      if (state.get(id) === 1) assert.fail(`ciclo en ${d.mods[id].name}`);
+      if (state.get(id) === 1) assert.fail(`cycle in ${d.mods[id].name}`);
       if (state.has(id)) return;
       state.set(id, 1);
       d.mods[id].slots.forEach((s) => s.allowed.forEach(visit));
@@ -33,7 +33,7 @@ for (const mode of GAME_MODES) {
   });
 }
 
-test('cada precio del mercado dice cuándo se chequeó, y el último no es el promedio', async () => {
+test('each flea market price says when it was checked, and the last one is not the average', async () => {
   for (const mode of GAME_MODES) {
     const d = await loadData(mode), sold = Object.values(d.mods).filter((m) => m.flea != null), fetched = Date.parse(d.fetchedAt);
     assert.ok(sold.length > 1000, mode);
@@ -45,18 +45,18 @@ test('cada precio del mercado dice cuándo se chequeó, y el último no es el pr
   }
 });
 
-test('cada cargador trae carga, revisión y fallas, y los grandes son más lentos', () => {
+test('each magazine has load, check and malfunctions, and the large ones are slower', () => {
   const mags = Object.values(data.mods).filter((m) => m.tags.includes('magazine'));
   assert.ok(mags.every((m) => m.load > 0 && m.load < 2 && m.check > 0 && m.check < 2 && m.jam >= 0 && m.jam <= 1));
   assert.ok(Object.values(data.mods).every((m) => m.tags.includes('magazine') || m.load == null));
-  // Fija el signo: menos de 1 es más rápido, así que los chicos tienen que promediar menos que los grandes.
+  // Fixes the sign: less than 1 is faster, so the small ones must average less than the large ones.
   const mean = (list, key) => list.reduce((s, m) => s + m[key], 0) / list.length;
   for (const key of ['load', 'check']) assert.ok(mean(mags.filter((m) => m.capacity <= 20), key) < 1 && mean(mags.filter((m) => m.capacity > 45), key) > 1, key);
 });
 
-// tarkov.dev suma la dispersión del arma y la del caño. El juego no (ver moa.test.js), pero sirve
-// para saber que leemos bien los dos datos.
-test('la dispersión de armas y caños es la que usa tarkov.dev', () => {
+// tarkov.dev adds the dispersion of the weapon and that of the barrel. The game does not (see moa.test.js), but it helps
+// to know that we read both numbers right.
+test('the dispersion of weapons and barrels is the one tarkov.dev uses', () => {
   let checked = 0;
   for (const p of data.presets) {
     const w = data.weapons.find((x) => x.id === p.weapon), coi = Object.entries(p.parts).reduce((s, [id, n]) => s + (data.mods[id].coi ?? 0) * n, w.coi ?? 0);
@@ -64,12 +64,12 @@ test('la dispersión de armas y caños es la que usa tarkov.dev', () => {
     checked++;
   }
   assert.ok(checked > 300);
-  // El motor supone un solo caño por arma: ninguno lleva otro colgado.
+  // The engine assumes a single barrel per weapon: none has another one hanging from it.
   const inside = (m, seen = new Set()) => { for (const s of m.slots) for (const id of s.allowed) if (!seen.has(id)) { seen.add(id); inside(data.mods[id], seen); } return seen; };
   for (const m of Object.values(data.mods).filter((x) => x.coi)) assert.ok([...inside(m)].every((id) => !data.mods[id].coi), m.name);
 });
 
-test('los modos comparten armas y stats, pero no precios', async () => {
+test('the game modes share weapons and stats, but not prices', async () => {
   for (const mode of GAME_MODES.slice(1)) {
     const d = await loadData(mode);
     const price = (x) => JSON.stringify([x.flea, x.offers]);
@@ -79,11 +79,11 @@ test('los modos comparten armas y stats, pero no precios', async () => {
       if (!base) continue;
       if (price(m) !== price(base)) different++;
     }
-    assert.ok(different > 500, `${mode}: sólo ${different} precios distintos`);
+    assert.ok(different > 500, `${mode}: only ${different} different prices`);
   }
 });
 
-test('la función de cada láser o linterna no contradice su nombre', () => {
+test('the function of each laser or flashlight does not contradict its name', () => {
   for (const m of Object.values(data.mods).filter((x) => x.tags.includes('tactical'))) {
     if (/flashlight|Scout Light/i.test(m.name)) assert.ok(m.functions.includes('light'), m.name);
     if (/laser/i.test(m.name)) assert.ok(m.functions.includes('laser') || m.functions.includes('irLaser'), m.name);
@@ -91,14 +91,14 @@ test('la función de cada láser o linterna no contradice su nombre', () => {
   }
 });
 
-test('las stats caen justo en la grilla entera del motor', () => {
+test('the stats fall exactly on the integer grid of the engine', () => {
   for (const m of [...Object.values(data.mods), ...data.weapons]) {
-    assert.ok(Math.abs(m.ergo / 0.05 - Math.round(m.ergo / 0.05)) < 1e-6, `ergo ${m.ergo} de ${m.name}`);
-    if (m.recoil !== undefined) assert.ok(Math.abs(m.recoil / 0.0005 - Math.round(m.recoil / 0.0005)) < 1e-6, `recoil ${m.recoil} de ${m.name}`);
+    assert.ok(Math.abs(m.ergo / 0.05 - Math.round(m.ergo / 0.05)) < 1e-6, `ergo ${m.ergo} of ${m.name}`);
+    if (m.recoil !== undefined) assert.ok(Math.abs(m.recoil / 0.0005 - Math.round(m.recoil / 0.0005)) < 1e-6, `recoil ${m.recoil} of ${m.name}`);
   }
 });
 
-test('la fórmula reproduce la ergo y el recoil de los presets', () => {
+test('the formula reproduces the ergo and recoil of the presets', () => {
   let exact = 0;
   const off = [];
   for (const p of data.presets) {
@@ -109,19 +109,19 @@ test('la fórmula reproduce la ergo y el recoil de los presets', () => {
       return Math.abs(e - p.ergo) <= 0.051 && Math.abs(w.recoilV * (1 + r) - p.recoilV) <= 0.51 && Math.abs(w.recoilH * (1 + r) - p.recoilH) <= 0.51;
     };
     if (calc((n) => n)) exact++;
-    // La API cuenta una sola vez las piezas repetidas; en el juego suman todas.
+    // The API counts repeated parts only once; in the game they all add up.
     else if (!(Object.values(p.parts).some((n) => n > 1) && calc(() => 1))) off.push(p.name);
   }
-  assert.deepEqual(off, [], 'presets que la fórmula no explica');
-  assert.ok(exact / data.presets.length > 0.9, `${exact} de ${data.presets.length}`);
+  assert.deepEqual(off, [], 'presets the formula does not explain');
+  assert.ok(exact / data.presets.length > 0.9, `${exact} of ${data.presets.length}`);
 });
 
-test('las reglas de armado aceptan los presets oficiales', () => {
+test('the assembly rules accept the official presets', () => {
   const failed = [];
   for (const p of data.presets) {
     const w = byId(p.weapon);
     const left = { ...p.parts };
-    // Busca una forma de colgar todas las piezas del preset respetando los slots.
+    // Finds a way to hang all the preset's parts respecting the slots.
     const fill = (nodes) => {
       if (Object.values(left).every((n) => n === 0)) return true;
       if (!nodes.length) return false;

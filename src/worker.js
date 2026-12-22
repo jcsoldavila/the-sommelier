@@ -1,10 +1,11 @@
-// Corre el optimizador en un hilo aparte del navegador, para que la página no se trabe.
+// Runs the optimizer in a browser thread of its own, so the page does not freeze.
 import { createRunner, errorOf } from './run.js';
+import { say } from './core/messages.js';
 
-const version = new URL(self.location.href).search; // cambia con los datos, así el navegador los puede guardar
+const version = new URL(self.location.href).search; // changes with the data, so the browser can cache them
 const run = createRunner(async (mode) => {
   const res = await fetch(`./data/${mode}.json${version}`).catch(() => null);
-  if (!res?.ok) throw Object.assign(new Error('No se pudieron bajar los datos del juego. Fijate tu conexión y probá de nuevo.'), { code: 'load' });
+  if (!res?.ok) throw Object.assign(new Error('load'), { code: 'load', said: say('load') });
   return res.json();
 });
 

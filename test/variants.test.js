@@ -1,4 +1,4 @@
-// Vetar una pieza la veta en todos sus colores.
+// Banning a part bans it in all its colors.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data, weapon } from './helpers.js';
@@ -9,16 +9,16 @@ import { findLocks } from '../src/core/locks.js';
 const named = (name) => Object.values(data.mods).find((m) => m.name === name) ?? assert.fail(`falta ${name}`);
 const group = (name) => (variantsOf(data).get(named(name).id) ?? []).map((id) => data.mods[id].name).sort();
 
-test('junta los colores de la misma pieza y nada más', () => {
+test('groups the colors of the same part and nothing else', () => {
   const moe = ['Black', 'FDE', 'Foliage Green', 'Olive Drab', 'Stealth Grey'].map((c) => `AR-15 Magpul MOE Carbine stock (${c})`);
   assert.deepEqual(group(moe[1]), moe);
-  // Sin color en el nombre también cuenta.
+  // The one without a color in its name counts too.
   assert.deepEqual(group('Stark SE-5 Express Forward foregrip'), ['Stark SE-5 Express Forward foregrip', 'Stark SE-5 Express Forward foregrip (FDE)']);
-  // Aunque los datos cambien un poco entre colores.
+  // Even if the data changes a little between colors.
   assert.deepEqual(group('MDR BLK LBL ALX Bipod 16 handguard (Black)'), ['Black', 'FDE'].map((c) => `MDR BLK LBL ALX Bipod 16 handguard (${c})`));
-  // Otro montaje u otro sistema es otra pieza.
+  // Another mount or another system is another part.
   for (const name of ['OKP-7 reflex sight (Dovetail)', 'NL545 (DI) 5.45x39 upper receiver']) assert.deepEqual(group(name), [], name);
-  // Si un parche trae paréntesis que no son colores, esto lo va a mostrar: hoy sólo una pieza cambia sus stats principales.
+  // If a patch brings parentheses that are not colors, this will show it: today only one part changes its main stats.
   const uneven = new Set();
   for (const [id, ids] of variantsOf(data)) {
     assert.ok(ids.includes(id) && ids.length > 1);
@@ -27,7 +27,7 @@ test('junta los colores de la misma pieza y nada más', () => {
   assert.deepEqual([...uneven], ['MDR BLK LBL ALX Bipod 16 handguard']);
 });
 
-test('una build sin la pieza vetada tampoco la trae en otro color', async () => {
+test('a build without the banned part does not bring it in another color either', async () => {
   let seen = 0;
   for (const name of ['Colt M4A1', 'Kalashnikov AK-74N', 'HK MP5 9x19']) for (const mode of ['ergo', 'recoil']) {
     const id = weapon(name).id, all = variantsOf(data);
@@ -40,13 +40,13 @@ test('una build sin la pieza vetada tampoco la trae en otro color', async () => 
   assert.ok(seen > 5, `${seen}`);
 });
 
-test('si se fijó un color a mano, vetar otro no lo saca', async () => {
+test('if a color was pinned by hand, banning another one does not remove it', async () => {
   const M4 = weapon('Colt M4A1').id, [fde, black] = ['FDE', 'Black'].map((c) => named(`AR-15 Magpul MOE Carbine stock (${c})`).id);
   const b = await optimize(data, M4, { mode: 'ergo', banned: [fde], pinned: [black] });
   assert.ok(b.parts.some((p) => p.id === black) && !b.parts.some((p) => p.id === fde));
 });
 
-test('una pieza que sólo se puede cambiar por otro color es la única opción', async () => {
+test('a part that can only be swapped for another color is the only option', async () => {
   let found = 0;
   for (const w of data.weapons.filter((_, i) => i % 6 === 0)) {
     let b; try { b = await optimize(data, w.id, { mode: 'ergo' }); } catch (e) { if (e.code !== 'infeasible') throw e; continue; }

@@ -2,17 +2,17 @@ import { loadData } from '../src/core/load.js';
 export const data = await loadData('regular');
 export const weapon = (text) => {
   const w = data.weapons.find((x) => x.name.includes(text));
-  if (!w) throw new Error(`No está el arma ${text}`);
+  if (!w) throw new Error(`No such weapon: ${text}`);
   return w;
 };
 
-/** Generador determinista, para que un fallo aleatorio se pueda repetir. */
+/** Deterministic generator, so a random failure can be repeated. */
 export function rng(seed) {
   let a = seed >>> 0;
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-/** Enumera TODAS las builds de un arma, sin ninguna optimización. null si son demasiadas. */
+/** Enumerates ALL the builds of a weapon, without any optimization. null if there are too many. */
 export function enumerate(d, weaponId, limit = 300_000) {
   const w = d.weapons.find((x) => x.id === weaponId);
   const memo = new Map();
@@ -32,7 +32,7 @@ export function enumerate(d, weaponId, limit = 300_000) {
   return all(weaponId);
 }
 
-/** Arma inventada con slots anidados, conflictos, bloqueos y piezas repetidas. */
+/** Made-up weapon with nested slots, conflicts, blocks and repeated parts. */
 export function randomArsenal(seed, baseErgo = null) {
   const rand = rng(seed), int = (n) => Math.floor(rand() * n), pick = (l) => l[int(l.length)];
   const more = rng(seed + 1e6), twist = (n) => Math.floor(more() * n);
@@ -49,16 +49,16 @@ export function randomArsenal(seed, baseErgo = null) {
       conflicts: ids.filter(() => rand() < 0.18), blocksSlots: [],
       offers: rand() < 0.85 ? [{ trader: 't', level: 1 + int(4), price: 1000 * (1 + int(50)), quest: false }] : [], flea: null, wiki: null,
     };
-    // Con otro generador, para no cambiar los arsenales que ya se probaban.
+    // With another generator, so the arsenals already being tested do not change.
     if (mods[id].tags.includes('magazine')) Object.assign(mods[id], { load: 0.7 + twist(5) / 10, check: 0.6 + twist(6) / 10, jam: twist(6) / 100 });
     ids.push(id);
   }
   const slots = slotList(3 + int(2), ids, 'w');
-  // Tres caños que compiten por el mismo lugar, a veces con las mismas stats principales.
+  // Three barrels that compete for the same place, sometimes with the same main stats.
   const barrels = ['b0', 'b1', 'b2'], same = rand() < 0.5;
   for (const id of barrels) mods[id] = { id, name: id, nameEs: id, short: id, category: 'Barrel', weight: (1 + int(4)) / 10, coi: (4 + int(3)) / 200, ...(rand() < 0.4 ? { accuracy: int(12) / 100 - 0.05 } : {}), ...factors(), ergo: same ? -2 : -int(5), recoil: same ? -0.03 : -int(8) / 100, tags: [], capacity: null, slots: [], conflicts: [], blocksSlots: [], offers: rand() < 0.85 ? [{ trader: 't', level: 1, price: 1000 * (1 + int(50)), quest: false }] : [], flea: null, wiki: null };
   slots.push({ id: 'wb', name: 'mod_barrel', required: rand() < 0.5, allowed: barrels });
   if (rand() < 0.4) mods[pick(ids)].blocksSlots = [pick(slots).id];
-  const own = twist(2) ? 0.05 : 0.012; // peor o mejor que los caños
+  const own = twist(2) ? 0.05 : 0.012; // worse or better than the barrels
   return { traders: [], presets: [], mods, weapons: [{ id: 'w', name: 'w', nameEs: 'w', short: 'w', category: '', weight: 1, coi: rand() < 0.5 ? own : null, ergo: baseErgo ?? 50 + int(45), recoilV: 100, recoilH: 200, slots, conflicts: [], offers: [], flea: null }] };
 }

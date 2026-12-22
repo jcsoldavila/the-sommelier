@@ -1,18 +1,18 @@
-// Orden de armado: primero lo que va directo en el arma, después lo que va sobre esas piezas, y así.
+// Assembly order: first what goes directly on the weapon, then what goes on those parts, and so on.
 
 export const kindOf = (slot) => slot.replace(/^mod_/, '').replace(/_?\d+$/, '').replace(/_(akms|axis)$/, '');
 
-/** Camino desde el arma hasta cada pieza: distingue dos piezas iguales. `parts` viene con cada pieza después de su dueña. */
+/** Path from the weapon to each part: it tells two equal parts apart. `parts` comes with each part after its owner. */
 export function pathsOf(parts) {
   const at = [''];
   return parts.map((p) => (at[p.depth] = `${at[p.depth - 1]}/${p.slot}:${p.id}`));
 }
 
 /**
- * Reparte las piezas en pasos. Cada paso tiene grupos, uno por pieza dueña (`owner`: su índice, o -1 si es el arma),
- * y cada grupo sus lugares; `index` es la pieza puesta, o null si el lugar queda vacío.
- * nth/of: cuál de los lugares del mismo tipo es, cuando la dueña tiene varios.
- * `order` son los índices de las piezas en el orden en que se ponen.
+ * Splits the parts into steps. Each step has groups, one per owner part (`owner`: its index, or -1 if it is the weapon),
+ * and each group its places; `index` is the installed part, or null if the place stays empty.
+ * nth/of: which of the places of the same kind it is, when the owner has several.
+ * `order` holds the indices of the parts in the order they are installed.
  */
 export function steps(weapon, parts, showEmpty = false) {
   const children = new Map([[-1, new Map()]]), stack = [-1], out = [], order = [];

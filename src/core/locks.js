@@ -1,9 +1,9 @@
-// Piezas que no se pueden vetar porque son la única opción, y qué filtro las deja así.
+// Parts that cannot be banned because they are the only option, and which filter leaves them that way.
 import { possible } from './optimizer.js';
 import { withVariants } from './variants.js';
 import { buildProblem, DEFAULTS } from './problem.js';
 
-/** Filtros que limitan qué se puede conseguir. Cada uno: si está puesto y cómo queda aflojado. */
+/** Filters that limit what can be obtained. Each one: whether it is set and what it looks like loosened. */
 const ACCESS = {
   flea: (o) => o.availability && !o.availability.flea && { availability: { ...o.availability, flea: true } },
   level: (o) => o.availability?.flea && o.availability.level != null && { availability: { ...o.availability, level: null } },
@@ -15,10 +15,10 @@ const ACCESS = {
   minErgo: (o) => o.minErgo != null && { minErgo: null },
   maxRecoil: (o) => o.maxRecoil != null && { maxRecoil: null },
   maxMoa: (o) => o.maxMoa != null && { maxMoa: null },
-  banned: (o) => o.banned.length > 1 && { banned: o.banned.slice(-1) }, // la última es la que se está probando
+  banned: (o) => o.banned.length > 1 && { banned: o.banned.slice(-1) }, // the last one is the one being tried
   pinned: (o) => o.pinned.length > 0 && { pinned: [] },
 };
-/** Filtros que dicen qué tiene que llevar el arma. */
+/** Filters that say what the weapon must have. */
 const WANTED = {
   optic: (o) => !['any', 'none'].includes(o.optic) && { optic: 'any' },
   sightType: (o) => o.sightType !== 'any' && { sightType: 'any' },
@@ -33,20 +33,20 @@ const WANTED = {
 const ROLES = ['magazine', 'optic', 'suppressor', 'tactical'];
 
 /**
- * Las piezas de `pieces` que no se pueden vetar porque sin ellas no queda ninguna build, y por qué:
+ * The parts of `pieces` that cannot be banned because without them no build is left, and why:
  * { [id]: { access, wanted, together } }
- *   access  filtros de disponibilidad que, aflojando uno solo, dejan otra opción, con un ejemplo
- *   wanted  exigencias que, cambiando una sola, dejan otra opción
- *   together  si ninguno alcanza solo, los que hay que aflojar a la vez
- * Las tres listas vacías: en el juego no hay con qué reemplazarla.
+ *   access  availability filters that, loosening just one, leave another option, with an example
+ *   wanted  requirements that, changing just one, leave another option
+ *   together  if none is enough alone, the ones to loosen at the same time
+ * All three lists empty: the game has nothing to replace it with.
  */
 export async function findLocks(data, weaponId, options, pieces) {
   let opt = { ...DEFAULTS, ...options };
-  if ((opt.minErgo != null || opt.maxRecoil != null || opt.maxMoa != null) && !await possible(data, weaponId, opt)) opt = { ...opt, minErgo: null, maxRecoil: null, maxMoa: null }; // ya no se cumplía: no es culpa de ninguna pieza
-  if (opt.secondSight && !await possible(data, weaponId, opt)) opt = { ...opt, secondSight: false }; // la segunda mira no entraba: la build va sin ella
-  // Vetar una pieza fijada también la suelta.
+  if ((opt.minErgo != null || opt.maxRecoil != null || opt.maxMoa != null) && !await possible(data, weaponId, opt)) opt = { ...opt, minErgo: null, maxRecoil: null, maxMoa: null }; // it was already unmet: no part is to blame
+  if (opt.secondSight && !await possible(data, weaponId, opt)) opt = { ...opt, secondSight: false }; // the second sight did not fit: the build goes without it
+  // Banning a pinned part also unpins it.
   const without = (o, ids) => ({ ...o, pinned: o.pinned.filter((id) => !withVariants(data, ids).includes(id)), banned: [...o.banned, ...ids] });
-  // Se vetan muchas juntas: si igual queda una build, ninguna es única. Si no, se parte el grupo.
+  // Many are banned together: if a build is still left, none is unique. Otherwise the group is split.
   const locked = [];
   const search = async (ids) => {
     if (!ids.length || await possible(data, weaponId, without(opt, ids))) return;
@@ -61,7 +61,7 @@ export async function findLocks(data, weaponId, options, pieces) {
   return out;
 }
 
-/** Por qué no hay build con `opt`, que ya trae vetada la pieza. */
+/** Why there is no build with `opt`, which already bans the part. */
 async function explain(data, weaponId, opt, piece) {
   const open = (o) => possible(data, weaponId, o);
   const active = (group) => Object.keys(group).filter((id) => group[id](opt, data));
@@ -71,7 +71,7 @@ async function explain(data, weaponId, opt, piece) {
   const access = [];
   for (const id of await single(ACCESS)) access.push({ id, example: await example(data, weaponId, relax([id]), piece) });
   let wanted = await single(WANTED);
-  // "Sin mira" y "sin cargador" son lo último: sólo si no alcanza con aflojar cuál se pide.
+  // "No sight" and "no magazine" come last: only if loosening which one is asked for is not enough.
   if (wanted.some((id) => id === 'optic' || id === 'sightType')) wanted = wanted.filter((id) => id !== 'sight');
   if (wanted.includes('capacity')) wanted = wanted.filter((id) => id !== 'magazine');
 
@@ -84,11 +84,11 @@ async function explain(data, weaponId, opt, piece) {
   return { access, wanted, together };
 }
 
-/** Con el filtro aflojado, la pieza más barata que cumple la función de la vetada. */
+/** With the filter loosened, the cheapest part that does the job of the banned one. */
 async function example(data, weaponId, opt, piece) {
   const { tags, category } = data.mods[piece], role = ROLES.find((t) => tags.includes(t));
   const problem = buildProblem(data, weaponId, { ...opt, reduce: false, opticOnTop: false, secondSight: false });
-  // Si es algo pedido (tal aumento, silenciador…), sirven sólo las que cumplen el pedido.
+  // If it is something requested (a zoom level, a suppressor…), only those that meet the request will do.
   const asked = problem.requirements.find((r) => r.tag === role)?.items;
   const price = (id) => problem.offer(id)?.price ?? Infinity;
   const options = (asked ?? problem.items.filter((id) => (role ? data.mods[id].tags.includes(role) : data.mods[id].category === category)))

@@ -1,7 +1,6 @@
 node_modules/
 cache/
 dist/
-# De cada uno: vetos y avisos de problemas
+# Private to each user: bans and problem reports
 settings.json
 reports/debug/
-.claude/

@@ -1,4 +1,4 @@
-// Publicación en Cloudflare: sólo archivos, sin código en el servidor.
+// Publishing on Cloudflare: files only, no code on the server.
 {
   "name": "the-sommelier",
   "compatibility_date": "2026-12-01",

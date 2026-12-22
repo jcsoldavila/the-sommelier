@@ -1,21 +1,22 @@
-// Motor de programación lineal entera (HiGHS en WebAssembly). Resuelve lo que el
-// motor de Pareto no cubre: desempates, presupuesto y muchas piezas fijadas.
-// En los tests además audita al motor de Pareto, porque es un algoritmo distinto.
+// Integer linear programming engine (HiGHS in WebAssembly). It solves what the
+// Pareto engine does not cover: tie-breaks, budget and many pinned parts.
+// In the tests it also audits the Pareto engine, because it is a different algorithm.
 //
-//   x[s,j]  cuántas copias de la pieza j van en el slot s
-//   n[j]    copias instaladas de j (el arma tiene n = 1)
+//   x[s,j]  how many copies of part j go in slot s
+//   n[j]    installed copies of j (the weapon has n = 1)
 import loadHighs from 'highs';
 import { BuildError, ERGO_CAP, kindOf, gunPrice } from './problem.js';
 import { eu, ru, limitsOf } from './pareto.js';
 import { moaScale } from './evaluate.js';
+import { say } from './messages.js';
 
-const NO_PRICE = 1000; // miles de RUB
-const SLOW = 150; // ms: a partir de acá se deja de preprocesar
+const NO_PRICE = 1000; // thousands of RUB
+const SLOW = 150; // ms: from here on presolve is turned off
 
 let runtime;
 const highs = () => (runtime ??= loadHighs());
 
-/** Con el solver ya cargado: `solve(problem, fn)` corre `fn` sobre ese problema. */
+/** With the solver already loaded: `solve(problem, fn)` runs `fn` on that problem. */
 export async function milp() {
   const lib = await highs();
   return (problem, fn) => {
@@ -36,7 +37,7 @@ export class MilpEngine {
     const row = (lower, upper, terms) => rows.push({ lower, upper, terms });
 
     const n = new Map([[weapon.id, col(1, 1, false)]]);
-    // Copias que no hay que pagar de cada pieza en juego: las del arma ya armada o las que trae la que se compra.
+    // Copies of each part in play that need not be paid: those of the already assembled weapon or those the bought one brings.
     const own = this.own = new Map();
     for (const id of opt.keep ? opt.keep.map((p) => p.id) : problem.included) if (maxCount.has(id)) own.set(id, (own.get(id) ?? 0) + 1);
     const most = (id) => Math.min(data.mods[id].conflicts.includes(id) ? 1 : maxCount.get(id), problem.obtainable(id) ? Infinity : own.get(id));
@@ -56,12 +57,12 @@ export class MilpEngine {
     }
     for (const id of items) row(0, 0, [...incoming.get(id).map((v) => [v, 1]), [n.get(id), -1]]);
 
-    // Se paga sólo lo nuevo: las copias puestas menos las que ya estaban.
+    // Only what is new is paid: the installed copies minus those already there.
     const kept = new Map([...own].map(([id, count]) => [id, col(0, count, false)]));
     for (const [id, v] of kept) row(-inf, 0, [[v, 1], [n.get(id), -1]]);
     const bought = (id, c) => (kept.has(id) ? [[n.get(id), c], [kept.get(id), -c]] : [[n.get(id), c]]);
     if (opt.keep) {
-      // Perder una pieza que servía cuesta 2; ocupar un lugar que estaba libre, 1.
+      // Losing a part that was usable costs 2; taking a place that was free, 1.
       this.kinds = Map.groupBy(opt.keep, (p) => kindOf(p.slot));
       this.change = [...kept.values()].map((v) => [v, -2]);
       for (const [kind, group] of Map.groupBy(slots, (s) => kindOf(s.name))) {
@@ -69,7 +70,7 @@ export class MilpEngine {
         row(-inf, this.kinds.get(kind)?.length ?? 0, [...group.flatMap((s) => slotVars.get(s).map((v) => [v, 1])), [extra, -1]]);
         this.change.push([extra, 1]);
       }
-      // Piezas que quedan exactamente donde estaban.
+      // Parts that stay exactly where they were.
       this.still = [];
       for (const same of Map.groupBy(opt.keep, (p) => `${p.parent}|${p.slot}|${p.id}`).values()) {
         const x = this.x.find((c) => c.item === same[0].id && c.slot.owner === same[0].parent && c.slot.name === same[0].slot);
@@ -80,7 +81,7 @@ export class MilpEngine {
       }
     }
 
-    // Presencia binaria de las piezas con conflictos.
+    // Binary presence of the parts with conflicts.
     const present = new Map();
     const y = (id) => {
       if (present.has(id)) return present.get(id);
@@ -104,17 +105,17 @@ export class MilpEngine {
     if (!opt.ignorePrice && !opt.onlyStats) {
       this.unpriced = items.filter((id) => !offer(id)).flatMap((id) => bought(id, 1));
       this.count = n;
-      // MOA = caño × (1 - correcciones), o el del arma si no lleva caño. Es un producto, así que cada
-      // caso tiene su dispersión ya corregida en z, que sólo se activa si es el que está puesto.
+      // MOA = barrel × (1 - corrections), or the weapon's if it has no barrel. It is a product, so each
+      // case has its already corrected dispersion in z, which is only active if it is the one installed.
       const fixes = items.filter((id) => data.mods[id].accuracy).map((id) => [n.get(id), data.mods[id].accuracy, maxCount.get(id)]);
       const barrels = Map.groupBy(items.filter((id) => data.mods[id].coi), (id) => data.mods[id].coi);
       const ceiling = 1 + fixes.reduce((sum, [, a, times]) => sum + Math.max(0, -a) * times, 0);
       const scale = this.moaScale = moaScale(weapon);
-      this.fixedMoa = barrels.size ? 0 : weapon.coi ?? 0; // sin caños sólo varían las correcciones
+      this.fixedMoa = barrels.size ? 0 : weapon.coi ?? 0; // without barrels only the corrections vary
       this.moa = (this.fixedMoa ? fixes : []).map(([v, a]) => [v, -weapon.coi * scale * a]);
       for (const [coi, ids] of barrels) {
         const z = col(0, inf, false), k = coi * scale;
-        // Un caño también puede traer su propia corrección: va todo en un solo coeficiente.
+        // A barrel can also bring its own correction: it all goes in a single coefficient.
         const terms = new Map(fixes.map(([v, a]) => [v, k * a]));
         for (const id of ids) terms.set(n.get(id), (terms.get(n.get(id)) ?? 0) - k * ceiling);
         row(k - k * ceiling, inf, [[z, 1], ...terms]);
@@ -130,25 +131,25 @@ export class MilpEngine {
     }
     if (opt.budget != null) row(-inf, (opt.budget - gunPrice(problem)) / 1000, items.filter(offer).flatMap((id) => bought(id, offer(id).price / 1000)));
 
-    // e = ergonomía útil (en unidades): nunca menos de 0 y con tope opcional.
+    // e = useful ergonomics (in units): never below 0 and with an optional cap.
     this.base = eu(weapon.ergo);
     const { lo, hi } = ergoRange(problem);
     const top = Math.max(0, opt.ergoCap ? Math.min(hi, eu(ERGO_CAP)) : hi);
     this.e = col(0, top, false);
     const real = [[this.e, 1], ...this.ergo.map(([v, c]) => [v, -c])];
     if (lo < 0) {
-      // z = 1: la suma real es negativa y la útil queda en 0.
+      // z = 1: the real sum is negative and the useful one stays at 0.
       const z = col(0, 1, true);
       row(-inf, this.base, [...real, [z, lo]]);
       row(-inf, top, [[this.e, 1], [z, top]]);
     } else row(-inf, this.base, real);
-    // Límites pedidos, sobre la ergo real (sin tope) y el recoil.
+    // Requested limits, on the real ergo (uncapped) and the recoil.
     const { minE, maxR } = limitsOf(problem);
     if (minE > -Infinity) row(minE - this.base - 0.5, inf, this.ergo);
     if (maxR < Infinity) row(-inf, maxR + 0.5, this.recoil);
     this.aim = problem.aim ? items.map((id) => [n.get(id), problem.aim(id)]).filter((t) => t[1]) : [];
     if (problem.aim) row(-problem.aim(weapon.id) - 0.5, inf, this.aim);
-    // t = pérdida a minimizar en el modo equilibrado.
+    // t = loss to minimize in balanced mode.
     this.t = col(0, inf, false);
 
     const starts = [0], indices = [], values = [];
@@ -165,12 +166,12 @@ export class MilpEngine {
       integrality: Int32Array.from(cols.int, (i) => (i ? integer : continuous)),
     });
     this.model.options.set({ output_flag: false, mip_rel_gap: 0, mip_abs_gap: 1e-6, time_limit: 60 });
-    // Con un arma ya armada el problema queda casi decidido y el preproceso tarda más de lo que ahorra (12 s contra 1).
-    // Sin ella conviene en los casos fáciles y no en los difíciles: se apaga si una etapa sale lenta (ver `minimize`).
+    // With an already assembled weapon the problem is almost decided and presolve takes longer than it saves (12 s versus 1).
+    // Without one it pays off in the easy cases and not in the hard ones: it is turned off if a stage runs slow (see `minimize`).
     this.presolve = !opt.keep;
     if (!this.presolve) this.model.options.set({ presolve: 'off' });
     this.extra = 0;
-    this.fixed = 0; // filas que `reset` no borra
+    this.fixed = 0; // rows that `reset` does not delete
   }
 
   addRow(lower, upper, terms) {
@@ -178,7 +179,7 @@ export class MilpEngine {
     this.extra++;
   }
 
-  /** Borra las filas agregadas después de `keep`. */
+  /** Deletes the rows added after `keep`. */
   reset(keep = this.fixed) {
     if (this.extra > keep) {
       this.model.deleteRows({ kind: 'range', from: this.baseRows + keep, to: this.baseRows + this.extra - 1 });
@@ -196,7 +197,7 @@ export class MilpEngine {
     const status = this.model.getModelStatus();
     const S = this.lib.constants.modelStatus;
     if (status === S.infeasible || status === S.unboundedOrInfeasible) return null;
-    if (status !== S.optimal) throw new BuildError('solver', `El solver terminó sin probar el óptimo (estado ${status}).`);
+    if (status !== S.optimal) throw new BuildError('solver', say('unproven', status));
     const val = this.model.getSolution().colValue;
     const chosen = this.x.filter(({ v }) => Math.round(val[v]) > 0).map((c) => ({ ...c, count: Math.round(val[c.v]) }));
     let e = this.base, r = 0;
@@ -205,21 +206,21 @@ export class MilpEngine {
     return { chosen, e: Math.max(0, Math.min(e, cap)), r, build: toTree(this.p, chosen) };
   }
 
-  /** Lo mismo que `minimize`, con el preproceso al revés. */
+  /** The same as `minimize`, with presolve the other way round. */
   otherWay(terms) {
     const set = (on) => this.model.options.set({ presolve: on ? 'choose' : 'off' });
     set(!this.presolve);
     try { return this.minimize(terms); } finally { set(this.presolve); }
   }
 
-  /** Copias nuevas de cada pieza elegida: las que no estaban en el arma. */
+  /** New copies of each chosen part: those that were not on the weapon. */
   sumBought(best, f) {
     const count = new Map();
     for (const c of best.chosen) count.set(c.item, (count.get(c.item) ?? 0) + c.count);
     return [...count].reduce((sum, [id, k]) => sum + Math.max(0, k - (this.own.get(id) ?? 0)) * f(id), 0);
   }
 
-  /** Deja fijo el cambio más chico posible respecto del arma ya armada. */
+  /** Fixes the smallest possible change with respect to the already assembled weapon. */
   changeLeast() {
     this.reset(0);
     const best = this.minimize(this.change);
@@ -235,14 +236,14 @@ export class MilpEngine {
 
   atLeastErgo(units) { this.addRow(units - 0.5, this.lib.infinity, [[this.e, 1]]); }
   atMostRecoil(units) { this.addRow(-this.lib.infinity, units + 0.5, this.recoil); }
-  // Con la ergo topada, `e` puede ser menor que la real; el objetivo la empuja al máximo.
+  // With capped ergo, `e` can be lower than the real one; the objective pushes it to the maximum.
   maxErgo() { return this.minimize([[this.e, -1]]); }
   minRecoil() { return this.minimize(this.recoil); }
 
   /**
-   * Entre las builds con esas stats o mejores desempata, en orden: menos piezas que no se
-   * puedan comprar, menor MOA, desgaste, calor, más enfriamiento, cargador más rápido de cargar
-   * y de revisar y con menos fallas, menor peso y menor precio.
+   * Among the builds with those stats or better it breaks ties, in order: fewer parts that cannot
+   * be bought, lower MOA, durability burn, heat, more cooling, a magazine faster to load
+   * and check and with fewer malfunctions, lower weight and lower price.
    */
   tieBreak(point) {
     this.reset();
@@ -250,14 +251,14 @@ export class MilpEngine {
     this.atMostRecoil(point.r);
     const { data: { mods }, items, weapon } = this.p, inf = this.lib.infinity;
     const solve = (terms) => {
-      // Siempre hay solución: la del paso anterior. Si dice que no, es un error numérico y se prueba de otra forma.
+      // There is always a solution: the one from the previous step. If it says there is not, it is a numerical error and another way is tried.
       const best = this.minimize(terms) ?? this.otherWay(terms);
-      if (!best) throw new BuildError('solver', 'No se pudo reconstruir la build óptima al desempatar.');
+      if (!best) throw new BuildError('solver', say('tieBreak'));
       return best;
     };
     const total = (best, f) => best.chosen.reduce((sum, { item, count }) => sum + count * f(item), 0);
     const missing = (id) => (this.p.offer(id) ? 0 : 1);
-    // Los multiplicadores se comparan por logaritmo: así el producto pasa a ser una suma.
+    // Multipliers are compared by logarithm: that turns the product into a sum.
     const log = (key, sign) => (id) => sign * 1000 * Math.log(mods[id][key] ?? 1);
     const linear = (f, slack) => ({ terms: items.map((id) => [this.count.get(id), f(id)]).filter((t) => t[1]), value: (best) => total(best, f), slack });
     const steps = [
@@ -273,7 +274,7 @@ export class MilpEngine {
     });
     const best = solve(this.cost);
     if (!this.still?.length) return best;
-    // Y si todavía empatan, que cada pieza quede donde estaba.
+    // And if they are still tied, let each part stay where it was.
     this.addRow(-inf, this.sumBought(best, this.price) + 5e-4, this.cost);
     return solve(this.still);
   }
@@ -302,10 +303,10 @@ export class MilpEngine {
 
   balanced(E, R, weight) {
     const dE = E.e - R.e, dR = E.r - R.r;
-    if (dE <= 0 || dR <= 0) return E; // no hay nada que resignar
+    if (dE <= 0 || dR <= 0) return E; // nothing to give up
     const wE = weight, wR = 1 - weight;
     this.reset();
-    // t ≥ peso × fracción resignada de cada stat (escala 0..1000)
+    // t ≥ weight × fraction given up of each stat (scale 0..1000)
     this.addRow((1000 * wE * E.e) / dE, this.lib.infinity, [[this.t, 1], [this.e, (1000 * wE) / dE]]);
     this.addRow((-1000 * wR * R.r) / dR, this.lib.infinity, [[this.t, 1], ...this.recoil.map(([v, c]) => [v, (-1000 * wR * c) / dR])]);
     const a = this.minimize([[this.t, 1]]);
@@ -317,7 +318,7 @@ export class MilpEngine {
   dispose() { this.model.dispose(); }
 }
 
-/** Menor y mayor ergo que podría sumar el arma, sin mirar conflictos. */
+/** Lowest and highest ergo the weapon could add up to, ignoring conflicts. */
 function ergoRange({ data, weapon, order, ownSlots }) {
   const range = new Map();
   for (const id of [...order].reverse()) {
@@ -334,7 +335,7 @@ function ergoRange({ data, weapon, order, ownSlots }) {
   return range.get(weapon.id);
 }
 
-/** Reparte las cantidades elegidas en un árbol arma → slot → pieza. */
+/** Distributes the chosen quantities in a weapon → slot → part tree. */
 function toTree(problem, chosen) {
   const pool = new Map();
   for (const { slot, item, count } of chosen) {

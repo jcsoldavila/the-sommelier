@@ -1,76 +1,90 @@
-# The Sommelier: builds óptimas para Escape from Tarkov
+# The Sommelier: optimal builds for Escape from Tarkov
 
-App web que encuentra la mejor build posible de cada arma, considerando todos sus
-attachments: máxima ergonomía, mínimo recoil o un equilibrio entre los dos. También con
-límites: "el menor recoil con al menos 50 de ergo" o "la mayor
-ergo con hasta 50 de recoil". También podés pedir un MOA máximo, con una guía de qué número buscar. En "Dónde comprás" elegís: sin filtro, sólo a tus
-comerciantes (con el nivel de cada uno) o también en el mercado, entero o hasta tu nivel.
-Podés sumar los trueques, y marcar que ya tenés el arma para que no cuente en el total ni en el presupuesto.
+A web app that finds the best possible build for each weapon, considering every attachment it can take:
+maximum ergonomics, minimum recoil, or a balance between the two. It also takes limits: "the least recoil
+with at least 50 ergo" or "the most ergo with up to 50 recoil". You can ask for a maximum MOA too, with a
+guide to which number to aim for. Under "Where you buy" you choose: anywhere, only your traders (with your
+level with each one), or the flea market as well, up to your character level. You can include barters, and
+mark that you already own the weapon so it doesn't count towards the total or the budget.
 
-## Usarla
+## Using it
 
-Necesita Node 22 o más nuevo.
+It needs Node 22 or newer.
 
 ```powershell
 npm install
 npm start
 ```
 
-Abrí <http://localhost:4173>. Para usar otro puerto: `$env:PORT=4200; npm start`.
+Open <http://localhost:4173>. To use another port: `$env:PORT=4200; npm start`.
 
-Todas las cuentas las hace el navegador. El servidor local sólo entrega archivos, los mismos que
-`npm run build` deja en `dist/` para subir a un hosting. No hay base de datos. Las fotos de las piezas
-salen de tarkov.dev.
+The browser does all the calculations. The local server only hands out files, the same ones
+`npm run build` leaves in `dist/` to upload to a host. There is no database. The pictures of the parts
+come from tarkov.dev.
 
-## Comandos
+## Commands
 
-| Comando | Qué hace |
+| Command | What it does |
 |---|---|
-| `npm start` | Levanta la app en esta PC |
-| `npm run build` | Genera el sitio completo en `dist/` |
-| `npm run test:quick` | Prueba rápida (unos 6 segundos), para el día a día |
-| `npm test` | Corre todos los tests |
-| `npm run simulate` | Simula todas las armas × 3 modos y deja el informe en `reports/` |
-| `npm run update-data` | Baja stats y precios nuevos de tarkov.dev para PvP y PvE (hacelo después de cada parche) |
+| `npm start` | Runs the app on this computer |
+| `npm run build` | Generates the whole site in `dist/` |
+| `npm run test:quick` | Quick test (about 6 seconds), for everyday use |
+| `npm test` | Runs every test |
+| `npm run simulate` | Simulates every weapon × 3 modes and leaves the report in `reports/` |
+| `npm run update-data` | Downloads new stats and prices from tarkov.dev for PvP and PvE (run it after each patch) |
 
-El botón "Avisar un problema" descarga un archivo con tu mensaje, los filtros y la build que estás
-viendo. No se manda a ningún lado.
+## The page
 
-La página tiene un solo scroll. Arriba están el arma, el objetivo y el resultado; debajo, ocho botones que
-dicen lo que está elegido y abren su panel; después, las piezas, el orden de armado, el gráfico y las demás
-stats en pestañas. Cada pieza tiene tres botones: usarla siempre, no usarla en esta build y no usarla nunca.
+The whole page has a single scroll. At the top are the weapon, the goal and the result; below them, eight
+buttons that say what is chosen and open their panel; then the parts, the assembly order, the chart and the
+rest of the stats, in tabs. Each part has three buttons: always use it, don't use it in this build, and
+never use it.
 
-Al vetar una pieza elegís si vale sólo para esa build (se recuerda en el navegador) o siempre, en todas
-las armas. Los vetos y el historial (las últimas 100 builds) se guardan en el navegador (`localStorage`):
-no se comparten entre navegadores y se pierden si borrás los datos del sitio. Si había un `settings.json`
-de la versión anterior, la app local copia esos vetos la primera vez y no lo vuelve a usar.
+When you ban a part you choose whether that holds only for this build or for every weapon. Bans, and the
+builds you save with "Save build", are kept in the browser (`localStorage`): they are not shared between
+browsers and are lost if you clear the site's data. If there was a `settings.json` from the earlier version,
+the local app copies those bans the first time and doesn't use the file again.
 
-## Publicarla
+"Copy link" puts the whole build in the address itself (`public/link.js`), so nothing is stored anywhere.
+Whoever opens it sees the same parts, with their own filters and current prices.
 
-`.github/workflows/publicar.yml` baja los precios, corre la prueba rápida, genera el sitio y lo publica en
-Cloudflare cada 6 horas y con cada cambio en `main`. Queda apagado hasta que el repositorio tenga la
-variable `CLOUDFLARE_ACCOUNT_ID` y el secreto `CLOUDFLARE_API_TOKEN`. Si algo falla, sigue en línea la
-versión anterior.
+"Report a problem" downloads a file with your message, the filters and the build you are looking at. It
+isn't sent anywhere.
 
-## Cómo está armado
+## Languages
 
-- `src/core/problem.js`: arma + filtros → problema a resolver
-- `src/core/reduce.js`: descarta piezas que nunca convienen
-- `src/core/pareto.js`: motor principal (programación dinámica + branch & bound)
-- `src/core/milp.js`: precio y presupuesto (HiGHS); en los tests audita al motor principal
-- `src/core/evaluate.js`: stats y reglas del juego, independiente de los motores
-- `src/worker.js`, `src/run.js`: el motor en dos hilos del navegador; `src/engine.js` les reparte los pedidos
-- `src/site.js`: qué archivos forman el sitio; lo usan `src/server.js` (local) y `scripts/build.js` (publicar)
-- `src/meta.js`: arma la lista de armas, miras y nombres que la página baja al abrir
-- `public/`: interfaz (`public/stored.js` guarda vetos e historial; `public/bench.js` reparte las piezas en pasos para la vista "Orden de armado"; `public/icons.js` elige los iconos de cada lugar, que son los del juego: `public/slots`, tomados del proyecto SPT)
+The app is in English and Spanish. The first time it follows the browser (Spanish if it asks for it, English
+for everyone else), and it can be changed at the top right. The fixed texts are in English in
+`public/index.html`; the ones the page writes, in `public/lang/en.js` and `es.js`; the engine's messages, in
+`src/core/messages.js`. If a translation is missing, `test/lang.test.js` fails. Everything else in the
+repository is in English.
 
-El modelo matemático está en [docs/PLAN.md](docs/PLAN.md).
+## Publishing it
 
-## Límites conocidos
+`.github/workflows/publish.yml` downloads the prices, runs the quick test, generates the site and publishes
+it on Cloudflare every 6 hours and on every change to `main`. It stays off until the repository has the
+`CLOUDFLARE_ACCOUNT_ID` variable and the `CLOUDFLARE_API_TOKEN` secret. If something fails, the previous
+version stays online.
 
-- **Tope de 100 de ergo**: se asume que pasar de 100 no suma. No hay una fuente oficial
-  que lo confirme, por eso se puede apagar en la app.
-- **Precio**: suma el arma de fábrica entera, como se compra en el juego, más las piezas que no trae.
-  Las que ya vienen con ella no se cobran de nuevo. No descuenta lo que ganás vendiendo las que sobran.
-  Los trueques cuentan sólo si los incluís.
-- **Recoil**: es el número que muestra el juego. No incluye habilidades ni munición.
+## How it is built
+
+- `src/core/problem.js`: weapon + filters → problem to solve
+- `src/core/reduce.js`: discards parts that are never worth using
+- `src/core/pareto.js`: main engine (dynamic programming + branch & bound)
+- `src/core/milp.js`: price and budget (HiGHS); in the tests it audits the main engine
+- `src/core/evaluate.js`: the game's stats and rules, independent of the engines
+- `src/worker.js`, `src/run.js`: the engine, in two browser threads; `src/engine.js` hands them the requests
+- `src/site.js`: which files make up the site; used by `src/server.js` (local) and `scripts/build.js` (publishing)
+- `src/meta.js`: puts together the list of weapons, sights and names the page downloads when it opens
+- `public/`: the interface (`public/stored.js` keeps bans and builds; `public/link.js` writes and reads shared links; `public/bench.js` splits the parts into steps for "Assembly order"; `public/types.js` names the part types)
+
+The mathematical model is in [docs/PLAN.md](docs/PLAN.md).
+
+## Known limits
+
+- **The 100 ergo cap**: it is assumed that going over 100 adds nothing. No official source confirms it,
+  which is why it can be turned off in the app.
+- **Price**: it adds the whole factory weapon, the way it is bought in the game, plus the parts it doesn't
+  bring. The ones that come with it are not charged again. What you would earn by selling the leftovers is
+  not subtracted. Barters count only if you include them.
+- **Recoil**: it is the number the game shows. It doesn't include skills or ammo.

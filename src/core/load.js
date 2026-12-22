@@ -1,4 +1,4 @@
-// Sólo para Node (scripts y pruebas). En el navegador los datos los baja worker.js.
+// Node only (scripts and tests). In the browser, worker.js downloads the data.
 import { readFile } from 'node:fs/promises';
 
 export { GAME_MODES } from './modes.js';
