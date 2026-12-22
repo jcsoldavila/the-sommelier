@@ -20,6 +20,6 @@ test('saving and opening returns the same build, whatever was requested', async 
 
 test('if a part no longer exists, does not fit or a required one is missing, it says so', async () => {
   const parts = pieces(await optimize(data, gun('Colt M4A1'), { mode: 'recoil' }));
-  const broken = [parts.with(0, { ...parts[0], id: 'f'.repeat(24) }), parts.with(0, { ...parts[0], slot: 'mod_nada' }), parts.with(0, { ...parts[0], id: parts[1].id }), [], [...parts, parts[0]], [{ ...parts[0], parent: 'e'.repeat(24) }, ...parts.slice(1)]];
+  const broken = [parts.with(0, { ...parts[0], id: 'f'.repeat(24) }), parts.with(0, { ...parts[0], slot: 'mod_nothing' }), parts.with(0, { ...parts[0], id: parts[1].id }), [], [...parts, parts[0]], [{ ...parts[0], parent: 'e'.repeat(24) }, ...parts.slice(1)]];
   for (const list of broken) assert.throws(() => savedResult(data, gun('Colt M4A1'), {}, list), (e) => e.said?.id === 'savedGone');
 });

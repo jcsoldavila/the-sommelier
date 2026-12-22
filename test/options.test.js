@@ -78,7 +78,7 @@ test('flea market: with your level it only uses what you have unlocked', async (
     if (!r) continue;
     for (const p of r.parts.filter((x) => x.offer.source === 'flea')) {
       assert.equal(p.offer.minLevel, data.mods[p.id].fleaLevel);
-      assert.ok(p.offer.minLevel >= data.fleaMinLevel && p.offer.minLevel <= (level ?? 79), `${p.name}: pide ${p.offer.minLevel} y soy ${level}`);
+      assert.ok(p.offer.minLevel >= data.fleaMinLevel && p.offer.minLevel <= (level ?? 79), `${p.name}: it asks for ${p.offer.minLevel} and the level is ${level}`);
       levels.add(p.offer.minLevel);
     }
     assert.ok(level !== 10 || r.parts.every((p) => p.offer.source !== 'flea'), 'nothing before the flea market opens');
@@ -142,7 +142,7 @@ test('every weapon can be shown as it comes from the factory, with the stats of 
     const r = factoryResult(data, w.id), p = factoryPreset(data, w);
     assert.ok(r, w.name);
     assert.equal(r.parts.length, Object.values(p.parts).reduce((a, b) => a + b, 0), w.name);
-    assert.deepEqual(violations(data, r.build).filter((v) => !v.startsWith('falta')), [], w.name);
+    assert.deepEqual(violations(data, r.build).filter((v) => !v.startsWith('required part missing')), [], w.name);
     if (Object.values(p.parts).every((n) => n === 1)) assert.ok(Math.abs(r.stats.ergo - p.ergo) < 0.06 && Math.abs(r.stats.recoilV - p.recoilV) <= 0.51, w.name);
   }
 });

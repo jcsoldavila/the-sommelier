@@ -32,9 +32,9 @@ const GAME = {
 test('factory weapons: the MOA is the one the game shows', () => {
   for (const [name, moa] of Object.entries(GAME)) {
     const w = data.weapons.find((x) => x.name.startsWith(name));
-    assert.ok(w, `falta ${name}`);
+    assert.ok(w, `missing ${name}`);
     const got = factoryResult(data, w.id).stats.moa;
-    assert.ok(Math.abs(got - moa) < 0.015, `${w.name}: ${got} contra ${moa}`);
+    assert.ok(Math.abs(got - moa) < 0.015, `${w.name}: ${got} against ${moa}`);
   }
 });
 

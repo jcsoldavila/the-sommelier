@@ -33,7 +33,7 @@ test('250 random arsenals: without the part there is no build left, and loosenin
       locked++;
       const { access, wanted, together } = locks[id];
       const expected = [left(id, { traders: 4 }) && 'traders', minErgo != null && left(id, { min: null }) && 'minErgo'].filter(Boolean);
-      assert.deepEqual(access.map((a) => a.id), expected, `${label}: disponibilidad`);
+      assert.deepEqual(access.map((a) => a.id), expected, `${label}: availability`);
       assert.equal(wanted.includes('magazine'), base.magazine && left(id, { magazine: false }), `${label}: magazine`);
       why[access.length ? 'access' : together.length ? 'together' : wanted.length ? 'wanted' : 'none']++;
       if (!access.length && !wanted.length && !together.length) assert.ok(!left(id, { traders: 4, magazine: false, min: null }), `${label}: there was another one`);

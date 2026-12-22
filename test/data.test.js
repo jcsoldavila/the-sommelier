@@ -15,7 +15,7 @@ for (const mode of GAME_MODES) {
     for (const x of [...d.weapons, ...Object.values(d.mods)]) {
       assert.ok(Number.isFinite(x.ergo), x.name);
       assert.ok(x.name && x.short && !x.name.endsWith(' Name'), `no name: ${x.id}`);
-      for (const s of x.slots) for (const c of s.allowed) assert.ok(d.mods[c], `${x.name} referencia ${c}`);
+      for (const s of x.slots) for (const c of s.allowed) assert.ok(d.mods[c], `${x.name} refers to ${c}`);
       if (x.tags?.includes('optic')) assert.ok(x.zoom.length && x.zoom.every((z) => z >= 1), `no magnification: ${x.name}`);
       if (x.category === 'Special scope') assert.match(x.name, x.sightType === 'night' ? /night vision/i : /thermal/i);
       if (x.tags?.includes('tactical')) assert.ok(x.functions.length && x.functions.includes('laser') === Boolean(x.laser), `not classified in tactical.js: ${x.name}`);
@@ -60,7 +60,7 @@ test('the dispersion of weapons and barrels is the one tarkov.dev uses', () => {
   let checked = 0;
   for (const p of data.presets) {
     const w = data.weapons.find((x) => x.id === p.weapon), coi = Object.entries(p.parts).reduce((s, [id, n]) => s + (data.mods[id].coi ?? 0) * n, w.coi ?? 0);
-    assert.ok(Math.abs(coi * MOA - p.moa) <= Math.max(0.03, p.moa * 0.003), `${p.name}: ${coi * MOA} contra ${p.moa}`);
+    assert.ok(Math.abs(coi * MOA - p.moa) <= Math.max(0.03, p.moa * 0.003), `${p.name}: ${coi * MOA} against ${p.moa}`);
     checked++;
   }
   assert.ok(checked > 300);
@@ -83,7 +83,7 @@ test('the game modes share weapons and stats, but not prices', async () => {
   }
 });
 
-test('the function of each laser or flashlight does not contradict its name', () => {
+test('the function of each laser or flashlight does not againstdict its name', () => {
   for (const m of Object.values(data.mods).filter((x) => x.tags.includes('tactical'))) {
     if (/flashlight|Scout Light/i.test(m.name)) assert.ok(m.functions.includes('light'), m.name);
     if (/laser/i.test(m.name)) assert.ok(m.functions.includes('laser') || m.functions.includes('irLaser'), m.name);
@@ -137,7 +137,7 @@ test('the assembly rules accept the official presets', () => {
       return fill(rest);
     };
     const build = { item: w.id, slots: {} };
-    if (!fill(w.slots.map((slot) => ({ node: build, slot }))) || violations(data, build).some((v) => !v.startsWith('falta'))) failed.push([p.name, violations(data, build)]);
+    if (!fill(w.slots.map((slot) => ({ node: build, slot }))) || violations(data, build).some((v) => !v.startsWith('required part missing'))) failed.push([p.name, violations(data, build)]);
   }
   assert.deepEqual(failed, []);
 });

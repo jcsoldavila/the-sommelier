@@ -87,9 +87,9 @@ async function compare(d, id, opts, label) {
   const mine = { e: got.stats.usefulErgo, r: got.stats.recoilMod };
   const same = Math.abs(mine.e - expected.e) < EPS && Math.abs(mine.r - expected.r) < EPS;
   const tie = asked.mode === 'balanced' && expected.loss(mine).every((v, i) => Math.abs(v - expected.loss(expected)[i]) < EPS);
-  assert.ok(same || tie, `[${expected.loss(mine)}] vs [${expected.loss(expected)}] ${label}: esperado ${expected.e}/${expected.r}, obtenido ${got.stats.usefulErgo}/${got.stats.recoilMod}`);
+  assert.ok(same || tie, `[${expected.loss(mine)}] vs [${expected.loss(expected)}] ${label}: expected ${expected.e}/${expected.r}, got ${got.stats.usefulErgo}/${got.stats.recoilMod}`);
   const tied = expected.tieAt(mine), out = [got.parts.filter((p) => !p.offer).length, ...secondary(got.stats), price];
-  assert.ok(tied.every((x, i) => Math.abs(x - out[i]) < 1.5e-3), `${label}: desempate [${out}], esperado [${tied}]`);
+  assert.ok(tied.every((x, i) => Math.abs(x - out[i]) < 1.5e-3), `${label}: tie-break [${out}], expected [${tied}]`);
   return true;
 }
 
@@ -149,7 +149,7 @@ test('the sight goes on top, and in front only if there is no other way: same as
 });
 
 test('second sight: which red dot and where, same as trying every combination', async () => {
-  const seen = { junto: 0, costado: 0, derecho: 0, sin: 0, impossible: 0 };
+  const seen = { beside: 0, canted: 0, upright: 0, none: 0, impossible: 0 };
   for (let seed = 11_000; seed < 11_500; seed++) {
     const d = randomArsenal(seed), rand = rng(seed + 6e6);
     for (const m of Object.values(d.mods)) if (!m.coi) {
@@ -195,7 +195,7 @@ test('200 arsenals with a MOA ceiling: same as brute force, in both engines', as
     // The lowest MOA it reports is the one given by trying them all, and with that cap there is still a build.
     const all = enumerate(d, 'w').filter((b) => !violations(d, b).length).map((b) => statsOf(d, b).moa);
     const best = await bestMoa(d, 'w', { magazine: false, optic: 'none' });
-    if (!all.length) assert.equal(best, null); else assert.ok(Math.abs(best - Math.min(...all)) < 0.0051, `seed ${seed}: ${best} contra ${Math.min(...all)}`);
+    if (!all.length) assert.equal(best, null); else assert.ok(Math.abs(best - Math.min(...all)) < 0.0051, `seed ${seed}: ${best} against ${Math.min(...all)}`);
   }
   assert.ok(solved > 500 && impossible > 50, `${solved} with a solution, ${impossible} impossible`);
 });
@@ -249,7 +249,7 @@ test('among magazines with the same stats it picks the fastest one to load', asy
       compared++;
     }
   }
-  assert.ok(compared > 10, `${compared} comparados`);
+  assert.ok(compared > 10, `${compared} compared`);
 });
 
 test('what is stored between calculations does not change the result: same as with freshly loaded data', async () => {

@@ -66,6 +66,9 @@ it on Cloudflare every 6 hours and on every change to `main`. It stays off until
 `CLOUDFLARE_ACCOUNT_ID` variable and the `CLOUDFLARE_API_TOKEN` secret. If something fails, the previous
 version stays online.
 
+The versions that take part are pinned: the actions by commit, and the publishing tool in `deploy/`, with its
+own lock file. To update it: `npm install --prefix deploy --save-exact -D wrangler@<version>`.
+
 ## How it is built
 
 - `src/core/problem.js`: weapon + filters → problem to solve

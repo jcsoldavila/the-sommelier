@@ -45,10 +45,10 @@ test('300 random arsenals: the change is the smallest one and, among those, the 
       assert.ok(got, `${label}: there was a solution`);
       assert.deepEqual(violations(d, got.build), [], label);
       const least = Math.min(...options.map((b) => change(keep, b.parts, banned)));
-      assert.equal(change(keep, got.parts, banned), least, `${label}: cambio`);
+      assert.equal(change(keep, got.parts, banned), least, `${label}: change`);
       const useful = (s) => Math.max(0, Math.min(s.ergo, 100)), key = (s) => (mode === 'ergo' ? [-useful(s), s.recoilMod] : [s.recoilMod, -useful(s)]);
       const best = options.filter((b) => change(keep, b.parts, banned) === least).map((b) => key(b.s)).sort((a, b) => (Math.abs(a[0] - b[0]) > EPS ? a[0] - b[0] : a[1] - b[1]))[0];
-      assert.ok(key(got.stats).every((x, i) => Math.abs(x - best[i]) < 1e-4), `${label}: stats [${key(got.stats)}], esperado [${best}]`);
+      assert.ok(key(got.stats).every((x, i) => Math.abs(x - best[i]) < 1e-4), `${label}: stats [${key(got.stats)}], expected [${best}]`);
       bought += compare(keep, got.parts).buy.length;
       checked++;
     }
@@ -77,7 +77,7 @@ test('banning parts of an M4 and an M1A touches less than redoing it', async () 
       assert.ok(near.stats.usefulErgo <= full.stats.usefulErgo + EPS, p.name);
       few += compare(keep, near.parts).buy.length; many += compare(keep, full.parts).buy.length;
     }
-    assert.ok(few < many, `${name}: ${few} contra ${many}`);
+    assert.ok(few < many, `${name}: ${few} against ${many}`);
   }
 });
 

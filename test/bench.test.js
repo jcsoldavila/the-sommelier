@@ -18,16 +18,16 @@ test('on every weapon: the right parts, owners and steps', async () => {
       const plan = steps(b.weapon, b.parts, showEmpty), tiles = plan.steps.flat().flatMap((g) => g.tiles), used = tiles.filter((t) => t.index !== null);
       assert.deepEqual(used.map((t) => t.index), plan.order, `${w.name}: the numbering follows the order they are seen in`);
       assert.deepEqual([...plan.order].sort((x, y) => x - y), b.parts.map((_, i) => i), `${w.name}: each part once`);
-      assert.equal(tiles.length, showEmpty ? spots : b.parts.length, `${w.name}: lugares`);
+      assert.equal(tiles.length, showEmpty ? spots : b.parts.length, `${w.name}: places`);
       for (const [level, groups] of plan.steps.entries()) for (const g of groups) for (const t of g.tiles) {
         const owner = g.owner < 0 ? w.id : b.parts[g.owner].id, slot = def(owner).slots.find((s) => s.name === t.slot);
-        assert.ok(slot, `${w.name}: ${owner} no tiene ${t.slot}`);
+        assert.ok(slot, `${w.name}: ${owner} has no ${t.slot}`);
         assert.ok(g.owner < 0 ? level === 0 : b.parts[g.owner].depth === level, `${w.name}: the owner goes in the previous step`);
         if (t.index !== null) {
           const p = b.parts[t.index];
           assert.deepEqual([p.parent, p.slot, p.depth], [owner, t.slot, level + 1], w.name);
           assert.ok(slot.allowed.includes(p.id));
-          assert.ok(t.accepts.includes(p.category), `${w.name}: ${t.slot} acepta ${p.category}`);
+          assert.ok(t.accepts.includes(p.category), `${w.name}: ${t.slot} accepts ${p.category}`);
         }
         assert.ok(t.nth >= 1 && t.nth <= t.of);
         if (t.of > 1) several++;

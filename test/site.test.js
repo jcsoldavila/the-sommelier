@@ -98,7 +98,7 @@ test('clear errors', async () => {
 test('serves only the site, only to this machine, and cannot reach anywhere else', async () => {
   for (const p of ['/package.json', '/../package.json', '/%2e%2e/package.json', '/src/server.js', '/core/load.js', '/data/moa.json', '/reports/debug']) assert.equal((await fetch(base + p)).status, 404, p);
   assert.equal((await fetch(base, { method: 'POST' })).status, 405);
-  const status = await new Promise((done, fail) => http.get(`${base}/meta.json`, { headers: { Host: 'malo.example' } }, (r) => { r.resume(); done(r.statusCode); }).on('error', fail));
+  const status = await new Promise((done, fail) => http.get(`${base}/meta.json`, { headers: { Host: 'evil.example' } }, (r) => { r.resume(); done(r.statusCode); }).on('error', fail));
   assert.equal(status, 403);
   assert.match((await fetch(base)).headers.get('content-security-policy'), /default-src 'self'.*img-src 'self' https:\/\/assets\.tarkov\.dev;/);
 });
@@ -109,7 +109,7 @@ test('what is published uses nothing from Node and includes no personal files', 
   for (const [url, read] of files) {
     if (!url.endsWith('.js')) continue;
     const text = String(await read());
-    for (const [, from] of text.matchAll(/^(?:import|export) .*?from '([^']+)'/gm)) assert.ok(files.has(path.posix.join(path.posix.dirname(url), from)), `${url} importa ${from}`);
+    for (const [, from] of text.matchAll(/^(?:import|export) .*?from '([^']+)'/gm)) assert.ok(files.has(path.posix.join(path.posix.dirname(url), from)), `${url} imports ${from}`);
     assert.ok(!/\bprocess\.|node:/.test(text), url);
   }
 });
@@ -117,7 +117,7 @@ test('what is published uses nothing from Node and includes no personal files', 
 test('the bans of the old file can be brought over', async () => {
   const get = async () => (await fetch(`${base}/settings.json`)).json();
   assert.deepEqual(await get(), { banned: [] }, 'no file');
-  await writeFile(path.join(dir, 'settings.json'), '\uFEFF' + JSON.stringify({ banned: [{ id: 'x', name: 'algo', at: 'hoy' }] }));
+  await writeFile(path.join(dir, 'settings.json'), '\uFEFF' + JSON.stringify({ banned: [{ id: 'x', name: 'something', at: 'today' }] }));
   assert.deepEqual(await get(), { banned: ['x'] });
 });
 

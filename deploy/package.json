@@ -1,0 +1,8 @@
+{
+  "name": "the-sommelier-deploy",
+  "private": true,
+  "description": "The tool that publishes the site, kept apart so the app does not need it. Its lock file pins every dependency.",
+  "devDependencies": {
+    "wrangler": "4.176.0"
+  }
+}

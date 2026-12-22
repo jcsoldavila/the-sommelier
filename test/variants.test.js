@@ -6,7 +6,7 @@ import { variantsOf } from '../src/core/variants.js';
 import { optimize } from '../src/core/optimizer.js';
 import { findLocks } from '../src/core/locks.js';
 
-const named = (name) => Object.values(data.mods).find((m) => m.name === name) ?? assert.fail(`falta ${name}`);
+const named = (name) => Object.values(data.mods).find((m) => m.name === name) ?? assert.fail(`missing ${name}`);
 const group = (name) => (variantsOf(data).get(named(name).id) ?? []).map((id) => data.mods[id].name).sort();
 
 test('groups the colors of the same part and nothing else', () => {

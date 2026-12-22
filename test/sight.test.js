@@ -15,7 +15,7 @@ test('on every weapon the sight goes on top, unless it only fits in front', asyn
     assert.deepEqual(violations(data, r.build), [], w.name);
     if (hasFrontOptic(data, r.build)) { front.push(w.short); assert.match(words(r.warnings.at(-1)), /only fits on the barrel or handguard/); } else checked++;
   }
-  assert.ok(checked > 140 && front.includes('PKM') && front.length < 15, `${checked} arriba; adelante: ${front}`);
+  assert.ok(checked > 140 && front.includes('PKM') && front.length < 15, `${checked} on top; in front: ${front}`);
 });
 
 test('the AS VAL MOD.4 does not carry it on the handguard, and without the rule it does', async () => {

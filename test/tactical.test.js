@@ -30,7 +30,7 @@ test('laser and flashlight: by exact function it picks the best one, and a speci
   for (const want of [['light'], ['laser', 'irLaser'], ['light', 'irLight'], []]) {
     const some = await run(AK, { mode: 'ergo', tactical: `has:${want.join('-')}`, ergoCap: false });
     assert.ok(tacticals(some).some((p) => want.every((f) => p.functions.includes(f))), want.join());
-    for (const set of sets.filter((s) => want.every((f) => s.split('-').includes(f)))) assert.ok((await run(AK, { mode: 'ergo', tactical: `with:${set}`, ergoCap: false })).stats.ergo <= some.stats.ergo, `${set} supera a ${want}`);
+    for (const set of sets.filter((s) => want.every((f) => s.split('-').includes(f)))) assert.ok((await run(AK, { mode: 'ergo', tactical: `with:${set}`, ergoCap: false })).stats.ergo <= some.stats.ergo, `${set} beats ${want}`);
   }
   await assert.rejects(optimize(data, M4, { tactical: 'with:laser-irLaser' }), { code: 'infeasible', message: /laser \+ IR laser/ });
 });
