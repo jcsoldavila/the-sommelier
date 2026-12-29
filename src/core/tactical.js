@@ -14,6 +14,9 @@ const DEVICES = {
   '59d790f486f77403cb06aec6': [LIGHT], // Armytek Predator Pro
   '5a7b483fe899ef0016170d15': [LIGHT], // SureFire XC1
   '5b07dd285acfc4001754240d': [LIGHT], // Steiner TAC 2
+  '6b168a635358b04f6e0bd0ee': [LIGHT], // SureFire M570
+  '6b168ec12bffe1c4f90ed5a1': [LIGHT], // Insight M3X (Black)
+  '6b1754fa829cee5aa8069b86': [LIGHT], // Insight M3X (FDE)
   '626becf9582c3e319310b837': [['light', 'irLight']], // Insight WMX200
   '6272379924e29f06af4d5ecb': [LIGHT_LASER, 'red'], // Olight Baldr Pro (Tan)
   '6272370ee4013c5d7e31f418': [LIGHT_LASER, 'red'], // Olight Baldr Pro

@@ -136,6 +136,10 @@ export function normalize({ items: raw, en, es, traders: rawTraders, tradersEn, 
     if (p?.propertiesType !== 'ItemPropertiesPreset' || !weaponIds.has(p.baseItem) || !p.recoilVertical) continue;
     const parts = {};
     for (const c of it.containsItems) if (mods[c.item]) parts[c.item] = (parts[c.item] ?? 0) + c.count;
+    // tarkov.dev's FAMAS G2 DP preset includes a bipod that conflicts with its bottom mount.
+    if (it.id === '70726573657400000000000b' &&
+        parts['6ae9b395b78a889b6a09e4fa'] && parts['6aea19c4ecdbc7c6c109bce2'] &&
+        mods['6ae9b395b78a889b6a09e4fa'].conflicts.includes('6aea19c4ecdbc7c6c109bce2')) continue;
     presets.push({
       id: it.id, name: tr(en, it.name), weapon: p.baseItem, isDefault: Boolean(p.default), parts,
       ergo: p.ergonomics, recoilV: p.recoilVertical, recoilH: p.recoilHorizontal, moa: p.moa,
